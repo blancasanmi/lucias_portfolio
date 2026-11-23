@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name — Portfolio</title>
+
+  <!-- Typeface: a single neutral grotesque keeps the UI stark -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Fixed minimal header -->
+  <header class="bar">
+    <span class="bar__name">Your Name</span>
+    <span class="bar__meta">Selected Work <span id="project-count">(00)</span></span>
+  </header>
+
+  <!-- The "sky": project cards are injected here by script.js -->
+  <main id="field" class="field" aria-label="Projects"></main>
+
+  <!-- Detail panel: filled and revealed when a card is focused -->
+  <aside id="detail" class="detail" aria-live="polite" aria-hidden="true">
+    <span class="detail__index" id="detail-index">01 / 06</span>
+    <h2 class="detail__title" id="detail-title">Title</h2>
+    <p class="detail__meta" id="detail-meta">Category · Year</p>
+    <p class="detail__desc" id="detail-desc">Description</p>
+    <ul class="detail__tags" id="detail-tags"></ul>
+    <a class="detail__link" id="detail-link" href="#" target="_blank" rel="noopener">View project ↗</a>
+    <button class="detail__close" id="detail-close" type="button">Close ✕</button>
+  </aside>
+
+  <!-- Footer hint -->
+  <footer class="hint" id="hint">Click a card to open · Esc to close</footer>
+
+  <!-- GSAP: intro choreography, modal tweens and the ticker that drives the physics loop -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

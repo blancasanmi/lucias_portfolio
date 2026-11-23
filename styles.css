@@ -1,0 +1,171 @@
+/* ==========================================================================
+   MINIMAL B&W PORTFOLIO — styles
+   Palette is strictly black + white (+ opacity for greys).
+   ========================================================================== */
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --line: 1px solid var(--ink);
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;               /* the whole experience lives in one viewport */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+/* ---------- Header ---------- */
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  padding: 22px 28px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;           /* never blocks clicks on cards */
+}
+
+/* ---------- Field (physics stage) ---------- */
+.field {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------- Project card ----------
+   Position + size are written by script.js every frame
+   (transform: translate3d, width, height). Cards are plain rectangles.     */
+.cloud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  will-change: transform, width, height, opacity;
+  transition: background-color 0.35s ease, color 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cloud:hover,
+.cloud:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  outline: none;
+}
+
+.cloud__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.cloud__num   { font-size: 11px; letter-spacing: 0.18em; opacity: 0.55; }
+.cloud__title { font-size: 12px; font-weight: 400; letter-spacing: 0.02em; }
+
+/* the focused card is a large empty frame behind the detail panel */
+.cloud.is-focused { cursor: default; background: var(--paper); color: var(--ink); z-index: 5; }
+.cloud.is-focused .cloud__label { opacity: 0; }
+
+/* very small cards show only their number */
+.cloud.is-small .cloud__title { display: none; }
+
+/* ---------- Detail panel ---------- */
+.detail {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 10;
+  width: min(440px, 78vw);
+  max-height: 62vh;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  scrollbar-width: none;
+}
+.detail::-webkit-scrollbar { display: none; }
+
+.detail__index { display: block; font-size: 11px; letter-spacing: 0.18em; opacity: 0.55; margin-bottom: 14px; }
+.detail__title { margin: 0 0 8px; font-size: clamp(26px, 4vw, 38px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
+.detail__meta  { margin: 0 0 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6; }
+.detail__desc  { margin: 0 0 18px; font-size: 14px; line-height: 1.7; font-weight: 300; }
+
+.detail__tags {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  list-style: none; margin: 0 0 22px; padding: 0;
+}
+.detail__tags li {
+  border: var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.detail__link,
+.detail__close {
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: var(--line);
+  margin: 0 10px;
+}
+.detail__link:hover,
+.detail__close:hover { background: var(--ink); color: var(--paper); }
+
+/* ---------- Footer hint ---------- */
+.hint {
+  position: fixed;
+  inset: auto 0 20px 0;
+  z-index: 20;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;                     /* faded in by script.js after the intro */
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .bar { padding: 16px 18px; }
+  .cloud__title { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud { transition: none; }
+}
