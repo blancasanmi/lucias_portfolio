@@ -1,11 +1,15 @@
 /* ==========================================================================
    MINIMAL B&W PORTFOLIO — behaviour
    --------------------------------------------------------------------------
-   • GSAP drives the intro choreography, the focus/close tweens and the ticker.
+   • Cover: artist name + short presentation. Scroll / swipe / drag / key /
+     click slides it up and hands over to the project field.
+   • GSAP drives the cover, the intro choreography, the focus/close tweens
+     and the ticker.
    • Intro: cards stream in from the top-left, gather in the centre, orbit
-     around themselves, split into two groups, come back together, then expand
-     into the fixed layout defined in LAYOUT (matches the reference image).
+     around themselves, then expand into the fixed layout defined in LAYOUT.
    • Idle: each card rests on its own spot and only floats a few pixels.
+   • Click: the card is pressed, springs open with a slight tilt, the other
+     cards are pushed away like a ripple and settle back on close.
    ========================================================================== */
 
 /* ---------------------------------------------------------------------------
@@ -20,15 +24,7 @@ const PROJECTS = [
   { title: "Project 06", category: "Category", year: "2024", description: "Short placeholder description. Add or remove projects freely.", tags: ["Tag B"], link: "#" },
   { title: "Project 07", category: "Category", year: "2024", description: "Short placeholder description.", tags: ["Tag A"], link: "#" },
   { title: "Project 08", category: "Category", year: "2023", description: "Short placeholder description.", tags: ["Tag B"], link: "#" },
-  { title: "Project 09", category: "Category", year: "2023", description: "Short placeholder description.", tags: ["Tag C"], link: "#" },
-  { title: "Project 10", category: "Category", year: "2023", description: "Short placeholder description.", tags: ["Tag D"], link: "#" },
-  { title: "Project 11", category: "Category", year: "2022", description: "Short placeholder description.", tags: ["Tag A"], link: "#" },
-  { title: "Project 12", category: "Category", year: "2022", description: "Short placeholder description.", tags: ["Tag B"], link: "#" },
-  { title: "Project 13", category: "Category", year: "2022", description: "Short placeholder description.", tags: ["Tag C"], link: "#" },
-  { title: "Project 14", category: "Category", year: "2021", description: "Short placeholder description.", tags: ["Tag D"], link: "#" },
-  { title: "Project 15", category: "Category", year: "2021", description: "Short placeholder description.", tags: ["Tag A"], link: "#" },
-  { title: "Project 16", category: "Category", year: "2021", description: "Short placeholder description.", tags: ["Tag B"], link: "#" },
-  { title: "Project 17", category: "Category", year: "2020", description: "Short placeholder description.", tags: ["Tag C"], link: "#" }
+
 ];
 
 /* ---------------------------------------------------------------------------
@@ -67,13 +63,19 @@ const CONFIG = {
   float: 4,            // idle float amplitude (px) — keep small for a calm look
   follow: 0.08,        // how quickly cards settle onto their target (0–1)
   cursorRadius: 130,   // cursor avoidance range (px)
-  cursorPush: 12       // max sideways nudge from the cursor (px)
+  cursorPush: 12,      // max sideways nudge from the cursor (px)
+
+  pressScale: 0.93,    // card scale while the pointer is held down
+  ripplePush: 36,      // max distance other cards are pushed when one opens (px)
+  focusTilt: 4,        // max tilt (deg) of the open card following the cursor
+  coverLeaveAt: 0.2    // cover progress (0–1) past which it finishes sliding off
 };
 
 /* ---------------------------------------------------------------------------
    4. STATE & DOM
    --------------------------------------------------------------------------- */
 const field = document.getElementById("field");
+const bar = document.querySelector(".bar");
 const detail = {
   root:  document.getElementById("detail"),
   index: document.getElementById("detail-index"),
@@ -83,6 +85,13 @@ const detail = {
   tags:  document.getElementById("detail-tags"),
   link:  document.getElementById("detail-link"),
   close: document.getElementById("detail-close")
+};
+const cover = {
+  root:  document.getElementById("cover"),
+  inner: document.getElementById("cover-inner"),
+  lines: document.querySelectorAll(".cover__name .line > span"),
+  about: document.getElementById("cover-about"),
+  cue:   document.getElementById("cover-cue")
 };
 const hint = document.getElementById("hint");
 document.getElementById("project-count").textContent =
@@ -96,7 +105,9 @@ let cx = W / 2;
 let cy = H / 2;
 
 const pointer = { x: -9999, y: -9999 };
-const state = { phase: "intro", focus: null, floatK: 0 };
+// phase: "intro" (cards arriving / waiting for the cover) → "idle"
+// cover: "open" → "leaving" → "gone"
+const state = { phase: "intro", cover: "open", focus: null, floatK: 0 };
 const nodes = [];
 
 /* ---------------------------------------------------------------------------
@@ -131,6 +142,11 @@ function focusSize() {
 
 /* ---------------------------------------------------------------------------
    6. BUILD THE CARDS
+   Each node carries a few extra animatable values besides x / y / w / h:
+     rot   – rotation tween (deg), used when a card opens
+     tilt  – rotation that follows the cursor on the open card (deg)
+     sc    – scale, used for the press / release spring
+     kx,ky – extra offset, used for the ripple when another card opens
    --------------------------------------------------------------------------- */
 function buildNodes() {
   PROJECTS.forEach((project, i) => {
@@ -151,6 +167,7 @@ function buildNodes() {
       w: 0, h: 0, baseW: 0, baseH: 0,
       lastW: -1, lastH: -1,
       home: { x: cx, y: cy },
+      rot: 0, tilt: 0, sc: 1, kx: 0, ky: 0,
       phase: (i * 2.399) % (Math.PI * 2)   // fixed per-card phase for the idle float
     };
 
@@ -160,6 +177,17 @@ function buildNodes() {
       openProject(node);
     });
 
+    // press feedback: the card sinks under the finger / cursor, then springs back
+    el.addEventListener("pointerdown", () => {
+      if (reducedMotion || state.phase !== "idle" || state.focus === node) return;
+      gsap.to(node, { sc: CONFIG.pressScale, duration: 0.14, ease: "power2.out", overwrite: "auto" });
+    });
+    const release = () => {
+      if (node.sc === 1) return;
+      gsap.to(node, { sc: 1, duration: 0.9, ease: "elastic.out(1, 0.5)", overwrite: "auto" });
+    };
+    ["pointerup", "pointerleave", "pointercancel"].forEach((t) => el.addEventListener(t, release));
+
     nodes.push(node);
   });
   applyLayout();
@@ -167,9 +195,11 @@ function buildNodes() {
 
 /* ---------------------------------------------------------------------------
    7. INTRO
-      arrive from top-left → gather in centre → orbit → split → rejoin → expand
+      arrive from top-left → gather in centre → orbit → expand
+      (prepared right away so the cards wait off-screen behind the cover,
+       played when the cover starts leaving)
    --------------------------------------------------------------------------- */
-const M = { arrive: 0, theta: 0, orbitR: 0, split: 0, expand: 0 };
+const M = { arrive: 0, theta: 0, orbitR: 0, expand: 0 };
 
 function introPosition(n) {
   const last = Math.max(1, nodes.length - 1);
@@ -185,10 +215,7 @@ function introPosition(n) {
   x += Math.cos(a) * M.orbitR;
   y += Math.sin(a) * M.orbitR;
 
-  // 3) split into two groups (even → left, odd → right) and back
-  x += (n.index % 2 === 0 ? -1 : 1) * M.split;
-
-  // 4) expand into the final layout
+  // 3) expand into the final layout
   const e = easeOut(clamp(M.expand * 1.4 - k * 0.4, 0, 1));
   return { x: x + (n.home.x - x) * e, y: y + (n.home.y - y) * e };
 }
@@ -199,7 +226,8 @@ function finishIntro() {
   gsap.to(hint, { opacity: 0.6, duration: 1 });
 }
 
-function runIntro() {
+/** Compute start / cluster positions. Cards wait off-screen until playIntro(). */
+function prepareIntro() {
   nodes.forEach((n) => {
     const k = n.index / Math.max(1, nodes.length - 1);
     n.angle = (n.index / nodes.length) * Math.PI * 2 - Math.PI / 2;
@@ -214,12 +242,16 @@ function runIntro() {
     nodes.forEach((n) => { n.x = n.home.x; n.y = n.home.y; });
     state.phase = "idle";
     state.floatK = 0;
+  }
+}
+
+function playIntro() {
+  if (reducedMotion) {
     gsap.to(hint, { opacity: 0.6, duration: 0.6 });
     return;
   }
 
   const R = Math.min(W, H) * 0.22;   // orbit radius
-  const splitX = W * 0.22;           // how far the two groups move apart
 
   const tl = gsap.timeline({ onComplete: finishIntro });
   tl.to(M, { arrive: 1, duration: 2.2, ease: "none" })
@@ -227,13 +259,103 @@ function runIntro() {
     .to(M, { orbitR: R, duration: 0.7, ease: "power2.out" }, "orbit")
     .to(M, { theta: Math.PI * 2, duration: 2.6, ease: "sine.inOut" }, "orbit")
     .to(M, { orbitR: 0, duration: 0.7, ease: "power2.in" }, "orbit+=1.9")
-    .to(M, { split: splitX, duration: 0.9, ease: "power2.inOut" }, ">+0.05")
-    .to(M, { split: 0, duration: 0.9, ease: "power2.inOut" }, ">+0.1")
     .to(M, { expand: 1, duration: 2.2, ease: "none" }, ">+0.05");
 }
 
 /* ---------------------------------------------------------------------------
-   8. FRAME STEP (called every frame by gsap.ticker)
+   8. COVER — name + presentation, slides up to reveal the field
+      cp.v is the slide progress: 0 = covering the screen, 1 = fully gone.
+      The inner content lags behind the sheet for a little parallax.
+   --------------------------------------------------------------------------- */
+const cp = { v: 0 };
+
+function applyCover() {
+  gsap.set(cover.root, { yPercent: -cp.v * 100 });
+  gsap.set(cover.inner, { yPercent: cp.v * 35 });
+}
+
+/** Entrance of the cover itself: name lines rise from their masks, then text and cue fade in. */
+function introCover() {
+  if (reducedMotion) return;
+  gsap.set(cover.lines, { yPercent: 110 });
+  gsap.set([cover.about, cover.cue], { autoAlpha: 0 });
+  gsap.timeline({ delay: 0.25 })
+    .to(cover.lines, { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.12 })
+    .to(cover.about, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
+    .to(cover.cue, { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, "-=0.5");
+}
+
+function springCoverBack() {
+  if (state.cover !== "open") return;
+  gsap.to(cp, { v: 0, duration: 0.8, ease: "elastic.out(1, 0.6)", onUpdate: applyCover, overwrite: true });
+}
+
+function leaveCover() {
+  if (state.cover !== "open") return;
+  state.cover = "leaving";
+
+  const dur = reducedMotion ? 0.4 : 1.4;
+  gsap.to(cp, {
+    v: 1, duration: dur, ease: "power4.inOut", overwrite: true,
+    onUpdate: applyCover,
+    onComplete: () => {
+      state.cover = "gone";
+      cover.root.style.visibility = "hidden";
+      cover.root.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  field.inert = false;
+  gsap.to(bar, { opacity: 1, duration: 1, delay: dur * 0.6 });
+  // the cards start arriving once the sheet is mostly out of the way
+  gsap.delayedCall(dur * 0.5, playIntro);
+}
+
+/* wheel: accumulate progress, finish past the threshold, otherwise spring back */
+let wheelTimer = 0;
+window.addEventListener("wheel", (e) => {
+  if (state.cover !== "open") return;
+  gsap.killTweensOf(cp);
+  cp.v = clamp(cp.v + e.deltaY / (H * 0.9), 0, 1);
+  applyCover();
+  if (cp.v >= CONFIG.coverLeaveAt) { leaveCover(); return; }
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(springCoverBack, 160);
+}, { passive: true });
+
+/* pointer drag / touch swipe: the sheet follows the finger */
+let drag = null;
+cover.root.addEventListener("pointerdown", (e) => {
+  if (state.cover !== "open" || e.target.closest("button")) return;
+  drag = { y: e.clientY, v: cp.v };
+  cover.root.setPointerCapture(e.pointerId);
+  gsap.killTweensOf(cp);
+});
+cover.root.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  cp.v = clamp(drag.v + (drag.y - e.clientY) / (H * 0.6), 0, 1);
+  applyCover();
+});
+const endDrag = () => {
+  if (!drag) return;
+  drag = null;
+  if (cp.v >= 0.18) leaveCover(); else springCoverBack();
+};
+cover.root.addEventListener("pointerup", endDrag);
+cover.root.addEventListener("pointercancel", endDrag);
+
+/* click on the cue, or keyboard */
+cover.cue.addEventListener("click", leaveCover);
+window.addEventListener("keydown", (e) => {
+  if (state.cover !== "open") return;
+  if (["ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+    e.preventDefault();
+    leaveCover();
+  }
+});
+
+/* ---------------------------------------------------------------------------
+   9. FRAME STEP (called every frame by gsap.ticker)
    --------------------------------------------------------------------------- */
 function step(time, deltaTime) {
   const dt = Math.min(deltaTime, 50) / 16.667;   // normalise to 60fps
@@ -249,12 +371,16 @@ function step(time, deltaTime) {
   } else {
     const k = 1 - Math.pow(1 - CONFIG.follow, dt);
     const float = CONFIG.float * state.floatK * (focus ? 0.3 : 1);
+    const px = pointer.x > -9000 ? clamp((pointer.x - cx) / W, -0.5, 0.5) : 0;
 
     for (const n of nodes) {
-      let tx, ty;
+      let tx, ty, tiltTarget = 0;
 
       if (n === focus) {
-        tx = cx; ty = cy;
+        // the open card breathes, drifts against the cursor and tilts toward it
+        tx = cx - px * 14 + Math.sin(time * 0.5) * 3;
+        ty = cy + Math.cos(time * 0.42) * 3;
+        if (!reducedMotion) tiltTarget = px * CONFIG.focusTilt + Math.sin(time * 0.8) * 0.3;
       } else {
         // very small, slow float around the home position
         tx = n.home.x + Math.sin(time * 0.35 + n.phase) * float;
@@ -275,6 +401,7 @@ function step(time, deltaTime) {
 
       n.x += (tx - n.x) * k;
       n.y += (ty - n.y) * k;
+      n.tilt += (tiltTarget - n.tilt) * k;
     }
   }
 
@@ -291,12 +418,13 @@ function render() {
       n.lastH = n.h;
     }
     n.el.style.transform =
-      `translate3d(${(n.x - n.w / 2).toFixed(2)}px, ${(n.y - n.h / 2).toFixed(2)}px, 0)`;
+      `translate3d(${(n.x + n.kx - n.w / 2).toFixed(2)}px, ${(n.y + n.ky - n.h / 2).toFixed(2)}px, 0) ` +
+      `rotate(${(n.rot + n.tilt).toFixed(3)}deg) scale(${n.sc.toFixed(4)})`;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   9. FOCUS / CLOSE
+   10. FOCUS / CLOSE
    --------------------------------------------------------------------------- */
 function fillDetail(node) {
   const p = node.project;
@@ -321,24 +449,53 @@ function openProject(node) {
   node.el.classList.add("is-focused");
   node.el.style.zIndex = 5;
   const size = focusSize();
-  gsap.to(node, { w: size.w, h: size.h, duration: 1.1, ease: "expo.out" });
 
-  nodes.filter((n) => n !== node).forEach((n) =>
-    gsap.to(n.el, { opacity: 0.18, duration: 0.6, ease: "power2.out" })
-  );
+  // the card springs open with a small overshoot and a settling tilt
+  gsap.killTweensOf(node, "w,h,rot");
+  gsap.to(node, { w: size.w, h: size.h, duration: 1.1, delay: 0.05, ease: reducedMotion ? "expo.out" : "back.out(1.3)" });
+  if (!reducedMotion) {
+    gsap.fromTo(node,
+      { rot: (Math.random() < 0.5 ? -1 : 1) * 4 },
+      { rot: 0, duration: 1.7, ease: "elastic.out(1, 0.45)" }
+    );
+  }
+
+  // the other cards: dim, and get pushed away from the opened one like a ripple
+  nodes.forEach((n) => {
+    if (n === node) return;
+    gsap.to(n.el, { opacity: 0.18, duration: 0.6, ease: "power2.out" });
+    if (reducedMotion) return;
+    const dx = n.home.x - node.home.x, dy = n.home.y - node.home.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const reach = Math.max(W, H) * 0.6;
+    const mag = (0.35 + 0.65 * Math.max(0, 1 - d / reach)) * CONFIG.ripplePush;
+    gsap.to(n, {
+      kx: (dx / d) * mag, ky: (dy / d) * mag,
+      duration: 1.1, ease: "back.out(2.2)",
+      delay: Math.min(d / Math.max(W, H), 1) * 0.25,   // wave travels outward
+      overwrite: "auto"
+    });
+  });
   gsap.to(hint, { opacity: 0, duration: 0.3 });
 
+  // detail panel: the panel is placed first, then each line rises in turn
+  const kids = detail.root.children;
   detail.root.setAttribute("aria-hidden", "false");
-  gsap.fromTo(detail.root,
-    { autoAlpha: 0, y: 16, xPercent: -50, yPercent: -50 },
-    { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.35, ease: "power3.out" }
+  gsap.killTweensOf([detail.root, ...kids]);
+  gsap.set(detail.root, { xPercent: -50, yPercent: -50, autoAlpha: 1 });
+  gsap.fromTo(kids,
+    { autoAlpha: 0, y: 18 },
+    { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.4, ease: "power3.out", stagger: 0.07 }
   );
 }
 
 function releaseFocus(node, instant = false) {
   node.el.classList.remove("is-focused");
   node.el.style.zIndex = "";
-  gsap.to(node, { w: node.baseW, h: node.baseH, duration: instant ? 0.4 : 0.9, ease: "power3.inOut" });
+  gsap.to(node, {
+    w: node.baseW, h: node.baseH, rot: 0,
+    duration: instant ? 0.4 : 0.9, ease: "power3.inOut"
+  });
 }
 
 function closeProject() {
@@ -351,12 +508,16 @@ function closeProject() {
   releaseFocus(node);
   state.focus = null;
 
-  nodes.forEach((n) => gsap.to(n.el, { opacity: 1, duration: 0.8, ease: "power2.out" }));
+  nodes.forEach((n) => {
+    gsap.to(n.el, { opacity: 1, duration: 0.8, ease: "power2.out" });
+    // pushed cards spring back to their spots
+    gsap.to(n, { kx: 0, ky: 0, duration: 1.3, delay: 0.1, ease: "elastic.out(1, 0.5)", overwrite: "auto" });
+  });
   gsap.to(hint, { opacity: 0.6, duration: 0.8, delay: 0.5 });
 }
 
 /* ---------------------------------------------------------------------------
-   10. EVENTS
+   11. EVENTS
    --------------------------------------------------------------------------- */
 window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
 window.addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
@@ -384,8 +545,10 @@ window.addEventListener("resize", () => {
 });
 
 /* ---------------------------------------------------------------------------
-   11. START
+   12. START
    --------------------------------------------------------------------------- */
 buildNodes();
-runIntro();
+prepareIntro();
+applyCover();
+introCover();
 gsap.ticker.add(step);   // GSAP's ticker passes (time in seconds, deltaTime in ms)

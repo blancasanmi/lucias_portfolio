@@ -14,14 +14,41 @@
 </head>
 <body>
 
-  <!-- Fixed minimal header -->
+  <!-- Cover: artist name + short presentation. Slides up (scroll, swipe, drag, key or click)
+       to reveal the project field, which then plays its intro. -->
+  <section id="cover" class="cover" aria-label="Introduction">
+    <div class="cover__inner" id="cover-inner">
+
+      <!-- Edit the presentation text freely -->
+      <p class="cover__about" id="cover-about">
+        Multidisciplinary artist working across image, object and space.
+        This is a selection of recent projects.
+      </p>
+
+      <div class="cover__bottom">
+        <!-- Edit the name here; each .line slides up on load. Add or remove lines as needed. -->
+        <h1 class="cover__name">
+          <span class="line"><span>Your</span></span>
+          <span class="line"><span>Name</span></span>
+        </h1>
+
+        <button class="cover__cue" id="cover-cue" type="button">
+          <span class="cover__cue-line" aria-hidden="true"></span>
+          Scroll or swipe up
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Fixed minimal header (revealed once the cover has slid away) -->
   <header class="bar">
     <span class="bar__name">Your Name</span>
     <span class="bar__meta">Selected Work <span id="project-count">(00)</span></span>
   </header>
 
-  <!-- The "sky": project cards are injected here by script.js -->
-  <main id="field" class="field" aria-label="Projects"></main>
+  <!-- The "sky": project cards are injected here by script.js (inert while the cover is up) -->
+  <main id="field" class="field" aria-label="Projects" inert></main>
 
   <!-- Detail panel: filled and revealed when a card is focused -->
   <aside id="detail" class="detail" aria-live="polite" aria-hidden="true">
@@ -30,14 +57,16 @@
     <p class="detail__meta" id="detail-meta">Category · Year</p>
     <p class="detail__desc" id="detail-desc">Description</p>
     <ul class="detail__tags" id="detail-tags"></ul>
-    <a class="detail__link" id="detail-link" href="#" target="_blank" rel="noopener">View project ↗</a>
-    <button class="detail__close" id="detail-close" type="button">Close ✕</button>
+    <div class="detail__actions">
+      <a class="detail__link" id="detail-link" href="#" target="_blank" rel="noopener">View project ↗</a>
+      <button class="detail__close" id="detail-close" type="button">Close ✕</button>
+    </div>
   </aside>
 
   <!-- Footer hint -->
   <footer class="hint" id="hint">Click a card to open · Esc to close</footer>
 
-  <!-- GSAP: intro choreography, modal tweens and the ticker that drives the physics loop -->
+  <!-- GSAP: cover + intro choreography, card tweens and the ticker that drives the physics loop -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="script.js"></script>
 </body>

@@ -24,6 +24,95 @@ html, body {
 
 ::selection { background: var(--ink); color: var(--paper); }
 
+/* ---------- Cover ----------
+   Full-screen black sheet that slides up (translate driven by script.js).    */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: grab;
+  touch-action: none;             /* lets pointer events handle the swipe */
+  will-change: transform;
+}
+.cover:active { cursor: grabbing; }
+
+.cover__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  will-change: transform;
+}
+
+.cover__about {
+  align-self: flex-end;
+  margin: 0;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.cover__bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.cover__name {
+  margin: 0;
+  font-size: clamp(64px, 19vw, 300px);
+  font-weight: 300;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+}
+/* each line is a mask: the inner span slides up from below it */
+.cover__name .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.2em;          /* room for descenders inside the mask */
+  margin-bottom: -0.2em;
+}
+.cover__name .line > span { display: block; }
+
+.cover__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cover__cue:hover { opacity: 0.7; }
+.cover__cue:focus-visible { outline: 1px solid var(--paper); outline-offset: 6px; }
+
+.cover__cue-line {
+  display: block;
+  width: 1px;
+  height: 36px;
+  background: var(--paper);
+  transform-origin: bottom;
+  animation: cue 2.2s ease-in-out infinite;
+}
+@keyframes cue {
+  0%, 100% { transform: scaleY(0.25); opacity: 0.5; }
+  50%      { transform: scaleY(1);    opacity: 1; }
+}
+
 /* ---------- Header ---------- */
 .bar {
   position: fixed;
@@ -36,6 +125,7 @@ html, body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   pointer-events: none;           /* never blocks clicks on cards */
+  opacity: 0;                     /* faded in by script.js once the cover leaves */
 }
 
 /* ---------- Field (physics stage) ---------- */
@@ -46,8 +136,8 @@ html, body {
 }
 
 /* ---------- Project card ----------
-   Position + size are written by script.js every frame
-   (transform: translate3d, width, height). Cards are plain rectangles.     */
+   Position, size, tilt and scale are written by script.js every frame
+   (transform: translate3d + rotate + scale, width, height).                  */
 .cloud {
   position: absolute;
   left: 0;
@@ -130,6 +220,13 @@ html, body {
   text-transform: uppercase;
 }
 
+.detail__actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
 .detail__link,
 .detail__close {
   font: inherit;
@@ -143,7 +240,7 @@ html, body {
   cursor: pointer;
   text-decoration: none;
   border-bottom: var(--line);
-  margin: 0 10px;
+  margin: 0;
 }
 .detail__link:hover,
 .detail__close:hover { background: var(--ink); color: var(--paper); }
@@ -164,8 +261,12 @@ html, body {
 @media (max-width: 600px) {
   .bar { padding: 16px 18px; }
   .cloud__title { font-size: 12px; }
+  .cover__inner { padding: 20px 18px; }
+  .cover__bottom { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .cover__cue { margin-bottom: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cloud { transition: none; }
+  .cover__cue-line { animation: none; }
 }
