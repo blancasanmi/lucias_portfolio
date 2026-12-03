@@ -1,0 +1,4 @@
+# Original, full-size images: kept locally, not in git.
+# The site only loads the web copies in media/ (made by tools/build_media.py).
+projects/
+intro_pic/

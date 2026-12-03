@@ -13,19 +13,12 @@
    ========================================================================== */
 
 /* ---------------------------------------------------------------------------
-   1. CONTENT — one entry per card. The entry at index i uses LAYOUT[i].
+   1. CONTENT — generated into projects-data.js by tools/build_media.py from
+      intro_pic/ and projects/<folder>/. Each project:
+        { id, title, images: [{ sm, smW, lg, lgW, w, h }] }   images[0] = cover
    --------------------------------------------------------------------------- */
-const PROJECTS = [
-  { title: "Project 01", category: "Category", year: "2026", description: "Short placeholder description. Explain the idea, your role and the outcome in two or three sentences.", tags: ["Tag A", "Tag B"], link: "#" },
-  { title: "Project 02", category: "Category", year: "2026", description: "Short placeholder description. Replace this text with the real story behind the project.", tags: ["Tag A", "Tag C"], link: "#" },
-  { title: "Project 03", category: "Category", year: "2025", description: "Short placeholder description. Mention the tools, the constraints and what you learned.", tags: ["Tag B", "Tag D"], link: "#" },
-  { title: "Project 04", category: "Category", year: "2025", description: "Short placeholder description. Keep it concise; the panel is designed for brief reads.", tags: ["Tag A"], link: "#" },
-  { title: "Project 05", category: "Category", year: "2024", description: "Short placeholder description. Add a link below if the project is live or documented.", tags: ["Tag C", "Tag D"], link: "#" },
-  { title: "Project 06", category: "Category", year: "2024", description: "Short placeholder description. Add or remove projects freely.", tags: ["Tag B"], link: "#" },
-  { title: "Project 07", category: "Category", year: "2024", description: "Short placeholder description.", tags: ["Tag A"], link: "#" },
-  { title: "Project 08", category: "Category", year: "2023", description: "Short placeholder description.", tags: ["Tag B"], link: "#" },
-
-];
+const DATA = window.PORTFOLIO || { intro: null, projects: [] };
+const PROJECTS = DATA.projects;
 
 /* ---------------------------------------------------------------------------
    2. LAYOUT — final positions, measured from the reference image.
@@ -53,13 +46,52 @@ const LAYOUT = [
 ];
 const REF = { cx: 157, cy: 140, w: 290, h: 275 };   // centre and extent of the layout
 
+/* With fewer projects than slots, pick slots that are spread out over the
+   layout (farthest-point sampling from the slot nearest the centre), then
+   number them in reading order. Deterministic: same count → same layout. */
+function pickSlots(count) {
+  if (count > LAYOUT.length) {
+    console.warn(`${count} projects but only ${LAYOUT.length} LAYOUT slots: extra projects are not shown.`);
+  }
+  const n = Math.min(count, LAYOUT.length);
+  const all = LAYOUT.map((_, i) => i);
+  if (n === LAYOUT.length) return all;
+
+  const dist = (a, b) => Math.hypot(LAYOUT[a][0] - LAYOUT[b][0], LAYOUT[a][1] - LAYOUT[b][1]);
+  const centreDist = (i) => Math.hypot(LAYOUT[i][0] - REF.cx, LAYOUT[i][1] - REF.cy);
+  const chosen = [];
+  if (n > 0) chosen.push(all.reduce((a, b) => (centreDist(b) < centreDist(a) ? b : a)));
+  while (chosen.length < n) {
+    let best = -1, bestD = -1;
+    for (const i of all) {
+      if (chosen.includes(i)) continue;
+      const d = Math.min(...chosen.map((c) => dist(i, c)));
+      if (d > bestD) { bestD = d; best = i; }
+    }
+    chosen.push(best);
+  }
+  return chosen.sort((a, b) => LAYOUT[a][1] - LAYOUT[b][1] || LAYOUT[a][0] - LAYOUT[b][0]);
+}
+
+/** Centre of the chosen slots, so a partial layout sits in the middle of the screen. */
+function slotsCentre(slots) {
+  if (!slots.length) return { x: REF.cx, y: REF.cy };
+  const xs = slots.map((i) => LAYOUT[i][0]), ys = slots.map((i) => LAYOUT[i][1]);
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2
+  };
+}
+
 /* ---------------------------------------------------------------------------
    3. CONFIG
    --------------------------------------------------------------------------- */
 const CONFIG = {
-  topInset: 70,        // keeps cards clear of the header
-  bottomInset: 50,     // keeps cards clear of the hint
+  topInset: 90,        // keeps cards clear of the header
+  bottomInset: 100,    // keeps cards + their captions clear of the hint
   minSide: 40,         // smallest card side (px)
+  cardScale: 1.5,      // card size relative to its LAYOUT slot (images read better a bit larger)
+  focusMargin: 28,     // gap between the opened card and the viewport edges (px)
   float: 4,            // idle float amplitude (px) — keep small for a calm look
   follow: 0.08,        // how quickly cards settle onto their target (0–1)
   cursorRadius: 130,   // cursor avoidance range (px)
@@ -67,7 +99,6 @@ const CONFIG = {
 
   pressScale: 0.93,    // card scale while the pointer is held down
   ripplePush: 36,      // max distance other cards are pushed when one opens (px)
-  focusTilt: 4,        // max tilt (deg) of the open card following the cursor
   coverLeaveAt: 0.2    // cover progress (0–1) past which it finishes sliding off
 };
 
@@ -81,15 +112,14 @@ const detail = {
   index: document.getElementById("detail-index"),
   title: document.getElementById("detail-title"),
   meta:  document.getElementById("detail-meta"),
-  desc:  document.getElementById("detail-desc"),
-  tags:  document.getElementById("detail-tags"),
-  link:  document.getElementById("detail-link"),
+  gallery: document.getElementById("detail-gallery"),
   close: document.getElementById("detail-close")
 };
 const cover = {
   root:  document.getElementById("cover"),
   inner: document.getElementById("cover-inner"),
   lines: document.querySelectorAll(".cover__name .line > span"),
+  pic:   document.getElementById("cover-pic"),
   about: document.getElementById("cover-about"),
   cue:   document.getElementById("cover-cue")
 };
@@ -124,21 +154,38 @@ function applyLayout() {
     (H - CONFIG.topInset - CONFIG.bottomInset) / REF.h
   );
   const midY = cy + (CONFIG.topInset - CONFIG.bottomInset) / 2;
+  const c = slotsCentre(nodes.map((n) => n.slot));
 
   nodes.forEach((n) => {
-    const [lx, ly, lw, lh] = LAYOUT[n.index];
-    n.baseW = Math.max(CONFIG.minSide, lw * s);
-    n.baseH = Math.max(CONFIG.minSide, lh * s);
-    n.home = { x: cx + (lx - REF.cx) * s, y: midY + (ly - REF.cy) * s };
-    n.el.classList.toggle("is-small", n.baseW < 76);
+    const [lx, ly, lw, lh] = LAYOUT[n.slot];
+    n.baseW = Math.max(CONFIG.minSide, lw * s * CONFIG.cardScale);
+    n.baseH = Math.max(CONFIG.minSide, lh * s * CONFIG.cardScale);
+    n.home = { x: cx + (lx - c.x) * s, y: midY + (ly - c.y) * s };
     if (n !== state.focus) { n.w = n.baseW; n.h = n.baseH; }
   });
 }
 
-/** Size of the enlarged card behind the detail panel. */
-function focusSize() {
-  return { w: Math.min(W * 0.88, 520), h: Math.min(H * 0.78, 580) };
+/** Rect of the opened card: a large frame under the header that holds the gallery. */
+function focusRect() {
+  const m = W < 600 ? 12 : CONFIG.focusMargin;
+  const top = W < 600 ? 48 : 60;           // clears the fixed header
+  const r = { x: m, y: top, w: W - m * 2, h: H - top - m };
+  r.cx = r.x + r.w / 2;
+  r.cy = r.y + r.h / 2;
+  return r;
 }
+const focusSize = focusRect;
+
+/** The gallery sits exactly inside the opened frame's 1px border. */
+function placeDetail() {
+  const r = focusRect();
+  Object.assign(detail.root.style, {
+    left: `${r.x + 1}px`, top: `${r.y + 1}px`,
+    width: `${r.w - 2}px`, height: `${r.h - 2}px`
+  });
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
 
 /* ---------------------------------------------------------------------------
    6. BUILD THE CARDS
@@ -149,20 +196,42 @@ function focusSize() {
      kx,ky – extra offset, used for the ripple when another card opens
    --------------------------------------------------------------------------- */
 function buildNodes() {
-  PROJECTS.forEach((project, i) => {
+  const slots = pickSlots(PROJECTS.length);
+  PROJECTS.slice(0, slots.length).forEach((project, i) => {
     const el = document.createElement("button");
     el.className = "cloud";
     el.type = "button";
     el.setAttribute("aria-label", `Open ${project.title}`);
-    el.innerHTML = `
-      <span class="cloud__label">
-        <span class="cloud__num">${String(i + 1).padStart(2, "0")}</span>
-        <span class="cloud__title">${project.title}</span>
-      </span>`;
+
+    // window: the first image of the folder, cropped to the card; name below it
+    const frame = document.createElement("span");
+    frame.className = "cloud__frame";
+    const cover = project.images[0];
+    const img = document.createElement("img");
+    img.className = "cloud__img";
+    img.src = cover.sm;
+    img.width = cover.smW;
+    img.height = Math.round(cover.smW * cover.h / cover.w);
+    img.alt = "";
+    img.decoding = "async";
+    img.draggable = false;
+    frame.appendChild(img);
+
+    const caption = document.createElement("span");
+    caption.className = "cloud__caption";
+    const num = document.createElement("span");
+    num.className = "cloud__num";
+    num.textContent = pad2(i + 1);
+    const title = document.createElement("span");
+    title.className = "cloud__title";
+    title.textContent = project.title;
+    caption.append(num, title);
+
+    el.append(frame, caption);
     field.appendChild(el);
 
     const node = {
-      project, el, index: i,
+      project, el, index: i, slot: slots[i],
       x: cx, y: cy,
       w: 0, h: 0, baseW: 0, baseH: 0,
       lastW: -1, lastH: -1,
@@ -223,7 +292,7 @@ function introPosition(n) {
 function finishIntro() {
   state.phase = "idle";
   gsap.to(state, { floatK: 1, duration: 2, ease: "power1.inOut" });
-  gsap.to(hint, { opacity: 0.6, duration: 1 });
+  gsap.to(hint, { opacity: 0.6, overwrite: true, duration: 1 });
 }
 
 /** Compute start / cluster positions. Cards wait off-screen until playIntro(). */
@@ -247,7 +316,7 @@ function prepareIntro() {
 
 function playIntro() {
   if (reducedMotion) {
-    gsap.to(hint, { opacity: 0.6, duration: 0.6 });
+    gsap.to(hint, { opacity: 0.6, overwrite: true, duration: 0.6 });
     return;
   }
 
@@ -275,12 +344,25 @@ function applyCover() {
 }
 
 /** Entrance of the cover itself: name lines rise from their masks, then text and cue fade in. */
+function setupCoverPic() {
+  const p = DATA.intro;
+  if (!p) return;
+  cover.pic.src = p.sm;
+  cover.pic.srcset = `${p.sm} ${p.smW}w, ${p.lg} ${p.lgW}w`;
+  cover.pic.sizes = "180px";
+  cover.pic.width = p.w;
+  cover.pic.height = p.h;
+  cover.pic.hidden = false;
+}
+
 function introCover() {
   if (reducedMotion) return;
   gsap.set(cover.lines, { yPercent: 110 });
   gsap.set([cover.about, cover.cue], { autoAlpha: 0 });
+  gsap.set(cover.pic, { autoAlpha: 0, clipPath: "inset(100% 0 0 0)" });
   gsap.timeline({ delay: 0.25 })
     .to(cover.lines, { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.12 })
+    .to(cover.pic, { autoAlpha: 1, clipPath: "inset(0% 0 0 0)", duration: 1.2, ease: "expo.out" }, "-=1.1")
     .to(cover.about, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
     .to(cover.cue, { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, "-=0.5");
 }
@@ -371,16 +453,15 @@ function step(time, deltaTime) {
   } else {
     const k = 1 - Math.pow(1 - CONFIG.follow, dt);
     const float = CONFIG.float * state.floatK * (focus ? 0.3 : 1);
-    const px = pointer.x > -9000 ? clamp((pointer.x - cx) / W, -0.5, 0.5) : 0;
 
     for (const n of nodes) {
       let tx, ty, tiltTarget = 0;
 
       if (n === focus) {
-        // the open card breathes, drifts against the cursor and tilts toward it
-        tx = cx - px * 14 + Math.sin(time * 0.5) * 3;
-        ty = cy + Math.cos(time * 0.42) * 3;
-        if (!reducedMotion) tiltTarget = px * CONFIG.focusTilt + Math.sin(time * 0.8) * 0.3;
+        // the open card holds the gallery, so it settles into its frame and stays still
+        const r = focusRect();
+        tx = r.cx;
+        ty = r.cy;
       } else {
         // very small, slow float around the home position
         tx = n.home.x + Math.sin(time * 0.35 + n.phase) * float;
@@ -426,16 +507,30 @@ function render() {
 /* ---------------------------------------------------------------------------
    10. FOCUS / CLOSE
    --------------------------------------------------------------------------- */
+/** Header + one <figure> per image. Images keep their own aspect ratio
+    (width/height attributes reserve the space) and load lazily. */
 function fillDetail(node) {
   const p = node.project;
-  detail.index.textContent =
-    `${String(node.index + 1).padStart(2, "0")} / ${String(PROJECTS.length).padStart(2, "0")}`;
+  detail.index.textContent = `${pad2(node.index + 1)} / ${pad2(nodes.length)}`;
   detail.title.textContent = p.title;
-  detail.meta.textContent = `${p.category} · ${p.year}`;
-  detail.desc.textContent = p.description;
-  detail.tags.innerHTML = (p.tags || []).map((t) => `<li>${t}</li>`).join("");
-  detail.link.href = p.link || "#";
-  detail.link.style.display = p.link ? "" : "none";
+  detail.meta.textContent = `${p.images.length} ${p.images.length === 1 ? "image" : "images"}`;
+
+  detail.gallery.replaceChildren(...p.images.map((im, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "gallery__item";
+    const img = document.createElement("img");
+    img.src = im.lg;
+    img.srcset = `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
+    img.sizes = "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
+    img.width = im.w;
+    img.height = im.h;
+    img.alt = `${p.title}, image ${i + 1} of ${p.images.length}`;
+    img.loading = i < 6 ? "eager" : "lazy";
+    img.decoding = "async";
+    fig.appendChild(img);
+    return fig;
+  }));
+  detail.root.scrollTop = 0;
 }
 
 function openProject(node) {
@@ -448,15 +543,16 @@ function openProject(node) {
 
   node.el.classList.add("is-focused");
   node.el.style.zIndex = 5;
+  field.inert = true;                   // keep Tab inside the gallery
   const size = focusSize();
 
-  // the card springs open with a small overshoot and a settling tilt
+  // the card springs open with a small overshoot and a brief settling tilt
   gsap.killTweensOf(node, "w,h,rot");
-  gsap.to(node, { w: size.w, h: size.h, duration: 1.1, delay: 0.05, ease: reducedMotion ? "expo.out" : "back.out(1.3)" });
+  gsap.to(node, { w: size.w, h: size.h, duration: 1.1, delay: 0.05, ease: reducedMotion ? "expo.out" : "back.out(1.15)" });
   if (!reducedMotion) {
     gsap.fromTo(node,
-      { rot: (Math.random() < 0.5 ? -1 : 1) * 4 },
-      { rot: 0, duration: 1.7, ease: "elastic.out(1, 0.45)" }
+      { rot: (Math.random() < 0.5 ? -1 : 1) * 3 },
+      { rot: 0, duration: 1.0, ease: "elastic.out(1, 0.6)" }
     );
   }
 
@@ -476,17 +572,20 @@ function openProject(node) {
       overwrite: "auto"
     });
   });
-  gsap.to(hint, { opacity: 0, duration: 0.3 });
+  gsap.to(hint, { opacity: 0, overwrite: true, duration: 0.3 });
 
-  // detail panel: the panel is placed first, then each line rises in turn
-  const kids = detail.root.children;
+  // gallery: appears once the frame has opened; header first, then the images rise
+  const parts = [...detail.root.querySelector(".detail__head").children, detail.gallery];
   detail.root.setAttribute("aria-hidden", "false");
-  gsap.killTweensOf([detail.root, ...kids]);
-  gsap.set(detail.root, { xPercent: -50, yPercent: -50, autoAlpha: 1 });
-  gsap.fromTo(kids,
+  placeDetail();
+  gsap.killTweensOf([detail.root, ...parts]);
+  gsap.set(detail.root, { autoAlpha: 1 });
+  gsap.fromTo(parts,
     { autoAlpha: 0, y: 18 },
-    { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.4, ease: "power3.out", stagger: 0.07 }
+    { autoAlpha: 1, y: 0, duration: 0.8, delay: reducedMotion ? 0.2 : 0.7, ease: "power3.out", stagger: 0.06 }
   );
+  // focus Close once it is visible (hidden elements can't take focus)
+  gsap.delayedCall(reducedMotion ? 0.5 : 1.0, () => { if (state.focus === node) detail.close.focus({ preventScroll: true }); });
 }
 
 function releaseFocus(node, instant = false) {
@@ -502,18 +601,21 @@ function closeProject() {
   const node = state.focus;
   if (!node) return;
 
+  gsap.killTweensOf(detail.root);
   gsap.to(detail.root, { autoAlpha: 0, duration: 0.3, ease: "power2.in" });
   detail.root.setAttribute("aria-hidden", "true");
 
   releaseFocus(node);
   state.focus = null;
+  field.inert = false;
+  node.el.focus({ preventScroll: true });   // back to the card that was opened
 
   nodes.forEach((n) => {
     gsap.to(n.el, { opacity: 1, duration: 0.8, ease: "power2.out" });
     // pushed cards spring back to their spots
     gsap.to(n, { kx: 0, ky: 0, duration: 1.3, delay: 0.1, ease: "elastic.out(1, 0.5)", overwrite: "auto" });
   });
-  gsap.to(hint, { opacity: 0.6, duration: 0.8, delay: 0.5 });
+  gsap.to(hint, { opacity: 0.6, overwrite: true, duration: 0.8, delay: 0.5 });
 }
 
 /* ---------------------------------------------------------------------------
@@ -541,12 +643,14 @@ window.addEventListener("resize", () => {
     const size = focusSize();
     state.focus.w = size.w;
     state.focus.h = size.h;
+    placeDetail();
   }
 });
 
 /* ---------------------------------------------------------------------------
    12. START
    --------------------------------------------------------------------------- */
+setupCoverPic();
 buildNodes();
 prepareIntro();
 applyCover();
