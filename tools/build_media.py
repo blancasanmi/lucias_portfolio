@@ -21,6 +21,29 @@ INTRO_DIR = ROOT / "intro_pic"
 PROJECTS_DIR = ROOT / "projects"
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
+ROTATIONS_JSON = ROOT / "tools" / "rotations.json"   # manual fixes for sideways pixels
+
+
+def load_rotations():
+    """{path inside projects/ or intro_pic/: clockwise degrees}."""
+    if not ROTATIONS_JSON.exists():
+        return {}
+    raw = json.loads(ROTATIONS_JSON.read_text(encoding="utf-8"))
+    return {k: int(v) % 360 for k, v in raw.items() if not k.startswith("_")}
+
+
+ROTATIONS = load_rotations()
+# exact quarter turns, no resampling (PIL's ROTATE_90 is counter-clockwise)
+TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
+
+
+def rotation_for(src: Path) -> int:
+    for base in (PROJECTS_DIR, INTRO_DIR):
+        try:
+            return ROTATIONS.get(src.relative_to(base).as_posix(), 0)
+        except ValueError:
+            continue
+    return 0
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".tif", ".tiff", ".bmp"}
 SIZES = {"sm": 640, "lg": 1600}   # longest edge in px
@@ -67,8 +90,13 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
     for p in outs.values():
         written.add(p)
 
+    turn = rotation_for(src)
     try:
-        fresh = all(p.exists() and p.stat().st_mtime >= src.stat().st_mtime for p in outs.values())
+        # rebuild when the source changed, or when its entry in rotations.json may have
+        newest_input = src.stat().st_mtime
+        if ROTATIONS_JSON.exists():
+            newest_input = max(newest_input, ROTATIONS_JSON.stat().st_mtime)
+        fresh = all(p.exists() and p.stat().st_mtime >= newest_input for p in outs.values())
         if fresh:
             with Image.open(outs["lg"]) as im:
                 lg_size = im.size
@@ -76,7 +104,9 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
                 sm_size = im.size
         else:
             with Image.open(src) as im:
-                im = ImageOps.exif_transpose(im)   # phone photos: apply rotation
+                im = ImageOps.exif_transpose(im)   # phone photos: apply the EXIF rotation flag
+                if turn in TURN:
+                    im = im.transpose(TURN[turn])  # pixels stored sideways: manual fix
                 im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 sizes = {}

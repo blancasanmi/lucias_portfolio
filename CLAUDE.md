@@ -19,6 +19,7 @@ Single-page art portfolio ("El gato malo"). Static site: plain HTML/CSS/JS, no f
 - `projects/<Folder Name>/` — one folder = one project. Title is derived from the folder name (`_`/`-` → spaces, Title Case). Images are sorted **naturally** (IMG_2 < IMG_10). The first image is the card cover, and the gallery shows all images, cover first. To choose a cover, rename it to sort first (e.g. `00-cover.jpg`); many folders use GUID filenames, so their current cover is effectively arbitrary.
 - `tools/build_media.py` → `media/<slug>/NNN-<name>-{sm,lg}.webp` (640px / 1600px longest edge, EXIF rotation applied) + `projects-data.js` (`window.PORTFOLIO = { intro, projects: [{ id, title, images: [{ sm, smW, lg, lgW, w, h, source }] }] }`). **Never edit `projects-data.js` or `media/` by hand.**
 - The script skips empty files, exact duplicates (by content hash) and unreadable images, with a printed note.
+- **Orientation:** the EXIF rotation flag is applied automatically. Images whose pixels are stored sideways (no flag) are fixed in `tools/rotations.json` (path inside `projects/` → clockwise degrees), which the build applies as exact quarter turns. Never fix orientation with CSS `rotate`: the box keeps the wrong shape. Editing `rotations.json` makes the next build re-encode everything.
 - Originals in `projects/` are huge (~350 MB, some 10 MB JPGs) and git-ignored. The site only ever loads `media/`.
 
 ## Code structure
@@ -29,9 +30,9 @@ Single-page art portfolio ("El gato malo"). Static site: plain HTML/CSS/JS, no f
 ## Architecture patterns
 - **Node objects own animation state** (`x, y, w, h, rot, tilt, sc, kx, ky`). GSAP tweens those numbers; `render()` writes them to the DOM once per tick. Don't tween `.cloud` styles directly (opacity is the only exception).
 - **Slots:** `LAYOUT` has 17 hand-placed slots in a 314×305 frame. With fewer projects, `pickSlots()` picks a spread-out subset (farthest-point from centre, numbered in reading order). More than 17 projects → extras are dropped with a console warning; add slots instead.
-- **Sizing (`applyLayout`):** every window takes its cover image's ratio and the slot's area.
-  - Landscape: the group keeps its shape (`maxStretch: 1`, centred), and each window grows until it would touch a neighbour or a neighbour's caption (`fit()`).
-  - Portrait (`H > 1.15·W`): `portraitLayout()` uses a staggered grid of `portraitCols` columns instead, with size and offset taken from each slot.
+- **Sizing (`applyLayout`):** every window takes its cover image's ratio (clamped 0.55–2.4) and the slot's area.
+  - Default `CONFIG.layout: "grid"`: `gridLayout()` builds a staggered grid. It picks the column count giving the biggest windows (`gridCols: 0`; 4 on a laptop, 2 on a phone for 7 projects), and takes size variety (`gridVariety`) and offsets from each slot.
+  - `layout: "composition"`: the hand-placed group shape (`maxStretch: 1` keeps it), with each window grown until it would touch a neighbour or a neighbour's caption (`fit()`). Windows are much smaller this way. Portrait screens always use the grid.
   - Captions are measured, so re-run `applyLayout` after anything changes their text or font (already done on `document.fonts.ready`).
 - **Performance:** `render()` writes styles only when a value changed. While a gallery is open, the cards behind it freeze after 1.8 s (`state.focusAt`), so scrolling the gallery does no animation work.
 - **Cover wheel:** wheel events move `wheelTarget` and `cp.v` eases toward it (deltas normalised for Firefox's line mode), springing back after 220 ms idle. A quick upward flick on touch also opens the cover.

@@ -1,0 +1,9 @@
+{
+  "_help": "Images whose pixels are stored sideways/upside down (no EXIF flag to fix them). Key: path inside projects/ or intro_pic/. Value: degrees to turn clockwise (90, 180, -90). Re-run tools/build_media.py after editing.",
+  "BARCELONA/2FD20417-421C-4498-8319-4021C1CF3753.jpg": -90,
+  "BANQUETE/21B59B7F-AF66-49B2-8058-2AE8DD87D165.jpeg": -90,
+  "BANQUETE/984410D8-04CE-437D-9927-515F1A4CF837.jpeg": -90,
+  "BANQUETE/A3E80746-3D3D-4392-A6BD-D4EE539EF723.jpeg": -90,
+  "BANQUETE/B04644B3-8238-4AFF-8E6F-BA1BEF6A64AE.jpeg": -90,
+  "BANQUETE/F296AADC-BC53-4A20-9DB1-AE91D8B476F4.jpeg": -90
+}

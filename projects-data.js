@@ -88,11 +88,11 @@ window.PORTFOLIO = {
     },
     {
      "sm": "media/banquete/009-21b59b7f-af66-49b2-8058-2ae8dd87d165-sm.webp",
-     "smW": 480,
+     "smW": 640,
      "lg": "media/banquete/009-21b59b7f-af66-49b2-8058-2ae8dd87d165-lg.webp",
-     "lgW": 1086,
-     "w": 1086,
-     "h": 1448,
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
      "source": "projects/BANQUETE/21B59B7F-AF66-49B2-8058-2AE8DD87D165.jpeg"
     },
     {
@@ -205,20 +205,20 @@ window.PORTFOLIO = {
     },
     {
      "sm": "media/banquete/022-984410d8-04ce-437d-9927-515f1a4cf837-sm.webp",
-     "smW": 480,
+     "smW": 640,
      "lg": "media/banquete/022-984410d8-04ce-437d-9927-515f1a4cf837-lg.webp",
-     "lgW": 1086,
-     "w": 1086,
-     "h": 1448,
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
      "source": "projects/BANQUETE/984410D8-04CE-437D-9927-515F1A4CF837.jpeg"
     },
     {
      "sm": "media/banquete/023-a3e80746-3d3d-4392-a6bd-d4ee539ef723-sm.webp",
-     "smW": 480,
+     "smW": 640,
      "lg": "media/banquete/023-a3e80746-3d3d-4392-a6bd-d4ee539ef723-lg.webp",
-     "lgW": 1086,
-     "w": 1086,
-     "h": 1448,
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
      "source": "projects/BANQUETE/A3E80746-3D3D-4392-A6BD-D4EE539EF723.jpeg"
     },
     {
@@ -268,11 +268,11 @@ window.PORTFOLIO = {
     },
     {
      "sm": "media/banquete/029-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-sm.webp",
-     "smW": 480,
+     "smW": 640,
      "lg": "media/banquete/029-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-lg.webp",
-     "lgW": 1086,
-     "w": 1086,
-     "h": 1448,
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
      "source": "projects/BANQUETE/B04644B3-8238-4AFF-8E6F-BA1BEF6A64AE.jpeg"
     },
     {
@@ -322,11 +322,11 @@ window.PORTFOLIO = {
     },
     {
      "sm": "media/banquete/035-f296aadc-bc53-4a20-9db1-ae91d8b476f4-sm.webp",
-     "smW": 480,
+     "smW": 640,
      "lg": "media/banquete/035-f296aadc-bc53-4a20-9db1-ae91d8b476f4-lg.webp",
-     "lgW": 1086,
-     "w": 1086,
-     "h": 1448,
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
      "source": "projects/BANQUETE/F296AADC-BC53-4A20-9DB1-AE91D8B476F4.jpeg"
     },
     {
@@ -346,11 +346,11 @@ window.PORTFOLIO = {
    "images": [
     {
      "sm": "media/barcelona/001-2fd20417-421c-4498-8319-4021c1cf3753-sm.webp",
-     "smW": 360,
+     "smW": 640,
      "lg": "media/barcelona/001-2fd20417-421c-4498-8319-4021c1cf3753-lg.webp",
-     "lgW": 900,
-     "w": 900,
-     "h": 1600,
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
      "source": "projects/BARCELONA/2FD20417-421C-4498-8319-4021C1CF3753.jpg"
     },
     {

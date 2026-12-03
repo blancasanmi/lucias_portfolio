@@ -82,8 +82,11 @@ const CONFIG = {
   captionSpace: 26,    // room under each window for its caption (px)
   minSide: 40,         // smallest card side (px)
   maxCardShare: 0.42,  // a window's longest side is at most this share of the free area
-  maxStretch: 1,       // 1 = keep the group's shape, centred; >1 lets it stretch to fill wide or tall screens
-  portraitCols: 2,     // portrait screens (phones) use a staggered grid with this many columns instead
+  layout: "grid",      // "grid": staggered grid, windows as large as the screen allows
+                       // "composition": the hand-placed LAYOUT shape (smaller windows; portrait screens always use the grid)
+  gridCols: 0,         // grid columns; 0 = pick the count that gives the biggest windows
+  gridVariety: 0.14,   // how much window sizes vary in the grid (0 = all fill their cell)
+  maxStretch: 1,       // composition only: 1 = keep the group's shape, centred; >1 lets it stretch to fill the screen
   focusMargin: 28,     // gap between the opened card and the viewport edges (px)
   float: 4,            // idle float amplitude (px) — keep small for a calm look
   follow: 0.08,        // how quickly cards settle onto their target (0–1)
@@ -159,7 +162,7 @@ function applyLayout() {
   const shapes = nodes.map((n) => {
     const [, , lw, lh] = LAYOUT[n.slot];
     const im = n.project.images[0];
-    const r = clamp(im.w / im.h, 0.6, 1.7);
+    const r = clamp(im.w / im.h, 0.55, 2.4);             // follow the cover's shape, so it is barely cropped
     return { w: Math.sqrt(lw * lh * r), h: Math.sqrt((lw * lh) / r) };
   });
   const lxs = nodes.map((n) => LAYOUT[n.slot][0]);
@@ -171,7 +174,7 @@ function applyLayout() {
   const stretch = CONFIG.maxStretch;
   const capW = nodes.map((n) => n.el.querySelector(".cloud__caption").offsetWidth);   // names can be wider than windows
 
-  if (H > W * 1.15) return portraitLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY);
+  if (CONFIG.layout === "grid" || H > W * 1.15) return gridLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY);
 
   // centres for a given window scale k: biggest window half-size kept inside the box
   const place = (k) => {
@@ -217,12 +220,25 @@ function applyLayout() {
   });
 }
 
-/** Portrait screens: the square composition can't fill a tall, narrow screen, so
-    windows go in a staggered grid (CONFIG.portraitCols wide). Each window fills
-    most of its cell in its cover's ratio, with size and offset taken from its
-    LAYOUT slot so the grid still looks scattered. */
-function portraitLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
-  const cols = Math.min(CONFIG.portraitCols, nodes.length);
+/** Window width that fits a cell of the given column count (typical 4:3 cover). */
+function gridWindowWidth(cols, box, gap, cap) {
+  const rows = Math.ceil(nodes.length / cols);
+  return Math.min(box.w / cols - gap, (box.h / rows - gap - cap) * 1.33);
+}
+
+/** Staggered grid: the column count that gives the biggest windows (4 on a
+    laptop, 2 on a phone for 7 projects). Each window fills most of its cell in
+    its cover's ratio, with size and offset taken from its LAYOUT slot so the
+    grid still looks scattered. */
+function gridLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
+  let cols = CONFIG.gridCols;
+  if (!cols) {
+    cols = 1;
+    for (let c = 2; c <= nodes.length; c++) {
+      if (gridWindowWidth(c, box, gap, cap) > gridWindowWidth(cols, box, gap, cap)) cols = c;
+    }
+  }
+  cols = Math.min(cols, nodes.length);
   const rows = Math.ceil(nodes.length / cols);
   const cellW = box.w / cols;
   const cellH = box.h / rows;
@@ -234,7 +250,8 @@ function portraitLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
     const inRow = Math.min(cols, nodes.length - row * cols);   // a short last row is centred
     const col = i % cols + (cols - inRow) / 2;
     const r = shapes[i].w / shapes[i].h;
-    const f = 0.78 + 0.22 * Math.sqrt((shapes[i].w * shapes[i].h) / maxArea);   // bigger slot, bigger window
+    const v = CONFIG.gridVariety;
+    const f = 1 - v + v * Math.sqrt((shapes[i].w * shapes[i].h) / maxArea);   // bigger slot, bigger window
     let w = Math.min(cellW - gap, (cellH - gap - cap) * r) * f;
     let h = w / r;
     const slackX = cellW - gap - w, slackY = cellH - gap - cap - h;
