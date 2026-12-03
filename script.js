@@ -73,24 +73,17 @@ function pickSlots(count) {
   return chosen.sort((a, b) => LAYOUT[a][1] - LAYOUT[b][1] || LAYOUT[a][0] - LAYOUT[b][0]);
 }
 
-/** Centre of the chosen slots, so a partial layout sits in the middle of the screen. */
-function slotsCentre(slots) {
-  if (!slots.length) return { x: REF.cx, y: REF.cy };
-  const xs = slots.map((i) => LAYOUT[i][0]), ys = slots.map((i) => LAYOUT[i][1]);
-  return {
-    x: (Math.min(...xs) + Math.max(...xs)) / 2,
-    y: (Math.min(...ys) + Math.max(...ys)) / 2
-  };
-}
-
 /* ---------------------------------------------------------------------------
    3. CONFIG
    --------------------------------------------------------------------------- */
 const CONFIG = {
-  topInset: 90,        // keeps cards clear of the header
-  bottomInset: 100,    // keeps cards + their captions clear of the hint
+  topInset: 80,        // keeps cards clear of the header (phones: 64)
+  bottomInset: 64,     // keeps captions clear of the hint (phones: 56)
+  captionSpace: 26,    // room under each window for its caption (px)
   minSide: 40,         // smallest card side (px)
-  cardScale: 1.5,      // card size relative to its LAYOUT slot (images read better a bit larger)
+  maxCardShare: 0.42,  // a window's longest side is at most this share of the free area
+  maxStretch: 1,       // 1 = keep the group's shape, centred; >1 lets it stretch to fill wide or tall screens
+  portraitCols: 2,     // portrait screens (phones) use a staggered grid with this many columns instead
   focusMargin: 28,     // gap between the opened card and the viewport edges (px)
   float: 4,            // idle float amplitude (px) — keep small for a calm look
   follow: 0.08,        // how quickly cards settle onto their target (0–1)
@@ -137,7 +130,7 @@ let cy = H / 2;
 const pointer = { x: -9999, y: -9999 };
 // phase: "intro" (cards arriving / waiting for the cover) → "idle"
 // cover: "open" → "leaving" → "gone"
-const state = { phase: "intro", cover: "open", focus: null, floatK: 0 };
+const state = { phase: "intro", cover: "open", focus: null, focusAt: 0, floatK: 0 };
 const nodes = [];
 
 /* ---------------------------------------------------------------------------
@@ -147,20 +140,112 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeInOut = gsap.parseEase("power3.inOut");
 const easeOut = gsap.parseEase("power3.out");
 
-/** Size and home position of every card for the current viewport. */
+/** Size and home position of every card for the current viewport.
+    The slots' arrangement is stretched to fill the free area (width and height
+    separately, within CONFIG.maxStretch), then every window is made as large as
+    it can be without touching a neighbour or its caption. Each window takes the
+    aspect ratio of its cover image, so covers are barely cropped. */
 function applyLayout() {
-  const s = Math.min(
-    (W - 80) / REF.w,
-    (H - CONFIG.topInset - CONFIG.bottomInset) / REF.h
-  );
-  const midY = cy + (CONFIG.topInset - CONFIG.bottomInset) / 2;
-  const c = slotsCentre(nodes.map((n) => n.slot));
+  if (!nodes.length) return;
+  const phone = W < 600;
+  const pad = phone ? 16 : 40;
+  const gap = phone ? 12 : 22;                          // min space between windows
+  const cap = CONFIG.captionSpace;
+  const top = phone ? 64 : CONFIG.topInset;
+  const bottom = phone ? 56 : CONFIG.bottomInset;
+  const box = { x0: pad, y0: top, w: W - pad * 2, h: H - top - bottom };
 
-  nodes.forEach((n) => {
-    const [lx, ly, lw, lh] = LAYOUT[n.slot];
-    n.baseW = Math.max(CONFIG.minSide, lw * s * CONFIG.cardScale);
-    n.baseH = Math.max(CONFIG.minSide, lh * s * CONFIG.cardScale);
-    n.home = { x: cx + (lx - c.x) * s, y: midY + (ly - c.y) * s };
+  // window shapes in slot units: the slot's area, the cover image's ratio
+  const shapes = nodes.map((n) => {
+    const [, , lw, lh] = LAYOUT[n.slot];
+    const im = n.project.images[0];
+    const r = clamp(im.w / im.h, 0.6, 1.7);
+    return { w: Math.sqrt(lw * lh * r), h: Math.sqrt((lw * lh) / r) };
+  });
+  const lxs = nodes.map((n) => LAYOUT[n.slot][0]);
+  const lys = nodes.map((n) => LAYOUT[n.slot][1]);
+  const spanX = Math.max(...lxs) - Math.min(...lxs) || 1;
+  const spanY = Math.max(...lys) - Math.min(...lys) || 1;
+  const maxSide = Math.max(...shapes.map((s) => Math.max(s.w, s.h)));
+  const kCap = (Math.min(box.w, box.h) * CONFIG.maxCardShare) / maxSide;
+  const stretch = CONFIG.maxStretch;
+  const capW = nodes.map((n) => n.el.querySelector(".cloud__caption").offsetWidth);   // names can be wider than windows
+
+  if (H > W * 1.15) return portraitLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY);
+
+  // centres for a given window scale k: biggest window half-size kept inside the box
+  const place = (k) => {
+    const hw = Math.max(...shapes.map((s) => s.w)) * k / 2;
+    const hh = Math.max(...shapes.map((s) => s.h)) * k / 2;
+    let sx = Math.max(0, box.w - hw * 2) / spanX;
+    let sy = Math.max(0, box.h - hh * 2 - cap) / spanY;
+    sx = Math.min(sx, sy * stretch);                     // keep the composition recognisable
+    sy = Math.min(sy, sx * stretch);
+    const ox = box.x0 + box.w / 2 - ((Math.min(...lxs) + Math.max(...lxs)) / 2) * sx;
+    const oy = box.y0 + (box.h - cap) / 2 - ((Math.min(...lys) + Math.max(...lys)) / 2) * sy;
+    return lxs.map((lx, i) => ({ x: ox + lx * sx, y: oy + lys[i] * sy }));
+  };
+  // per-window scale: each grows until it would touch its nearest neighbour
+  // (for every pair, both scales stay under the pair's shared limit, so no two
+  // windows or captions overlap, and windows with room around them get bigger)
+  const fit = (pos) => shapes.map((si, i) => {
+    let k = kCap;
+    shapes.forEach((sj, j) => {
+      if (i === j) return;
+      const dx = Math.abs(pos[i].x - pos[j].x), dy = Math.abs(pos[i].y - pos[j].y);
+      // side by side only works if the two names fit between the centres too
+      // (only matters for windows roughly level with each other)
+      const namesClash = dy < cap * 3 && dx - gap < (capW[i] + capW[j]) / 2;
+      const kx = namesClash ? -Infinity : (dx - gap) / ((si.w + sj.w) / 2);
+      const ky = (dy - gap - cap) / ((si.h + sj.h) / 2);
+      k = Math.min(k, Math.max(kx, ky));
+    });
+    return Math.max(k, 0);
+  });
+
+  // bigger windows push the centres inwards, so settle the scale by iterating
+  let kMax = kCap;
+  for (let it = 0; it < 12; it++) kMax = Math.min(kMax, (kMax + Math.max(...fit(place(kMax)))) / 2);
+  const pos = place(kMax);
+  const ks = fit(pos).map((k) => Math.min(k, kMax));      // smaller windows only add space
+
+  nodes.forEach((n, i) => {
+    n.baseW = Math.max(CONFIG.minSide, shapes[i].w * ks[i]);
+    n.baseH = Math.max(CONFIG.minSide, shapes[i].h * ks[i]);
+    n.home = pos[i];
+    if (n !== state.focus) { n.w = n.baseW; n.h = n.baseH; }
+  });
+}
+
+/** Portrait screens: the square composition can't fill a tall, narrow screen, so
+    windows go in a staggered grid (CONFIG.portraitCols wide). Each window fills
+    most of its cell in its cover's ratio, with size and offset taken from its
+    LAYOUT slot so the grid still looks scattered. */
+function portraitLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
+  const cols = Math.min(CONFIG.portraitCols, nodes.length);
+  const rows = Math.ceil(nodes.length / cols);
+  const cellW = box.w / cols;
+  const cellH = box.h / rows;
+  const minLx = Math.min(...lxs), minLy = Math.min(...lys);
+  const maxArea = Math.max(...shapes.map((s) => s.w * s.h));
+
+  nodes.forEach((n, i) => {
+    const row = Math.floor(i / cols);
+    const inRow = Math.min(cols, nodes.length - row * cols);   // a short last row is centred
+    const col = i % cols + (cols - inRow) / 2;
+    const r = shapes[i].w / shapes[i].h;
+    const f = 0.78 + 0.22 * Math.sqrt((shapes[i].w * shapes[i].h) / maxArea);   // bigger slot, bigger window
+    let w = Math.min(cellW - gap, (cellH - gap - cap) * r) * f;
+    let h = w / r;
+    const slackX = cellW - gap - w, slackY = cellH - gap - cap - h;
+    const fx = (lxs[i] - minLx) / spanX - 0.5;                  // −0.5…0.5 from the slot's position
+    const fy = (lys[i] - minLy) / spanY - 0.5;
+    n.baseW = Math.max(CONFIG.minSide, w);
+    n.baseH = Math.max(CONFIG.minSide, h);
+    n.home = {
+      x: box.x0 + (col + 0.5) * cellW + fx * slackX,
+      y: box.y0 + row * cellH + (cellH - cap) / 2 + fy * slackY * 0.8
+    };
     if (n !== state.focus) { n.w = n.baseW; n.h = n.baseH; }
   });
 }
@@ -234,7 +319,7 @@ function buildNodes() {
       project, el, index: i, slot: slots[i],
       x: cx, y: cy,
       w: 0, h: 0, baseW: 0, baseH: 0,
-      lastW: -1, lastH: -1,
+      lastW: "", lastH: "", lastT: "",
       home: { x: cx, y: cy },
       rot: 0, tilt: 0, sc: 1, kx: 0, ky: 0,
       phase: (i * 2.399) % (Math.PI * 2)   // fixed per-card phase for the idle float
@@ -393,35 +478,44 @@ function leaveCover() {
   gsap.delayedCall(dur * 0.5, playIntro);
 }
 
-/* wheel: accumulate progress, finish past the threshold, otherwise spring back */
+/* wheel / trackpad: each event moves a target; the sheet eases toward it
+   instead of jumping, finishes past the threshold, otherwise springs back */
+let wheelTarget = 0;
 let wheelTimer = 0;
 window.addEventListener("wheel", (e) => {
   if (state.cover !== "open") return;
-  gsap.killTweensOf(cp);
-  cp.v = clamp(cp.v + e.deltaY / (H * 0.9), 0, 1);
-  applyCover();
-  if (cp.v >= CONFIG.coverLeaveAt) { leaveCover(); return; }
+  // Firefox reports lines/pages instead of pixels
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
+  if (!wheelTimer) wheelTarget = cp.v;                  // new gesture starts from where the sheet is
+  wheelTarget = clamp(wheelTarget + clamp(px, -120, 120) / (H * 0.9), 0, 1);
   clearTimeout(wheelTimer);
-  wheelTimer = setTimeout(springCoverBack, 160);
+  if (wheelTarget >= CONFIG.coverLeaveAt) { wheelTimer = 0; leaveCover(); return; }
+  gsap.to(cp, { v: wheelTarget, duration: 0.45, ease: "power3.out", onUpdate: applyCover, overwrite: true });
+  wheelTimer = setTimeout(() => { wheelTimer = 0; springCoverBack(); }, 220);
 }, { passive: true });
 
-/* pointer drag / touch swipe: the sheet follows the finger */
+/* pointer drag / touch swipe: the sheet follows the finger; a quick flick up also opens */
 let drag = null;
 cover.root.addEventListener("pointerdown", (e) => {
   if (state.cover !== "open" || e.target.closest("button")) return;
-  drag = { y: e.clientY, v: cp.v };
+  drag = { y: e.clientY, v: cp.v, lastY: e.clientY, lastT: e.timeStamp, vel: 0 };
   cover.root.setPointerCapture(e.pointerId);
   gsap.killTweensOf(cp);
 });
 cover.root.addEventListener("pointermove", (e) => {
   if (!drag) return;
+  const dt = e.timeStamp - drag.lastT;
+  if (dt > 0) drag.vel = drag.vel * 0.6 + ((drag.lastY - e.clientY) / dt) * 0.4;   // px/ms, up = positive
+  drag.lastY = e.clientY;
+  drag.lastT = e.timeStamp;
   cp.v = clamp(drag.v + (drag.y - e.clientY) / (H * 0.6), 0, 1);
   applyCover();
 });
 const endDrag = () => {
   if (!drag) return;
+  const flick = drag.vel > 0.5;
   drag = null;
-  if (cp.v >= 0.18) leaveCover(); else springCoverBack();
+  if (cp.v >= 0.18 || flick) leaveCover(); else springCoverBack();
 };
 cover.root.addEventListener("pointerup", endDrag);
 cover.root.addEventListener("pointercancel", endDrag);
@@ -453,8 +547,12 @@ function step(time, deltaTime) {
   } else {
     const k = 1 - Math.pow(1 - CONFIG.follow, dt);
     const float = CONFIG.float * state.floatK * (focus ? 0.3 : 1);
+    // once the gallery frame has settled, the cards hidden behind it stop moving,
+    // so the page does no work while the gallery scrolls
+    const frozen = focus && time - state.focusAt > 1.8;
 
     for (const n of nodes) {
+      if (frozen && n !== focus) continue;
       let tx, ty, tiltTarget = 0;
 
       if (n === focus) {
@@ -489,18 +587,23 @@ function step(time, deltaTime) {
   render();
 }
 
-/** Write positions/sizes to the DOM. */
+/** Write positions/sizes to the DOM, only where they changed (a settled card costs nothing). */
 function render() {
   for (const n of nodes) {
-    if (n.w !== n.lastW || n.h !== n.lastH) {
-      n.el.style.width = n.w.toFixed(1) + "px";
-      n.el.style.height = n.h.toFixed(1) + "px";
-      n.lastW = n.w;
-      n.lastH = n.h;
+    const w = n.w.toFixed(1), h = n.h.toFixed(1);
+    if (w !== n.lastW || h !== n.lastH) {
+      n.el.style.width = w + "px";
+      n.el.style.height = h + "px";
+      n.lastW = w;
+      n.lastH = h;
     }
-    n.el.style.transform =
-      `translate3d(${(n.x + n.kx - n.w / 2).toFixed(2)}px, ${(n.y + n.ky - n.h / 2).toFixed(2)}px, 0) ` +
-      `rotate(${(n.rot + n.tilt).toFixed(3)}deg) scale(${n.sc.toFixed(4)})`;
+    const t =
+      `translate3d(${(n.x + n.kx - n.w / 2).toFixed(1)}px, ${(n.y + n.ky - n.h / 2).toFixed(1)}px, 0) ` +
+      `rotate(${(n.rot + n.tilt).toFixed(2)}deg) scale(${n.sc.toFixed(3)})`;
+    if (t !== n.lastT) {
+      n.el.style.transform = t;
+      n.lastT = t;
+    }
   }
 }
 
@@ -539,6 +642,7 @@ function openProject(node) {
   if (state.focus && state.focus !== node) releaseFocus(state.focus, true);
 
   state.focus = node;
+  state.focusAt = gsap.ticker.time;
   fillDetail(node);
 
   node.el.classList.add("is-focused");
@@ -652,6 +756,8 @@ window.addEventListener("resize", () => {
    --------------------------------------------------------------------------- */
 setupCoverPic();
 buildNodes();
+// caption widths change once Inter has loaded: lay out again with the real widths
+if (document.fonts) document.fonts.ready.then(applyLayout);
 prepareIntro();
 applyCover();
 introCover();

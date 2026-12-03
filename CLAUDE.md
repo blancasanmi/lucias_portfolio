@@ -28,7 +28,13 @@ Single-page art portfolio ("El gato malo"). Static site: plain HTML/CSS/JS, no f
 
 ## Architecture patterns
 - **Node objects own animation state** (`x, y, w, h, rot, tilt, sc, kx, ky`). GSAP tweens those numbers; `render()` writes them to the DOM once per tick. Don't tween `.cloud` styles directly (opacity is the only exception).
-- **Slots:** `LAYOUT` has 17 hand-placed slots in a 314×305 frame. With fewer projects, `pickSlots()` picks a spread-out subset (farthest-point from centre, numbered in reading order), and `slotsCentre()` centres them. More than 17 projects → extras are dropped with a console warning; add slots instead.
+- **Slots:** `LAYOUT` has 17 hand-placed slots in a 314×305 frame. With fewer projects, `pickSlots()` picks a spread-out subset (farthest-point from centre, numbered in reading order). More than 17 projects → extras are dropped with a console warning; add slots instead.
+- **Sizing (`applyLayout`):** every window takes its cover image's ratio and the slot's area.
+  - Landscape: the group keeps its shape (`maxStretch: 1`, centred), and each window grows until it would touch a neighbour or a neighbour's caption (`fit()`).
+  - Portrait (`H > 1.15·W`): `portraitLayout()` uses a staggered grid of `portraitCols` columns instead, with size and offset taken from each slot.
+  - Captions are measured, so re-run `applyLayout` after anything changes their text or font (already done on `document.fonts.ready`).
+- **Performance:** `render()` writes styles only when a value changed. While a gallery is open, the cards behind it freeze after 1.8 s (`state.focusAt`), so scrolling the gallery does no animation work.
+- **Cover wheel:** wheel events move `wheelTarget` and `cp.v` eases toward it (deltas normalised for Firefox's line mode), springing back after 220 ms idle. A quick upward flick on touch also opens the cover.
 - **Open = card grows into `focusRect()`** (below the header, `focusMargin` from the edges), then `#detail` is placed exactly inside its border by `placeDetail()`. The open card doesn't drift or tilt, because the gallery must stay aligned. Change the frame geometry only in `focusRect()`.
 - `state.phase` (`intro` → `idle`) and `state.cover` (`open` → `leaving` → `gone`) gate all input; cards can't open during the intro.
 - Build DOM with `createElement`/`textContent` (folder names reach the page), not `innerHTML`.
