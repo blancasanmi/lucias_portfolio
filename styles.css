@@ -291,7 +291,18 @@ html, body {
 
 @media (max-width: 600px) {
   .bar { padding: 16px 18px; }
-  .cloud__caption { font-size: 9px; gap: 5px; }
+  /* names may wrap to two lines, so windows can sit side by side on a narrow screen */
+  .cloud__caption {
+    font-size: 9px;
+    gap: 5px;
+    display: block;               /* number and name flow together when the name wraps */
+    width: max-content;
+    max-width: 130px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+  }
+  .cloud__num { margin-right: 5px; }
   .cover__inner { padding: 20px 18px; }
   .cover__pic { width: 84px; }
   .cover__about { font-size: 13px; }

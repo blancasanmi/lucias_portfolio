@@ -82,8 +82,13 @@ const CONFIG = {
   captionSpace: 26,    // room under each window for its caption (px)
   minSide: 40,         // smallest card side (px)
   maxCardShare: 0.42,  // a window's longest side is at most this share of the free area
-  layout: "grid",      // "grid": staggered grid, windows as large as the screen allows
-                       // "composition": the hand-placed LAYOUT shape (smaller windows; portrait screens always use the grid)
+  layout: "cloud",     // "cloud": loose, irregular cluster of varied sizes (settled so nothing touches)
+                       // "grid": staggered grid, windows as large as the screen allows
+                       // "composition": the hand-placed LAYOUT shape (smaller windows; portrait screens use the grid)
+  cloudScale: 0.8,     // cloud window size relative to the biggest grid window
+  cloudVariety: 0.4,   // how much cloud window sizes differ (0 = all alike)
+  cloudGap: 1.6,       // cloud spacing, as a multiple of the normal gap between windows
+  cloudTilt: 1.6,      // max resting tilt of a cloud window (deg); 0 = all straight
   gridCols: 0,         // grid columns; 0 = pick the count that gives the biggest windows
   gridVariety: 0.14,   // how much window sizes vary in the grid (0 = all fill their cell)
   maxStretch: 1,       // composition only: 1 = keep the group's shape, centred; >1 lets it stretch to fill the screen
@@ -153,7 +158,7 @@ function applyLayout() {
   const phone = W < 600;
   const pad = phone ? 16 : 40;
   const gap = phone ? 12 : 22;                          // min space between windows
-  const cap = CONFIG.captionSpace;
+  const cap = phone ? CONFIG.captionSpace + 12 : CONFIG.captionSpace;   // phone names can wrap to two lines
   const top = phone ? 64 : CONFIG.topInset;
   const bottom = phone ? 56 : CONFIG.bottomInset;
   const box = { x0: pad, y0: top, w: W - pad * 2, h: H - top - bottom };
@@ -174,6 +179,7 @@ function applyLayout() {
   const stretch = CONFIG.maxStretch;
   const capW = nodes.map((n) => n.el.querySelector(".cloud__caption").offsetWidth);   // names can be wider than windows
 
+  if (CONFIG.layout === "cloud") return cloudLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY);
   if (CONFIG.layout === "grid" || H > W * 1.15) return gridLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY);
 
   // centres for a given window scale k: biggest window half-size kept inside the box
@@ -216,6 +222,97 @@ function applyLayout() {
     n.baseW = Math.max(CONFIG.minSide, shapes[i].w * ks[i]);
     n.baseH = Math.max(CONFIG.minSide, shapes[i].h * ks[i]);
     n.home = pos[i];
+    if (n !== state.focus) { n.w = n.baseW; n.h = n.baseH; }
+  });
+}
+
+/** Cloud: windows of clearly different sizes start from their hand-placed slots
+    (stretched to the screen's shape), then a short relaxation pushes apart any
+    that touch (caption included) and draws the group loosely together. If they
+    can't all fit, everything shrinks a little and settles again. Deterministic:
+    the same screen always gives the same cloud. */
+function cloudLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
+  const N = nodes.length;
+  const g = gap * CONFIG.cloudGap;
+  let best = 0;
+  for (let c = 1; c <= N; c++) best = Math.max(best, gridWindowWidth(c, box, gap, cap));
+  const maxArea = Math.max(...shapes.map((s) => s.w * s.h));
+  const minLx = Math.min(...lxs), minLy = Math.min(...lys);
+  const v = CONFIG.cloudVariety;
+
+  // sizes: area from the grid's best window, varied by slot size and a fixed per-card wobble
+  const base = shapes.map((s, i) => {
+    const r = s.w / s.h;
+    const wobble = (i * 0.618034 + 0.3) % 1;
+    const f = CONFIG.cloudScale * (1 - v + v * (0.5 * Math.sqrt((s.w * s.h) / maxArea) + 0.5 * wobble));
+    const area = ((best * best) / 1.33) * f * f;
+    let w = Math.sqrt(area * r), h = w / r;
+    if (w > box.w * 0.9) { w = box.w * 0.9; h = w / r; }
+    if (h > box.h * 0.55) { h = box.h * 0.55; w = h * r; }
+    return { w, h };
+  });
+
+  const cx0 = box.x0 + box.w / 2, cy0 = box.y0 + (box.h - cap) / 2;
+  const capW = nodes.map((n) => n.el.querySelector(".cloud__caption").offsetWidth);
+  let dims, pos;
+  for (let shrink = 1; shrink > 0.4; shrink *= 0.95) {
+    state.cloudShrink = shrink;
+    // spacing width: the window or its name, whichever is wider
+    dims = base.map((d, i) => ({ w: d.w * shrink, h: d.h * shrink, sw: Math.max(d.w * shrink, capW[i]) }));
+    // start where the hand-placed composition puts them, stretched to the box
+    pos = lxs.map((lx, i) => ({
+      x: box.x0 + box.w * (0.1 + 0.8 * (lx - minLx) / spanX),
+      y: box.y0 + (box.h - cap) * (0.1 + 0.8 * (lys[i] - minLy) / spanY)
+    }));
+    const home = pos.map((p) => ({ ...p }));
+
+    // first settle with gentle pulls, then only separate: the pulls would keep
+    // re-creating tiny overlaps and force a needless shrink
+    const PULL_ITERS = 300, MAX_ITERS = 1500;
+    const pull = H > W ? 0.0015 : 0.004;               // tall screens: spread out more
+    let clash = true;
+    for (let it = 0; it < MAX_ITERS; it++) {
+      if (it >= PULL_ITERS && !clash) break;
+      clash = false;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const a = pos[i], b = pos[j];
+          // each window's box runs from its top to the bottom of its caption
+          const ox = (dims[i].sw + dims[j].sw) / 2 + g - Math.abs(a.x - b.x);
+          const ay = a.y + cap / 2, by = b.y + cap / 2;
+          const oy = (dims[i].h + dims[j].h) / 2 + cap + g - Math.abs(ay - by);
+          if (ox <= 0 || oy <= 0) continue;
+          clash = true;
+          // push along the shallower overlap; if that keeps failing (pinned to an
+          // edge), alternate directions so the pair can slip past the other way
+          const stuck = it > PULL_ITERS + 150 && (i + j + it) % 2 === 0;
+          if ((ox < oy) !== stuck) {
+            const s = (a.x < b.x || (a.x === b.x && i < j) ? -1 : 1) * (ox / 2 + 0.5);
+            a.x += s; b.x -= s;
+          } else {
+            const s = (a.y < b.y || (a.y === b.y && i < j) ? -1 : 1) * (oy / 2 + 0.5);
+            a.y += s; b.y -= s;
+          }
+        }
+      }
+      pos.forEach((p, i) => {
+        if (it < PULL_ITERS) {
+          // loosely drawn together, loosely held near the hand-placed spot
+          p.x += (cx0 - p.x) * pull + (home[i].x - p.x) * 0.006;
+          p.y += (cy0 - p.y) * pull + (home[i].y - p.y) * 0.006;
+        }
+        p.x = clamp(p.x, box.x0 + dims[i].sw / 2, box.x0 + box.w - dims[i].sw / 2);
+        p.y = clamp(p.y, box.y0 + dims[i].h / 2, box.y0 + box.h - dims[i].h / 2 - cap);
+      });
+    }
+    if (!clash) break;
+  }
+
+  nodes.forEach((n, i) => {
+    n.baseW = Math.max(CONFIG.minSide, dims[i].w);
+    n.baseH = Math.max(CONFIG.minSide, dims[i].h);
+    n.home = pos[i];
+    n.restTilt = CONFIG.cloudTilt * Math.sin(i * 2.1 + 0.7);   // fixed, gentle, alternating
     if (n !== state.focus) { n.w = n.baseW; n.h = n.baseH; }
   });
 }
@@ -578,6 +675,7 @@ function step(time, deltaTime) {
         tx = r.cx;
         ty = r.cy;
       } else {
+        tiltTarget = reducedMotion ? 0 : n.restTilt || 0;     // cloud windows rest slightly askew
         // very small, slow float around the home position
         tx = n.home.x + Math.sin(time * 0.35 + n.phase) * float;
         ty = n.home.y + Math.cos(time * 0.30 + n.phase * 1.3) * float;
