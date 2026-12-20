@@ -14,7 +14,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 INTRO_DIR = ROOT / "intro_pic"
@@ -92,6 +92,24 @@ def list_images(folder: Path):
     return out
 
 
+def content_box(path: Path):
+    """Where the object sits in a product shot: bounding box of everything that
+    differs from the background (the border colour), as fractions [x0, y0, x1, y1]
+    with a small margin. The magazine view zooms to it."""
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        w, h = im.size
+        bg = im.resize((1, 1), box=(0, 0, w, max(1, h // 40))).getpixel((0, 0))   # top strip colour
+        diff = ImageChops.difference(im, Image.new("RGB", im.size, bg)).convert("L")
+        mask = diff.point(lambda v: 255 if v > 22 else 0).filter(ImageFilter.MedianFilter(5))
+        box = mask.getbbox()
+    if not box:
+        return [0, 0, 1, 1]
+    m = 0.015
+    x0, y0, x1, y1 = box[0] / w - m, box[1] / h - m, box[2] / w + m, box[3] / h + m
+    return [round(max(0, x0), 4), round(max(0, y0), 4), round(min(1, x1), 4), round(min(1, y1), 4)]
+
+
 def export(src: Path, dest_dir: Path, stem: str, written: set):
     """Write the sm/lg WebP versions of src; return the image record or None."""
     outs = {k: dest_dir / f"{stem}-{k}.webp" for k in SIZES}
@@ -133,6 +151,7 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
         "sm": rel(outs["sm"]), "smW": sm_size[0],
         "lg": rel(outs["lg"]), "lgW": lg_size[0],
         "w": lg_size[0], "h": lg_size[1],      # aspect ratio
+        "box": content_box(outs["sm"]),        # where the object sits (magazine zoom)
         "source": rel(src),
     }
 

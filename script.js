@@ -128,9 +128,8 @@ const detail = {
 const mag = {
   root:   document.getElementById("magazine"),
   stage:  document.getElementById("magazine-stage"),
-  spread: document.getElementById("magazine-spread"),
   count:  document.getElementById("magazine-count"),
-  images: [], i: 0, ratio: 1.5, left: null, right: null, tl: null
+  images: [], i: 0, ratio: 1.5, pf: null, peeked: false
 };
 const cover = {
   root:  document.getElementById("cover"),
@@ -628,6 +627,7 @@ function springCoverBack() {
 function leaveCover() {
   if (state.cover !== "open") return;
   state.cover = "leaving";
+  pushView("projects");
 
   const dur = reducedMotion ? 0.4 : 1.4;
   gsap.to(cp, {
@@ -642,8 +642,22 @@ function leaveCover() {
 
   field.inert = false;
   gsap.to(bar, { opacity: 1, duration: 1, delay: dur * 0.6 });
-  // the cards start arriving once the sheet is mostly out of the way
-  gsap.delayedCall(dur * 0.5, playIntro);
+  // the cards start arriving once the sheet is mostly out of the way (only the first time)
+  if (!state.introPlayed) gsap.delayedCall(dur * 0.5, playIntro);
+  state.introPlayed = true;
+}
+
+/** The sheet slides back down over the projects (header name, browser Back). */
+function returnCover() {
+  if (state.cover === "open") return;
+  if (state.focus) closeProject();
+  state.cover = "open";
+  wheelTarget = 0;
+  cover.root.style.visibility = "";
+  cover.root.removeAttribute("aria-hidden");
+  field.inert = true;
+  gsap.to(bar, { opacity: 0, duration: 0.5, overwrite: true });
+  gsap.to(cp, { v: 0, duration: reducedMotion ? 0.4 : 1.2, ease: "power4.inOut", overwrite: true, onUpdate: applyCover });
 }
 
 /* wheel / trackpad: each event moves a target; the sheet eases toward it
@@ -816,6 +830,7 @@ function fillDetail(node) {
     img.width = im.w;
     img.height = im.h;
     img.alt = `${p.title}, image ${i + 1} of ${p.images.length}`;
+    img.dataset.i = i;                    // lightbox: which photo this is (clones keep it)
     img.loading = i < 6 ? "eager" : "lazy";
     img.decoding = "async";
     fig.appendChild(img);
@@ -840,7 +855,7 @@ function fillDetail(node) {
 /* polaroid strip drift: moves on its own, pauses briefly while the user scrolls */
 const stripState = { on: false, x: 0, pauseUntil: 0 };
 gsap.ticker.add((time, dt) => {
-  if (!stripState.on || !state.focus) return;
+  if (!stripState.on || !state.focus || lb.open) return;
   const g = detail.gallery;
   const n = g.children.length / 2;
   const period = g.children[n].offsetLeft - g.children[0].offsetLeft;   // width of one copy
@@ -866,6 +881,7 @@ detail.gallery.addEventListener("wheel", (e) => {
 
 function openProject(node) {
   if (state.phase !== "idle") return;   // ignore clicks during the intro
+  pushView("project", node.project.id);
 
   if (state.focus && state.focus !== node) releaseFocus(state.focus, true);
 
@@ -911,7 +927,10 @@ function openProject(node) {
   const parts = [...detail.root.querySelector(".detail__head").children, body];
   detail.root.setAttribute("aria-hidden", "false");
   placeDetail();
-  if (body === mag.root) placeMagazine();
+  if (body === mag.root) {
+    placeMagazine();                      // its header is measurable now
+    gsap.delayedCall(reducedMotion ? 0 : 1.6, () => { if (state.focus === node) peekMagazine(); });
+  }
   gsap.killTweensOf([detail.root, ...parts]);
   gsap.set(detail.root, { autoAlpha: 1 });
   gsap.fromTo(parts,
@@ -934,7 +953,8 @@ function releaseFocus(node, instant = false) {
 function closeProject() {
   const node = state.focus;
   if (!node) return;
-  if (mag.tl) mag.tl.progress(1);           // never leave a page half-turned
+  if (mag.pf) { mag.pf.destroy(); mag.pf = null; }
+  closeLightbox(true);
 
   gsap.killTweensOf(detail.root);
   gsap.to(detail.root, { autoAlpha: 0, duration: 0.3, ease: "power2.in" });
@@ -954,165 +974,328 @@ function closeProject() {
 }
 
 /* ---------------------------------------------------------------------------
-   10b. MAGAZINE — one image = one open spread, split at the spine into a left
-        and a right page. Turning forward lifts the right page (a "leaf": front =
-        this right page, back = the next spread's left page) and rotates it over
-        the spine; turning back does the mirror image with the left page.
+   10b. MAGAZINE — one image = one open spread, cut at the spine into a left
+        and a right page. The flipping itself is StPageFlip (page-flip, MIT,
+        CDN tag in index.html): click a page to turn it, drag a corner, swipe on
+        touch, and the corner curls up when the mouse comes near it. On top of
+        it: a hand cursor over a page a click would turn, and a one-time
+        corner peek when a magazine opens.
    --------------------------------------------------------------------------- */
-const isMagazine = (p) => CONFIG.magazines.includes(p.id);
+// without the flipbook library (CDN blocked or failed) a magazine opens as a normal gallery
+const isMagazine = (p) => CONFIG.magazines.includes(p.id) && typeof St !== "undefined";
 
-/** A page: one half ("l" | "r") of a spread image, fitted whole, never cropped. */
-function magHalf(im, side) {
-  const el = document.createElement("div");
-  el.className = `magazine__half magazine__half--${side}`;
+/* Each photo is a product shot: the magazine sits somewhere on a plain background.
+   `im.box` (measured by the build) is where it sits; pages zoom to that box, so
+   the magazine fills the screen instead of the background. A photo of a closed
+   book (box taller than wide) becomes one page; an open spread becomes two. */
+const boxRatio = (im) => ((im.box[2] - im.box[0]) * im.w) / ((im.box[3] - im.box[1]) * im.h);
+const isSingle = (im) => boxRatio(im) < 0.9;
+
+/** An <img> placed so that the photo's box, widened to `ratio`, fills a
+    `fw` × `fh` frame; `shift` moves it left (the right half of a spread). */
+function magImg(im, fw, fh, ratio, shift) {
+  const ir = im.w / im.h;                                  // in units of the image height
+  const [x0, y0, x1, y1] = im.box;
+  let bw = (x1 - x0) * ir, bh = y1 - y0;
+  if (bw / bh < ratio) bw = bh * ratio; else bh = bw / ratio;
+  const cx = ((x0 + x1) / 2) * ir, cy = (y0 + y1) / 2;
+  const H = fh / bh;                                       // rendered image height
   const img = document.createElement("img");
   img.src = im.lg;
   img.srcset = `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
-  img.sizes = `${Math.round(parseFloat(mag.spread.style.width) || 1200)}px`;
+  img.sizes = `${Math.round(H * ir)}px`;
   img.width = im.w;
   img.height = im.h;
   img.alt = "";
   img.decoding = "async";
   img.draggable = false;
-  el.appendChild(img);
-  return el;
-}
-
-function magPage(side) {
-  const el = document.createElement("div");
-  el.className = `magazine__page magazine__page--${side === "l" ? "left" : "right"}`;
-  return el;
+  Object.assign(img.style, {
+    width: `${H * ir}px`, height: `${H}px`,
+    left: `${-(cx - bw / 2) * H - shift}px`, top: `${-(cy - bh / 2) * H}px`
+  });
+  return img;
 }
 
 function openMagazine(p) {
-  if (mag.tl) mag.tl.kill();
-  mag.tl = null;
   mag.images = p.images;
-  mag.i = 0;
-  // spread shape: the project's typical image ratio, so most spreads fill it exactly
-  const rs = p.images.map((im) => im.w / im.h).sort((a, b) => a - b);
-  mag.ratio = clamp(rs[Math.floor(rs.length / 2)], 1.2, 2);
-  mag.left = magPage("l");
-  mag.right = magPage("r");
-  mag.spread.replaceChildren(mag.left, mag.right);
-  placeMagazine();
-  showSpread(0);
+  // spread shape: the typical shape of the open spreads (their boxes, not the photos)
+  const rs = p.images.filter((im) => !isSingle(im)).map(boxRatio).sort((a, b) => a - b);
+  mag.ratio = clamp(rs.length ? rs[Math.floor(rs.length / 2)] : 1.4, 1, 3.2);
+  mag.cover = isSingle(p.images[0]);       // a closed front cover → shown alone, like a real magazine
+  mag.peeked = false;
+  buildBook(0);
 }
 
-/** Size the spread to the largest box of the project's ratio that fits the stage. */
-function placeMagazine() {
-  if (mag.root.hidden) return;
+/** (Re)create the flipbook at the given page, sized to the stage. */
+function buildBook(startPage) {
+  if (mag.pf) { mag.pf.destroy(); mag.pf = null; }
   const r = focusRect();
-  const head = detail.root.querySelector(".detail__head").offsetHeight;
-  const nav = mag.root.querySelector(".magazine__nav").offsetHeight;
-  const m = W < 600 ? 16 : 32;
+  const head = detail.root.querySelector(".detail__head").offsetHeight || 70;
+  const nav = mag.root.querySelector(".magazine__nav").offsetHeight || 30;
+  const m = W < 600 ? 8 : 16;
   const aw = r.w - 2 - m * 2;
-  const ah = r.h - 2 - head - nav - m * 2;
-  const w = Math.max(0, Math.min(aw, ah * mag.ratio));
-  mag.spread.style.width = `${w}px`;
-  mag.spread.style.height = `${w / mag.ratio}px`;
-}
+  const ah = r.h - 2 - head - nav - m;
+  const w = Math.max(80, Math.min(aw, ah * mag.ratio));
+  const pageW = Math.floor(w / 2), pageH = Math.floor(w / mag.ratio);
 
-function updateMagNav() {
-  const n = mag.images.length;
-  mag.count.textContent = `${pad2(mag.i + 1)} / ${pad2(n)}`;
-}
+  const book = document.createElement("div");       // StPageFlip takes over this element
+  book.className = "magazine__book";
+  book.style.width = `${pageW * 2}px`;               // two pages wide: always the open spread
+  book.style.height = `${pageH}px`;
+  mag.stage.replaceChildren(book);
 
-/** Show spread i on both pages at once (no animation) and preload its neighbours. */
-function showSpread(i) {
-  const im = mag.images[i];
-  mag.left.replaceChildren(magHalf(im, "l"));
-  mag.right.replaceChildren(magHalf(im, "r"));
-  mag.i = i;
-  updateMagNav();
-  [i - 1, i + 1, i + 2].forEach((k) => {
-    const n = mag.images[k];
-    if (n) { const pre = new Image(); pre.src = n.lg; }
-  });
-}
-
-/** Turn one page forward (dir 1) or back (dir -1). */
-function turnPage(dir) {
-  if (mag.tl) mag.tl.progress(1);           // a quick second click finishes the running turn first
-  const from = mag.i, to = from + dir;
-  const cur = mag.images[from], nxt = mag.images[to];
-  if (!nxt) {
-    // nothing there: a small nudge of the spread says "end of the magazine"
-    if (!reducedMotion) gsap.fromTo(mag.spread, { x: 0 }, { x: -dir * 8, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" });
-    return;
-  }
-
-  if (reducedMotion) {
-    gsap.fromTo(mag.spread, { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power1.out" });
-    showSpread(to);
-    return;
-  }
-
-  const fwd = dir > 0;
-  // under the leaf: the page that will be revealed
-  (fwd ? mag.right : mag.left).replaceChildren(magHalf(nxt, fwd ? "r" : "l"));
-
-  const leaf = document.createElement("div");
-  leaf.className = `magazine__leaf magazine__leaf--${fwd ? "turn" : "back-turn"}`;
-  const face = (cls, half) => {
-    const f = document.createElement("div");
-    f.className = `magazine__face magazine__face--${cls}`;
-    const shade = document.createElement("div");
-    shade.className = "magazine__shade";
-    f.append(half, shade);
-    return { f, shade };
+  // pages: spreads start on a left page (odd index with a cover, even without);
+  // a blank page fills the gap after a lone closed-book photo
+  const pages = [], pageImage = [];
+  const leftParity = mag.cover ? 1 : 0;
+  const page = (k, ...imgs) => {
+    const pg = document.createElement("div");
+    pg.className = "magazine__page";
+    pg.append(...imgs);
+    pages.push(pg);
+    pageImage.push(k);
   };
-  const front = face("front", magHalf(cur, fwd ? "r" : "l"));
-  const back  = face("back",  magHalf(nxt, fwd ? "l" : "r"));
-  leaf.append(front.f, back.f);
-  mag.spread.appendChild(leaf);
+  mag.images.forEach((im, k) => {
+    if (isSingle(im)) return page(k, magImg(im, pageW, pageH, pageW / pageH, 0));
+    if (pages.length % 2 !== leftParity) page(Math.max(0, k - 1));   // blank, counted with the photo before it
+    page(k, magImg(im, pageW * 2, pageH, mag.ratio, 0));
+    page(k, magImg(im, pageW * 2, pageH, mag.ratio, pageW));
+  });
+  if (!mag.cover && pages.length % 2) page(mag.images.length - 1);
+  mag.pageImage = pageImage;
 
-  mag.i = to;
+  mag.pf = new St.PageFlip(book, {
+    width: pageW,
+    height: pageH,
+    size: "fixed",
+    autoSize: false,
+    startPage: Math.min(startPage, pages.length - 1),
+    showCover: mag.cover,
+    usePortrait: false,
+    drawShadow: true,
+    maxShadowOpacity: 0.35,
+    flippingTime: reducedMotion ? 250 : CONFIG.pageTurn * 1000,
+    showPageCorners: !reducedMotion,
+    mobileScrollSupport: false,
+    swipeDistance: 30
+  });
+  mag.pf.loadFromHTML(pages);
+  mag.pf.on("flip", () => { updateMagNav(); updateCursor(); });
   updateMagNav();
+}
 
-  const t = { p: 0 };
-  mag.tl = gsap.to(t, {
-    p: 1,
-    duration: CONFIG.pageTurn,
-    ease: "power2.inOut",
-    onUpdate: () => {
-      const a = t.p * 180 * (fwd ? -1 : 1);
-      // a slight lift: the page bows towards the viewer mid-turn
-      leaf.style.transform = `rotateY(${a}deg) translateZ(${Math.sin(t.p * Math.PI) * 6}px)`;
-      front.shade.style.opacity = (Math.min(t.p, 0.5) * 0.24).toFixed(3);
-      back.shade.style.opacity = (Math.min(1 - t.p, 0.5) * 0.24).toFixed(3);
-    },
+/** Resize: rebuild at the current page. */
+function placeMagazine() {
+  if (mag.root.hidden || !mag.pf) return;
+  buildBook(mag.pf.getCurrentPageIndex());
+}
+
+/** Counter: which photo is open (a blank page counts as its neighbour's). */
+function updateMagNav() {
+  const p = mag.pf ? mag.pf.getCurrentPageIndex() : 0;
+  const k = mag.cover && p === 0 ? 0 : Math.max(mag.pageImage[p] ?? 0, mag.pageImage[p + 1] ?? 0);   // the cover stands alone
+  mag.count.textContent = `${pad2(k + 1)} / ${pad2(mag.images.length)}`;
+}
+
+/** Keyboard / programmatic turn: 1 forward, -1 back. */
+function turnPage(dir) {
+  if (!mag.pf) return;
+  if (dir > 0) mag.pf.flipNext("bottom"); else mag.pf.flipPrev("bottom");
+}
+
+/** One-time hint when a magazine opens: the right page's bottom corner curls up and settles. */
+function peekMagazine() {
+  if (reducedMotion || mag.peeked || !mag.pf || mag.root.hidden || mag.images.length < 2) return;
+  mag.peeked = true;
+  const b = mag.pf.getBoundsRect(), fc = mag.pf.getFlipController();
+  // StPageFlip's points are relative to its element: the bottom corner of the right page…
+  fc.showCorner({ x: b.left + b.width - 4, y: b.top + b.height - 4 });
+  // …then a point off the corners, so the page settles back
+  gsap.delayedCall(1.1, () => fc.showCorner({ x: b.left + b.width / 2, y: b.top + b.height / 2 }));
+}
+
+/* the cursor: a hand over a page that a click would turn; the normal arrow at the
+   ends (nothing to turn) and off the book */
+let cursorPos = null;
+function updateCursor() {
+  if (!cursorPos || !mag.pf) return;
+  const b = mag.stage.querySelector(".stf__block");
+  const r = (b || mag.stage).getBoundingClientRect();
+  const inside = cursorPos.x > r.left && cursorPos.x < r.right && cursorPos.y > r.top && cursorPos.y < r.bottom;
+  const fwd = cursorPos.x > r.left + r.width / 2;
+  const page = mag.pf.getCurrentPageIndex(), last = mag.pf.getPageCount() - 1;
+  const step = mag.cover && page === 0 ? 1 : 2;      // the cover stands alone
+  const canGo = fwd ? page + step <= last : page > 0;
+  mag.stage.classList.toggle("can-turn", inside && canGo);
+}
+mag.stage.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  cursorPos = { x: e.clientX, y: e.clientY };
+  updateCursor();
+});
+mag.stage.addEventListener("pointerleave", () => {
+  cursorPos = null;
+  mag.stage.classList.remove("can-turn");
+});
+
+/* ---------------------------------------------------------------------------
+   10c. LIGHTBOX — click a gallery photo (or a polaroid): it grows from where it
+        sits to the largest uncropped size the screen allows. A slice of the
+        previous and next photos shows at the screen edges, so it's clear there
+        is more; clicking a slice (or ← →) slides the row along. The middle or
+        Esc closes it, and the photo shrinks back to its spot.
+   --------------------------------------------------------------------------- */
+const lb = {
+  root:  document.getElementById("lightbox"),
+  imgs:  [...document.querySelectorAll(".lightbox__img")],   // slots: previous, current, next
+  prev:  document.getElementById("lightbox-prev"),
+  next:  document.getElementById("lightbox-next"),
+  count: document.getElementById("lightbox-count"),
+  close: document.getElementById("lightbox-close"),
+  images: [], i: 0, open: false, tl: null
+};
+
+/** How much of a neighbour shows at the edge, and the gap to the main photo. */
+const lbSlice = () => (W < 600 ? 26 : clamp(W * 0.05, 40, 90));
+const lbGap = () => (W < 600 ? 10 : 28);
+
+/** Rect of photo `im` in slot -1 (previous), 0 (centre) or 1 (next).
+    All three share the height the centre slot gives that photo. */
+function lbRect(im, slot, mid = im) {
+  const top = W < 600 ? 52 : 64, bottom = 40;           // room for Close above, the counter below
+  const side = lbSlice() + lbGap();
+  const aw = W - side * 2, ah = H - top - bottom;
+  const fit = (m) => {
+    const r = m.w / m.h, w = Math.min(aw, ah * r), h = w / r;
+    return { x: (W - w) / 2, y: top + (ah - h) / 2, w, h };
+  };
+  const r = fit(im);
+  if (!slot) return r;
+  const c = fit(mid);                                    // neighbours sit right beside the centre photo
+  return { ...r, x: slot < 0 ? c.x - lbGap() - r.w : c.x + c.w + lbGap() };
+}
+
+function placeImg(el, im, slot) {
+  if (!im) { el.hidden = true; return; }
+  const r = lbRect(im, slot, lb.images[lb.i]);
+  el.hidden = false;
+  if (el.dataset.src !== im.lg) {
+    el.src = im.lg;
+    el.srcset = `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
+    el.dataset.src = im.lg;
+  }
+  el.sizes = `${Math.round(r.w)}px`;
+  el.alt = slot ? "" : `${detail.title.textContent}, image ${lb.i + 1} of ${lb.images.length}`;
+  el.classList.toggle("is-side", slot !== 0);
+  Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+}
+
+/** Lay out photo i in the centre with its neighbours at the edges. */
+function setLightboxImage(i) {
+  lb.i = i;
+  [-1, 0, 1].forEach((s, k) => placeImg(lb.imgs[k], lb.images[i + s], s));
+  gsap.set(lb.imgs, { clearProps: "transform,opacity" });
+  lb.count.textContent = `${pad2(i + 1)} / ${pad2(lb.images.length)}`;
+  // the side zones cover exactly the margins beside the centre photo
+  const c = lbRect(lb.images[i], 0);
+  lb.prev.style.width = lb.next.style.width = `${Math.max(c.x, lbSlice() + lbGap())}px`;
+  lb.prev.classList.toggle("is-off", i === 0);
+  lb.next.classList.toggle("is-off", i === lb.images.length - 1);
+  return c;
+}
+
+/** Transform that lays a photo placed at rect `r` over rect `t` (uniform scale, centred). */
+function toRect(r, t) {
+  const sc = Math.max(t.width / r.w, t.height / r.h);
+  return { x: t.left + t.width / 2 - (r.x + (r.w * sc) / 2), y: t.top + t.height / 2 - (r.y + (r.h * sc) / 2), scale: sc };
+}
+
+/** The thumbnail of photo i that is on screen (polaroid strips hold two copies). */
+function thumbFor(i) {
+  return [...detail.gallery.querySelectorAll(`img[data-i="${i}"]`)].find((t) => {
+    const r = t.getBoundingClientRect();
+    return r.width > 0 && r.right > 0 && r.left < W && r.bottom > 0 && r.top < H;
+  }) || null;
+}
+
+function openLightbox(i, thumb) {
+  lb.images = state.focus.project.images;
+  lb.open = true;
+  lb.root.hidden = false;
+  const c = setLightboxImage(i);
+  lb.close.focus({ preventScroll: true });
+  const [pv, cur, nx] = lb.imgs;
+  gsap.killTweensOf([lb.root, ...lb.imgs]);
+  gsap.fromTo(lb.root, { backgroundColor: "rgba(255,255,255,0)" },
+    { backgroundColor: "rgba(255,255,255,1)", duration: 0.45, ease: "power2.out" });
+  if (reducedMotion || !thumb) gsap.fromTo(lb.imgs, { opacity: 0 }, { opacity: (k) => (k === 1 ? 1 : 0.5), duration: 0.3 });
+  else gsap.fromTo(cur, { ...toRect(c, thumb.getBoundingClientRect()) }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: "expo.out" });
+  // the neighbours slide in from the edges once the photo has landed
+  if (!reducedMotion) {
+    gsap.fromTo(pv, { x: -lbSlice(), opacity: 0 }, { x: 0, opacity: 0.5, duration: 0.6, delay: 0.35, ease: "power3.out" });
+    gsap.fromTo(nx, { x: lbSlice(), opacity: 0 }, { x: 0, opacity: 0.5, duration: 0.6, delay: 0.35, ease: "power3.out" });
+  }
+}
+
+/** Go to photo i: next/previous slide the row along; anything else jumps. */
+function showLightbox(i) {
+  if (lb.tl) lb.tl.progress(1);                        // a quick second click: finish this slide first
+  if (!lb.open || i < 0 || i >= lb.images.length || i === lb.i) return;
+  const dir = i > lb.i ? 1 : -1;
+  if (reducedMotion || Math.abs(i - lb.i) > 1) {
+    setLightboxImage(i);
+    gsap.fromTo(lb.imgs[1], { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    return;
+  }
+  // slide: the centre goes to the opposite edge, the clicked neighbour to the centre,
+  // the far neighbour leaves; then everything is re-laid out around the new photo
+  const cur = lb.imgs[1], incoming = lb.imgs[1 + dir], leaving = lb.imgs[1 - dir];
+  const curIm = lb.images[lb.i], inIm = lb.images[i];
+  lb.i = i;
+  const asRect = (r) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
+  const tl = lb.tl = gsap.timeline({
+    defaults: { duration: 0.6, ease: "power3.inOut" },
     onComplete: () => {
-      leaf.remove();
-      mag.tl = null;
-      showSpread(to);
+      lb.tl = null;
+      setLightboxImage(i);
+      const fresh = lb.imgs[1 + dir];                      // the new far neighbour eases in
+      if (!fresh.hidden) gsap.fromTo(fresh, { x: dir * lbSlice(), opacity: 0 }, { x: 0, opacity: 0.5, duration: 0.45, ease: "power3.out" });
     }
   });
+  tl.to(cur, { ...toRect(lbRect(curIm, 0), asRect(lbRect(curIm, -dir, inIm))), opacity: 0.5 }, 0)
+    .to(incoming, { ...toRect(lbRect(inIm, dir, curIm), asRect(lbRect(inIm, 0))), opacity: 1 }, 0);
+  if (!leaving.hidden) tl.to(leaving, { x: -dir * lbSlice() * 2, opacity: 0 }, 0);
+  lb.count.textContent = `${pad2(i + 1)} / ${pad2(lb.images.length)}`;
 }
 
-/* click the right page to go forward, the left page to go back */
-mag.stage.addEventListener("click", (e) => {
-  const r = mag.spread.getBoundingClientRect();
-  if (e.clientY < r.top || e.clientY > r.bottom) return;
-  turnPage(e.clientX >= r.left + r.width / 2 ? 1 : -1);
+function closeLightbox(instant = false) {
+  if (!lb.open) return;
+  lb.open = false;
+  if (lb.tl) { lb.tl.kill(); lb.tl = null; }
+  const done = () => { lb.root.hidden = true; gsap.set(lb.imgs, { clearProps: "transform,opacity" }); };
+  gsap.killTweensOf([lb.root, ...lb.imgs]);
+  if (instant) return done();
+  const thumb = thumbFor(lb.i);
+  const [pv, cur, nx] = lb.imgs;
+  gsap.to(lb.root, { backgroundColor: "rgba(255,255,255,0)", duration: 0.45, ease: "power2.in" });
+  gsap.to([pv, nx], { opacity: 0, duration: 0.25 });
+  if (reducedMotion || !thumb) gsap.to(cur, { opacity: 0, duration: 0.3, onComplete: done });
+  else gsap.to(cur, { ...toRect(lbRect(lb.images[lb.i], 0), thumb.getBoundingClientRect()), duration: 0.55, ease: "power3.inOut", onComplete: done });
+}
+
+detail.gallery.addEventListener("click", (e) => {
+  const img = e.target.closest("img[data-i]");
+  if (!img || lb.open || !state.focus) return;
+  openLightbox(Number(img.dataset.i), img);
 });
-/* touch: a horizontal swipe turns too (swipe left = next page) */
-let magSwipe = null;
-mag.stage.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "mouse") magSwipe = { x: e.clientX, y: e.clientY };
-});
-mag.stage.addEventListener("pointerup", (e) => {
-  if (!magSwipe) return;
-  const dx = e.clientX - magSwipe.x, dy = e.clientY - magSwipe.y;
-  magSwipe = null;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-    mag.stage.dataset.swiped = "1";              // the click that follows must not turn again
-    turnPage(dx < 0 ? 1 : -1);
-  }
-});
-mag.stage.addEventListener("click", (e) => {
-  if (mag.stage.dataset.swiped) { delete mag.stage.dataset.swiped; e.stopImmediatePropagation(); }
-}, true);
+const lbStep = (dir) => (e) => {
+  e.stopPropagation();
+  const i = lb.i + dir;
+  if (i < 0 || i >= lb.images.length) closeLightbox(); else showLightbox(i);
+};
+lb.prev.addEventListener("click", lbStep(-1));
+lb.next.addEventListener("click", lbStep(1));
+lb.root.addEventListener("click", () => closeLightbox());   // the middle closes
 
 /* ---------------------------------------------------------------------------
    11. EVENTS
@@ -1122,17 +1305,67 @@ window.addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; }
 
 document.addEventListener("click", (e) => {
   if (!state.focus) return;
-  if (detail.root.contains(e.target)) return;
-  closeProject();
+  if (detail.root.contains(e.target) || lb.root.contains(e.target)) return;
+  closeFromUI();
 });
 
-detail.close.addEventListener("click", (e) => { e.stopPropagation(); closeProject(); });
+detail.close.addEventListener("click", (e) => { e.stopPropagation(); closeFromUI(); });
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeProject();
+  if (lb.open) {                                     // the lightbox takes the keys while it's up
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowRight") { e.preventDefault(); showLightbox(lb.i + 1); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); showLightbox(lb.i - 1); }
+    return;
+  }
+  if (e.key === "Escape" && state.focus) closeFromUI();
   if (!state.focus || mag.root.hidden) return;
   if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); }
   if (e.key === "ArrowLeft")  { e.preventDefault(); turnPage(-1); }
 });
+
+/* ---------------------------------------------------------------------------
+   11b. HISTORY — the browser's Back / Forward step through cover → projects →
+        open project. Each view change from the page adds an entry (pushView);
+        closing from the page goes back one entry, so the history stays a
+        straight line, and popstate does the actual change.
+   --------------------------------------------------------------------------- */
+let fromHistory = false;
+const viewNow = () => history.state?.view || "cover";
+
+function pushView(view, id) {
+  if (fromHistory) return;
+  const url = view === "cover" ? location.pathname : `#${id || view}`;
+  if (view === "project" && viewNow() === "project") history.replaceState({ view, id }, "", url);   // switching projects
+  else history.pushState({ view, id }, "", url);
+}
+
+function closeFromUI() {
+  if (viewNow() === "project") history.back(); else closeProject();
+}
+
+/** Header name: back to the cover, by unwinding the history to its entry. */
+function goHome() {
+  const steps = { project: 2, projects: 1 }[viewNow()] || 0;
+  if (steps) history.go(-steps); else returnCover();
+}
+
+window.addEventListener("popstate", (e) => {
+  const view = e.state?.view || "cover";
+  fromHistory = true;
+  if (view === "cover") returnCover();
+  else {
+    if (state.cover === "open") leaveCover();          // Forward from the cover
+    if (view === "projects" && state.focus) closeProject();
+    if (view === "project" && state.focus?.project.id !== e.state.id) {
+      const node = nodes.find((n) => n.project.id === e.state.id);
+      if (node && state.phase === "idle") openProject(node);
+    }
+  }
+  fromHistory = false;
+});
+// a reload starts on the cover, so start the history there too
+history.replaceState({ view: "cover" }, "", location.pathname);
+bar.querySelector(".bar__name").addEventListener("click", (e) => { e.stopPropagation(); goHome(); });   // not also a click "outside" the project
 
 window.addEventListener("resize", () => {
   W = window.innerWidth;
@@ -1147,6 +1380,7 @@ window.addEventListener("resize", () => {
     placeDetail();
     if (isMagazine(state.focus.project)) placeMagazine();
   }
+  if (lb.open) setLightboxImage(lb.i);
 });
 
 /* ---------------------------------------------------------------------------

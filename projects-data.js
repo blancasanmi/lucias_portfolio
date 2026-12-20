@@ -7,328 +7,214 @@ window.PORTFOLIO = {
   "lgW": 1111,
   "w": 1111,
   "h": 1600,
+  "box": [
+   0.0075,
+   0,
+   1,
+   1
+  ],
   "source": "intro_pic/intro.jpeg"
  },
  "projects": [
   {
    "id": "banquete",
    "title": "Banquete",
-   "cover": 4,
+   "cover": 2,
    "images": [
     {
-     "sm": "media/banquete/001-63a93453-0d10-4ec7-b67e-5b5628df4f16-sm.webp",
+     "sm": "media/banquete/001-384bc888-84ac-4042-8bb3-0c2d6869ed2e-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/001-63a93453-0d10-4ec7-b67e-5b5628df4f16-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/63A93453-0D10-4EC7-B67E-5B5628DF4F16.jpg"
-    },
-    {
-     "sm": "media/banquete/002-384bc888-84ac-4042-8bb3-0c2d6869ed2e-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/002-384bc888-84ac-4042-8bb3-0c2d6869ed2e-lg.webp",
+     "lg": "media/banquete/001-384bc888-84ac-4042-8bb3-0c2d6869ed2e-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.3381,
+      0.1378,
+      0.6275,
+      0.865
+     ],
      "source": "projects/BANQUETE/384BC888-84AC-4042-8BB3-0C2D6869ED2E.jpg"
     },
     {
-     "sm": "media/banquete/003-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-sm.webp",
+     "sm": "media/banquete/002-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/003-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-lg.webp",
+     "lg": "media/banquete/002-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.2209,
+      0.0711,
+      0.7978,
+      0.9483
+     ],
      "source": "projects/BANQUETE/6F8375DF-F1B1-4E40-B262-8E71A33BCFBF.jpg"
     },
     {
-     "sm": "media/banquete/004-fb248c73-11d1-4d16-92f5-f8dc7aa86029-sm.webp",
+     "sm": "media/banquete/003-cover-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/004-fb248c73-11d1-4d16-92f5-f8dc7aa86029-lg.webp",
+     "lg": "media/banquete/003-cover-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/FB248C73-11D1-4D16-92F5-F8DC7AA86029.jpg"
-    },
-    {
-     "sm": "media/banquete/005-cover-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/005-cover-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
+     "box": [
+      0.2225,
+      0.1072,
+      0.7728,
+      0.8817
+     ],
      "source": "projects/BANQUETE/COVER.jpg"
     },
     {
-     "sm": "media/banquete/006-92e06342-2764-49d3-9b1c-7d5bb37b74df-sm.webp",
+     "sm": "media/banquete/004-92e06342-2764-49d3-9b1c-7d5bb37b74df-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/006-92e06342-2764-49d3-9b1c-7d5bb37b74df-lg.webp",
+     "lg": "media/banquete/004-92e06342-2764-49d3-9b1c-7d5bb37b74df-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.1569,
+      0.0489,
+      0.8213,
+      0.9539
+     ],
      "source": "projects/BANQUETE/92E06342-2764-49D3-9B1C-7D5BB37B74DF.jpg"
     },
     {
-     "sm": "media/banquete/007-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-sm.webp",
+     "sm": "media/banquete/005-a248d203-dafd-4b51-8352-65726b827703-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/007-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/D3F21CB4-D960-4988-89AB-3FBDC6E36DB8.jpg"
-    },
-    {
-     "sm": "media/banquete/008-a248d203-dafd-4b51-8352-65726b827703-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/008-a248d203-dafd-4b51-8352-65726b827703-lg.webp",
+     "lg": "media/banquete/005-a248d203-dafd-4b51-8352-65726b827703-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.1834,
+      0.0711,
+      0.8087,
+      0.9289
+     ],
      "source": "projects/BANQUETE/A248D203-DAFD-4B51-8352-65726B827703.jpg"
     },
     {
-     "sm": "media/banquete/009-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-sm.webp",
+     "sm": "media/banquete/006-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/009-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/AC9623C0-3A3E-47D5-A3BC-E3BC8F4A1E99.jpg"
-    },
-    {
-     "sm": "media/banquete/010-746b994b-6781-4314-894b-386efe72cd50-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/010-746b994b-6781-4314-894b-386efe72cd50-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/746B994B-6781-4314-894B-386EFE72CD50.jpg"
-    },
-    {
-     "sm": "media/banquete/011-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/011-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-lg.webp",
+     "lg": "media/banquete/006-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.1975,
+      0.0683,
+      0.8228,
+      0.9317
+     ],
      "source": "projects/BANQUETE/A3F7F1B6-90DC-4DDD-86DB-41BA4A03B036.jpg"
     },
     {
-     "sm": "media/banquete/012-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-sm.webp",
+     "sm": "media/banquete/007-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/012-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/B04644B3-8238-4AFF-8E6F-BA1BEF6A64AE.jpeg"
-    },
-    {
-     "sm": "media/banquete/013-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/013-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-lg.webp",
+     "lg": "media/banquete/007-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.1584,
+      0.0711,
+      0.8166,
+      0.9594
+     ],
      "source": "projects/BANQUETE/8EB974E5-32F6-4C6F-8CD9-B58DB42D2A7E.jpg"
     },
     {
-     "sm": "media/banquete/014-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-sm.webp",
+     "sm": "media/banquete/008-4aa07078-87df-4384-baf3-17534cfebd42-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/014-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/5562C587-96F3-4D0E-BA8F-2EB013E0BB7B.jpeg"
-    },
-    {
-     "sm": "media/banquete/015-a238751c-64da-4b0f-ab90-f386631ed4d0-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/015-a238751c-64da-4b0f-ab90-f386631ed4d0-lg.webp",
+     "lg": "media/banquete/008-4aa07078-87df-4384-baf3-17534cfebd42-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/A238751C-64DA-4B0F-AB90-F386631ED4D0.jpg"
-    },
-    {
-     "sm": "media/banquete/016-4aa07078-87df-4384-baf3-17534cfebd42-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/016-4aa07078-87df-4384-baf3-17534cfebd42-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
+     "box": [
+      0.2397,
+      0.135,
+      0.7556,
+      0.84
+     ],
      "source": "projects/BANQUETE/4AA07078-87DF-4384-BAF3-17534CFEBD42.jpg"
     },
     {
-     "sm": "media/banquete/017-cbabcecf-84ca-4f49-a840-3b70cdc3b516-sm.webp",
+     "sm": "media/banquete/009-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/017-cbabcecf-84ca-4f49-a840-3b70cdc3b516-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/CBABCECF-84CA-4F49-A840-3B70CDC3B516.jpg"
-    },
-    {
-     "sm": "media/banquete/018-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/018-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-lg.webp",
+     "lg": "media/banquete/009-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.0959,
+      0.0788,
+      0.9056,
+      0.9108
+     ],
      "source": "projects/BANQUETE/712CA017-2D9E-4F8D-A8D1-1A5B22C1BF40.png"
     },
     {
-     "sm": "media/banquete/019-4739b801-e70a-4ad0-ab66-89aff2e19d9d-sm.webp",
+     "sm": "media/banquete/010-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/019-4739b801-e70a-4ad0-ab66-89aff2e19d9d-lg.webp",
+     "lg": "media/banquete/010-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/4739B801-E70A-4AD0-AB66-89AFF2E19D9D.jpg"
-    },
-    {
-     "sm": "media/banquete/020-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/020-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/A08A75E7-BBE2-4BC6-847E-8EB21080FA45.jpg"
-    },
-    {
-     "sm": "media/banquete/021-f296aadc-bc53-4a20-9db1-ae91d8b476f4-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/021-f296aadc-bc53-4a20-9db1-ae91d8b476f4-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/F296AADC-BC53-4A20-9DB1-AE91D8B476F4.jpeg"
-    },
-    {
-     "sm": "media/banquete/022-7664c919-643f-4945-a682-be6cb149440a-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/022-7664c919-643f-4945-a682-be6cb149440a-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/7664C919-643F-4945-A682-BE6CB149440A.jpg"
-    },
-    {
-     "sm": "media/banquete/023-984410d8-04ce-437d-9927-515f1a4cf837-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/023-984410d8-04ce-437d-9927-515f1a4cf837-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/984410D8-04CE-437D-9927-515F1A4CF837.jpeg"
-    },
-    {
-     "sm": "media/banquete/024-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/024-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
+     "box": [
+      0.2366,
+      0.1072,
+      0.7806,
+      0.8622
+     ],
      "source": "projects/BANQUETE/BB4BB138-A6DC-4DC3-B6F5-A9FD79E1A0FE.jpg"
     },
     {
-     "sm": "media/banquete/025-21b59b7f-af66-49b2-8058-2ae8dd87d165-sm.webp",
+     "sm": "media/banquete/011-1045d61d-369c-4522-859b-38a06c8bc5e5-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/025-21b59b7f-af66-49b2-8058-2ae8dd87d165-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/21B59B7F-AF66-49B2-8058-2AE8DD87D165.jpeg"
-    },
-    {
-     "sm": "media/banquete/026-1045d61d-369c-4522-859b-38a06c8bc5e5-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/026-1045d61d-369c-4522-859b-38a06c8bc5e5-lg.webp",
+     "lg": "media/banquete/011-1045d61d-369c-4522-859b-38a06c8bc5e5-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
+     "box": [
+      0.1569,
+      0.0767,
+      0.8166,
+      0.9817
+     ],
      "source": "projects/BANQUETE/1045D61D-369C-4522-859B-38A06C8BC5E5.jpg"
     },
     {
-     "sm": "media/banquete/027-583111b0-964b-4c5f-bc10-89f19d6500ba-sm.webp",
+     "sm": "media/banquete/012-eea50d29-ea8d-4cc8-92f1-638f99713980-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/027-583111b0-964b-4c5f-bc10-89f19d6500ba-lg.webp",
+     "lg": "media/banquete/012-eea50d29-ea8d-4cc8-92f1-638f99713980-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/583111B0-964B-4C5F-BC10-89F19D6500BA.jpg"
-    },
-    {
-     "sm": "media/banquete/028-4edfa9b3-4745-4a8a-9597-1d321a137157-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/028-4edfa9b3-4745-4a8a-9597-1d321a137157-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/4EDFA9B3-4745-4A8A-9597-1D321A137157.jpg"
-    },
-    {
-     "sm": "media/banquete/029-6d675454-34d0-4759-934f-92760a10af7f-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/029-6d675454-34d0-4759-934f-92760a10af7f-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/6D675454-34D0-4759-934F-92760A10AF7F.jpg"
-    },
-    {
-     "sm": "media/banquete/030-a3e80746-3d3d-4392-a6bd-d4ee539ef723-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/030-a3e80746-3d3d-4392-a6bd-d4ee539ef723-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/A3E80746-3D3D-4392-A6BD-D4EE539EF723.jpeg"
-    },
-    {
-     "sm": "media/banquete/031-c1c8180e-ffaf-4ce3-946d-c018878a10af-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/031-c1c8180e-ffaf-4ce3-946d-c018878a10af-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/C1C8180E-FFAF-4CE3-946D-C018878A10AF.jpeg"
-    },
-    {
-     "sm": "media/banquete/032-eea50d29-ea8d-4cc8-92f1-638f99713980-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/032-eea50d29-ea8d-4cc8-92f1-638f99713980-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
+     "box": [
+      0.2569,
+      0.185,
+      0.7588,
+      0.865
+     ],
      "source": "projects/BANQUETE/EEA50D29-EA8D-4CC8-92F1-638F99713980.jpg"
     },
     {
-     "sm": "media/banquete/033-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/033-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/851CF088-8A5A-4C09-BC40-F3AA8FDA2D8D.jpg"
-    },
-    {
-     "sm": "media/banquete/034-20cfc56a-a442-4be2-9766-f8340ae3cc26-sm.webp",
+     "sm": "media/banquete/013-20cfc56a-a442-4be2-9766-f8340ae3cc26-sm.webp",
      "smW": 580,
-     "lg": "media/banquete/034-20cfc56a-a442-4be2-9766-f8340ae3cc26-lg.webp",
+     "lg": "media/banquete/013-20cfc56a-a442-4be2-9766-f8340ae3cc26-lg.webp",
      "lgW": 1194,
      "w": 1194,
      "h": 1317,
+     "box": [
+      0.1384,
+      0.0475,
+      0.8822,
+      0.9447
+     ],
      "source": "projects/BANQUETE/20CFC56A-A442-4BE2-9766-F8340AE3CC26.png"
-    },
-    {
-     "sm": "media/banquete/035-1a48df0b-8a44-41ca-93dd-39bf083d5126-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/035-1a48df0b-8a44-41ca-93dd-39bf083d5126-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/1A48DF0B-8A44-41CA-93DD-39BF083D5126.jpg"
     }
    ]
   },
@@ -344,6 +230,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 898,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/COVER.JPG"
     },
     {
@@ -353,6 +245,12 @@ window.PORTFOLIO = {
      "lgW": 900,
      "w": 900,
      "h": 1600,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/2FD20417-421C-4498-8319-4021C1CF3753.jpg"
     },
     {
@@ -362,6 +260,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3302.jpeg"
     },
     {
@@ -371,6 +275,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3303.jpeg"
     },
     {
@@ -380,6 +290,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3304.jpeg"
     },
     {
@@ -389,6 +305,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3305.jpeg"
     },
     {
@@ -398,6 +320,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3306.jpeg"
     },
     {
@@ -407,6 +335,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3307.jpeg"
     },
     {
@@ -416,6 +350,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3308.jpeg"
     },
     {
@@ -425,6 +365,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3309.jpeg"
     },
     {
@@ -434,6 +380,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3310.jpeg"
     },
     {
@@ -443,6 +395,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3311.jpeg"
     },
     {
@@ -452,6 +410,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3312.jpeg"
     },
     {
@@ -461,6 +425,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3313.jpeg"
     },
     {
@@ -470,6 +440,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3315.jpeg"
     },
     {
@@ -479,6 +455,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3316.jpeg"
     },
     {
@@ -488,6 +470,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3317.jpeg"
     },
     {
@@ -497,6 +485,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3318.jpeg"
     },
     {
@@ -506,6 +500,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3319.jpeg"
     },
     {
@@ -515,6 +515,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3320.jpeg"
     },
     {
@@ -524,6 +530,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3321.jpeg"
     },
     {
@@ -533,6 +545,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3322.jpeg"
     },
     {
@@ -542,6 +560,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3323.jpeg"
     },
     {
@@ -551,6 +575,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3324.jpeg"
     },
     {
@@ -560,6 +590,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3337.jpeg"
     },
     {
@@ -569,6 +605,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3338.jpeg"
     },
     {
@@ -578,6 +620,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3339.jpeg"
     },
     {
@@ -587,6 +635,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3340.jpeg"
     },
     {
@@ -596,6 +650,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3341.jpeg"
     },
     {
@@ -605,6 +665,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3342.jpeg"
     },
     {
@@ -614,6 +680,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3343.jpeg"
     },
     {
@@ -623,6 +695,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3344.jpeg"
     },
     {
@@ -632,6 +710,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3345.jpeg"
     },
     {
@@ -641,6 +725,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3346.jpeg"
     },
     {
@@ -650,6 +740,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3347.jpeg"
     },
     {
@@ -659,6 +755,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3348.jpeg"
     },
     {
@@ -668,6 +770,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3349.jpeg"
     },
     {
@@ -677,6 +785,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3351.jpeg"
     },
     {
@@ -686,6 +800,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3352.jpeg"
     },
     {
@@ -695,6 +815,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3353.jpeg"
     },
     {
@@ -704,6 +830,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3354.jpeg"
     },
     {
@@ -713,6 +845,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3355.jpeg"
     },
     {
@@ -722,6 +860,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3356.jpeg"
     },
     {
@@ -731,6 +875,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3357.jpeg"
     },
     {
@@ -740,6 +890,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3358.jpeg"
     },
     {
@@ -749,6 +905,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3359.jpeg"
     },
     {
@@ -758,6 +920,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3360.jpeg"
     },
     {
@@ -767,6 +935,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3387.jpeg"
     },
     {
@@ -776,6 +950,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3408.jpeg"
     },
     {
@@ -785,6 +965,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3437.jpeg"
     },
     {
@@ -794,6 +980,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3439.jpeg"
     },
     {
@@ -803,6 +995,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 898,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3799.JPG"
     },
     {
@@ -812,6 +1010,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 898,
+     "box": [
+      0,
+      0,
+      0.9947,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3800.JPG"
     },
     {
@@ -821,6 +1025,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 898,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/BARCELONA/IMG_3802.JPG"
     }
    ]
@@ -837,6 +1047,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1053,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/COVER.png"
     },
     {
@@ -846,6 +1062,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1075,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/0-29.jpg"
     },
     {
@@ -855,6 +1077,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1075,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/0-31.jpg"
     },
     {
@@ -864,6 +1092,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1061,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/000000850001.jpg"
     },
     {
@@ -873,6 +1107,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1061,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/000000850012.jpg"
     },
     {
@@ -882,6 +1122,12 @@ window.PORTFOLIO = {
      "lgW": 1060,
      "w": 1060,
      "h": 1600,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/001689870019.jpg"
     },
     {
@@ -891,6 +1137,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1060,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/001708700014 2.jpg"
     },
     {
@@ -900,6 +1152,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1060,
+     "box": [
+      0.1553,
+      0.235,
+      0.7447,
+      1
+     ],
      "source": "projects/Fotos portfolio/001724450005.jpg"
     },
     {
@@ -909,6 +1167,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0.2684,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_5324.jpg"
     },
     {
@@ -918,6 +1182,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_5340 2.jpg"
     },
     {
@@ -927,6 +1197,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_5345 2.jpg"
     },
     {
@@ -936,6 +1212,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_5352.jpg"
     },
     {
@@ -945,6 +1227,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_5940.jpg"
     },
     {
@@ -954,6 +1242,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6010.jpg"
     },
     {
@@ -963,6 +1257,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0.2005,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6091.jpg"
     },
     {
@@ -972,6 +1272,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0.4229,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6207.jpg"
     },
     {
@@ -981,6 +1287,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6315.jpg"
     },
     {
@@ -990,6 +1302,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6387.jpg"
     },
     {
@@ -999,6 +1317,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6423-Mejorado-NR.jpg"
     },
     {
@@ -1008,6 +1332,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6466.jpg"
     },
     {
@@ -1017,6 +1347,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6484.jpg"
     },
     {
@@ -1026,6 +1362,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1067,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/Fotos portfolio/IMG_6519.jpg"
     }
    ]
@@ -1042,6 +1384,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/OBJETOS/COVER.jpeg"
     },
     {
@@ -1051,6 +1399,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0287,
+      0.0803,
+      0.9853,
+      0.815
+     ],
      "source": "projects/OBJETOS/5D1C517E-9809-48E3-BD78-BB3FD8E6E14C.jpg"
     },
     {
@@ -1060,6 +1414,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0194,
+      0.0444,
+      0.9806,
+      0.9197
+     ],
      "source": "projects/OBJETOS/5DB823B3-0F62-47B6-B863-582FACFA71DE.jpg"
     },
     {
@@ -1069,6 +1429,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0303,
+      0.1194,
+      0.9587,
+      0.9134
+     ],
      "source": "projects/OBJETOS/037A8BB3-54B4-4FF4-ABA5-41FA389D677D.jpg"
     },
     {
@@ -1078,6 +1444,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0694,
+      0.0819,
+      0.9041,
+      0.9213
+     ],
      "source": "projects/OBJETOS/73E4C266-C40D-4B37-9E8A-7D2FF8C33879.jpg"
     },
     {
@@ -1087,6 +1459,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0428,
+      0.1272,
+      0.9447,
+      0.9275
+     ],
      "source": "projects/OBJETOS/646ECB02-EEFD-4254-8EF1-D98893323215.jpg"
     },
     {
@@ -1096,6 +1474,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0678,
+      0.1459,
+      0.9822,
+      0.9197
+     ],
      "source": "projects/OBJETOS/0941DAB7-EB5F-48CA-BED9-63ECD88F8CA7.jpg"
     },
     {
@@ -1105,6 +1489,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0366,
+      0.0459,
+      0.9509,
+      0.9478
+     ],
      "source": "projects/OBJETOS/18157A95-3C9C-4FF9-A343-B8978A654FC5.jpg"
     },
     {
@@ -1114,6 +1504,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0287,
+      0.0569,
+      0.8447,
+      0.9478
+     ],
      "source": "projects/OBJETOS/C01B6850-407D-4B7C-8715-E5B71C40F000.jpg"
     },
     {
@@ -1123,6 +1519,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.085,
+      0.11,
+      0.9353,
+      0.9228
+     ],
      "source": "projects/OBJETOS/C2F5B5C4-8172-464F-B9FF-79AB5F54975C.jpg"
     },
     {
@@ -1132,6 +1534,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0772,
+      0.0256,
+      0.9759,
+      0.9447
+     ],
      "source": "projects/OBJETOS/CEF60F48-7659-4F33-B718-2071C6CAA173.jpg"
     },
     {
@@ -1141,6 +1549,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0975,
+      0.0991,
+      0.8478,
+      0.8744
+     ],
      "source": "projects/OBJETOS/CFB541AE-3DA4-4DBD-BA58-F080DD0FEAED.jpg"
     },
     {
@@ -1150,6 +1564,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
+     "box": [
+      0.0303,
+      0.0991,
+      0.9509,
+      0.8931
+     ],
      "source": "projects/OBJETOS/D2FFE2F9-6187-4E02-AB78-3753775AD2F5.jpg"
     },
     {
@@ -1159,6 +1579,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2412,
+      0.1152,
+      0.7572,
+      0.8197
+     ],
      "source": "projects/OBJETOS/IMG_0480.jpeg"
     },
     {
@@ -1168,6 +1594,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 961,
+     "box": [
+      0.2866,
+      0.1907,
+      0.6713,
+      0.8327
+     ],
      "source": "projects/OBJETOS/IMG_0481.jpeg"
     },
     {
@@ -1177,6 +1609,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2819,
+      0.1204,
+      0.8041,
+      0.8509
+     ],
      "source": "projects/OBJETOS/IMG_0482.jpeg"
     },
     {
@@ -1186,6 +1624,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.1912,
+      0.11,
+      0.6837,
+      0.8978
+     ],
      "source": "projects/OBJETOS/IMG_0483.jpeg"
     },
     {
@@ -1195,6 +1639,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2444,
+      0.1647,
+      0.6869,
+      0.9421
+     ],
      "source": "projects/OBJETOS/IMG_0484.jpeg"
     },
     {
@@ -1204,6 +1654,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2116,
+      0.1412,
+      0.7494,
+      0.916
+     ],
      "source": "projects/OBJETOS/IMG_0485.jpeg"
     },
     {
@@ -1213,6 +1669,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2866,
+      0.0241,
+      0.8072,
+      0.89
+     ],
      "source": "projects/OBJETOS/IMG_0486.jpeg"
     },
     {
@@ -1222,6 +1684,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2834,
+      0.222,
+      0.7525,
+      0.8457
+     ],
      "source": "projects/OBJETOS/IMG_0487.jpeg"
     },
     {
@@ -1231,6 +1699,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2772,
+      0.0735,
+      0.8134,
+      0.7442
+     ],
      "source": "projects/OBJETOS/IMG_0488.jpeg"
     },
     {
@@ -1240,6 +1714,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2694,
+      0.2064,
+      0.7197,
+      0.8353
+     ],
      "source": "projects/OBJETOS/IMG_0489.jpeg"
     },
     {
@@ -1249,6 +1729,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2194,
+      0.0788,
+      0.6884,
+      0.8301
+     ],
      "source": "projects/OBJETOS/IMG_0490.jpeg"
     },
     {
@@ -1258,6 +1744,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 960,
+     "box": [
+      0.2006,
+      0.1308,
+      0.6963,
+      0.8978
+     ],
      "source": "projects/OBJETOS/IMG_0491.jpeg"
     },
     {
@@ -1267,6 +1759,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/OBJETOS/foto_avion2.jpeg"
     }
    ]
@@ -1283,6 +1781,12 @@ window.PORTFOLIO = {
      "lgW": 1497,
      "w": 1497,
      "h": 1051,
+     "box": [
+      0.0553,
+      0.0652,
+      0.9463,
+      0.8747
+     ],
      "source": "projects/PAINTING/COVER.jpeg"
     },
     {
@@ -1292,6 +1796,12 @@ window.PORTFOLIO = {
      "lgW": 1477,
      "w": 1477,
      "h": 1065,
+     "box": [
+      0.0553,
+      0.087,
+      0.9478,
+      0.8762
+     ],
      "source": "projects/PAINTING/painting_blancoynegro1.jpeg"
     },
     {
@@ -1301,6 +1811,12 @@ window.PORTFOLIO = {
      "lgW": 1498,
      "w": 1498,
      "h": 1050,
+     "box": [
+      0.06,
+      0.0607,
+      0.9509,
+      0.937
+     ],
      "source": "projects/PAINTING/painting_blancoynegro2.jpeg"
     }
    ]
@@ -1317,6 +1833,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1111,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/paintings/COVER.jpeg"
     },
     {
@@ -1326,6 +1848,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1131,
+     "box": [
+      0.0116,
+      0.0492,
+      0.9884,
+      1
+     ],
      "source": "projects/paintings/abuelos.jpeg"
     },
     {
@@ -1335,6 +1863,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1111,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/paintings/amigos.jpeg"
     },
     {
@@ -1344,6 +1878,12 @@ window.PORTFOLIO = {
      "lgW": 1290,
      "w": 1290,
      "h": 1600,
+     "box": [
+      0.3203,
+      0.035,
+      0.7689,
+      1
+     ],
      "source": "projects/paintings/pollo.jpeg"
     },
     {
@@ -1353,6 +1893,12 @@ window.PORTFOLIO = {
      "lgW": 1131,
      "w": 1131,
      "h": 1600,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/paintings/señor.jpeg"
     },
     {
@@ -1362,6 +1908,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1111,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
      "source": "projects/paintings/tomate.jpeg"
     },
     {
@@ -1371,6 +1923,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 1111,
+     "box": [
+      0.26,
+      0.0503,
+      0.7791,
+      0.9812
+     ],
      "source": "projects/paintings/torrijas.jpeg"
     }
    ]
@@ -1387,6 +1945,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.2256,
+      0.0906,
+      0.7884,
+      0.8261
+     ],
      "source": "projects/PARAULES PERDUDES/COVER.jpg"
     },
     {
@@ -1396,6 +1960,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0678,
+      0.2489,
+      0.915,
+      0.7539
+     ],
      "source": "projects/PARAULES PERDUDES/2C8AD58F-8D4E-4CF2-8515-43FFF9DC40CE.jpg"
     },
     {
@@ -1405,6 +1975,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0647,
+      0.2294,
+      0.9244,
+      0.7594
+     ],
      "source": "projects/PARAULES PERDUDES/02DB3A03-8006-4890-9A47-95689DFE2149.jpg"
     },
     {
@@ -1414,6 +1990,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0631,
+      0.2239,
+      0.9275,
+      0.7761
+     ],
      "source": "projects/PARAULES PERDUDES/9B4EAE42-EFDA-467F-A367-D81A2B37F6AE.jpg"
     },
     {
@@ -1423,6 +2005,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0569,
+      0.2433,
+      0.9119,
+      0.7511
+     ],
      "source": "projects/PARAULES PERDUDES/265D966B-00C3-499D-B819-9C35008DE5F5.jpg"
     },
     {
@@ -1432,6 +2020,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0663,
+      0.235,
+      0.9431,
+      0.7817
+     ],
      "source": "projects/PARAULES PERDUDES/606A1B76-C8E5-41C3-8B7A-649CE6824FA2.jpg"
     },
     {
@@ -1441,6 +2035,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0538,
+      0.2239,
+      0.9416,
+      0.7678
+     ],
      "source": "projects/PARAULES PERDUDES/A7397486-54EE-4D78-9C88-277A2646FCEE.jpg"
     },
     {
@@ -1450,6 +2050,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0756,
+      0.2378,
+      0.9088,
+      0.7761
+     ],
      "source": "projects/PARAULES PERDUDES/BE5F2C7C-2A09-49E3-B08E-B00F20922219.jpg"
     },
     {
@@ -1459,6 +2065,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0725,
+      0.2294,
+      0.915,
+      0.7594
+     ],
      "source": "projects/PARAULES PERDUDES/E9BE7F0A-C3FB-417E-8B67-D32EB69EB2B1.jpg"
     },
     {
@@ -1468,6 +2080,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0725,
+      0.2461,
+      0.9056,
+      0.7539
+     ],
      "source": "projects/PARAULES PERDUDES/E332996E-8273-4F4B-9DEE-A39D98C4A7AC.jpg"
     },
     {
@@ -1477,6 +2095,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0522,
+      0.2294,
+      0.9259,
+      0.7456
+     ],
      "source": "projects/PARAULES PERDUDES/EAFFB59B-5E07-493B-B359-6E483A73EAB1.jpg"
     },
     {
@@ -1486,6 +2110,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0709,
+      0.235,
+      0.9275,
+      0.7483
+     ],
      "source": "projects/PARAULES PERDUDES/ED5DD824-8151-49C7-8B3B-F1155093D47A.jpg"
     },
     {
@@ -1495,6 +2125,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.06,
+      0.2378,
+      0.9259,
+      0.7789
+     ],
      "source": "projects/PARAULES PERDUDES/F5DC09DD-2D25-4D0B-81D8-1FC2E9F4AF12.jpg"
     },
     {
@@ -1504,6 +2140,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0616,
+      0.2239,
+      0.9306,
+      0.7567
+     ],
      "source": "projects/PARAULES PERDUDES/F13A469D-43F9-4642-BD44-30C1B0A9167B.jpg"
     },
     {
@@ -1513,6 +2155,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0663,
+      0.2267,
+      0.9337,
+      0.7622
+     ],
      "source": "projects/PARAULES PERDUDES/F49FE5A3-88F0-46CF-8BC1-EE4982F8A72E.jpg"
     },
     {
@@ -1522,6 +2170,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.0725,
+      0.2211,
+      0.9306,
+      0.7678
+     ],
      "source": "projects/PARAULES PERDUDES/FDF22014-5164-4FA5-BA8D-444B1397FEE7.jpg"
     }
    ]
@@ -1538,6 +2192,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.3491,
+      0.1378,
+      0.6478,
+      0.84
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/E6A4A9FF-20C8-494F-B288-0328068C8744.jpg"
     },
     {
@@ -1547,6 +2207,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1022,
+      0.1475,
+      0.8962,
+      0.8692
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/COVER.png"
     },
     {
@@ -1556,6 +2222,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1069,
+      0.1475,
+      0.8884,
+      0.8817
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/1E2669F1-9801-44F1-AD89-818E8F3A5ECF.png"
     },
     {
@@ -1565,6 +2237,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1053,
+      0.1454,
+      0.8869,
+      0.89
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/395A8D62-6CAD-4D13-9DA0-A66423839A0C.png"
     },
     {
@@ -1574,6 +2252,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1897,
+      0.1746,
+      0.815,
+      0.7712
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/58F650FB-6A59-4573-B241-D3E615BB972F.png"
     },
     {
@@ -1583,6 +2267,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1772,
+      0.1725,
+      0.8275,
+      0.7858
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/97B1DE9D-4E62-4FA2-9F02-3BA285DEA7FD.png"
     },
     {
@@ -1592,6 +2282,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1694,
+      0.1808,
+      0.8291,
+      0.8296
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/C25D8C93-BD37-4AD9-BB5F-8DF3130495FE.png"
     },
     {
@@ -1601,6 +2297,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1647,
+      0.1746,
+      0.8322,
+      0.8108
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/3372E49C-247F-4B41-8852-9F6BFB899DBF.png"
     },
     {
@@ -1610,6 +2312,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1334,
+      0.1725,
+      0.8666,
+      0.8754
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/411666E8-68C6-44C8-8C9D-1CBAE920CFD5.png"
     },
     {
@@ -1619,6 +2327,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1647,
+      0.1767,
+      0.8353,
+      0.8087
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/9B5C952D-67CE-4F07-B9CA-6E18C3AD098E.png"
     },
     {
@@ -1628,6 +2342,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1319,
+      0.185,
+      0.8666,
+      0.8671
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/711C6550-4F3E-4AE4-AD6F-B20454587E37.png"
     },
     {
@@ -1637,6 +2357,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1334,
+      0.1788,
+      0.8681,
+      0.8671
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/476C8853-67DE-4E30-9327-A681A68DA8FE.png"
     },
     {
@@ -1646,6 +2372,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1303,
+      0.1808,
+      0.8666,
+      0.8671
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/1F806A22-0A9B-4439-9E3E-1A21C52FFCF2.png"
     },
     {
@@ -1655,6 +2387,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1334,
+      0.1808,
+      0.865,
+      0.8712
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/DE2CA9DE-79F3-4766-8C16-7AB4D6036091.png"
     },
     {
@@ -1664,6 +2402,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1319,
+      0.1788,
+      0.865,
+      0.8671
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/CA064029-2D3B-4FDB-B356-CE9BA4890D49.png"
     },
     {
@@ -1673,6 +2417,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1319,
+      0.1663,
+      0.865,
+      0.8754
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/CD5A2B3A-BACB-4851-8B82-1296D58DB51A.png"
     },
     {
@@ -1682,6 +2432,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.1287,
+      0.1704,
+      0.865,
+      0.8838
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/591BBCB9-4EC9-4630-933E-7C9AF8924952.png"
     },
     {
@@ -1691,6 +2447,12 @@ window.PORTFOLIO = {
      "lgW": 1600,
      "w": 1600,
      "h": 900,
+     "box": [
+      0.3522,
+      0.135,
+      0.6494,
+      0.8289
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/99EDC8E0-774D-4B5C-8204-4AB4A5405723.jpg"
     },
     {
@@ -1700,6 +2462,12 @@ window.PORTFOLIO = {
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
+     "box": [
+      0.3178,
+      0.0058,
+      0.6822,
+      1
+     ],
      "source": "projects/SOME FRIENDS CLOUDS/518E935F-6A52-4E8C-8C02-7B9427A61D75.png"
     }
    ]

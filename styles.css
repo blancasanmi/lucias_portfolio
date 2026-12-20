@@ -143,6 +143,22 @@ html, body {
   pointer-events: none;           /* never blocks clicks on cards */
   opacity: 0;                     /* faded in by script.js once the cover leaves */
 }
+/* the name takes you back to the cover */
+.bar__name {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.bar__name:hover { border-bottom-color: currentColor; }
+.bar__name:focus-visible { outline: var(--line); outline-offset: 4px; }
 
 /* ---------- Field (physics stage) ---------- */
 .field {
@@ -352,65 +368,22 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 2400px;
   touch-action: pan-y;            /* horizontal swipes turn pages */
   user-select: none;
 }
-.magazine__spread {
-  position: relative;             /* width/height set by placeMagazine() */
-  transform-style: preserve-3d;
-}
-.magazine__page,
-.magazine__leaf {
+.magazine__book { position: relative; }
+/* a page (StPageFlip positions and sizes it): a single cover, or one half of a spread */
+.magazine__page { background: var(--paper); overflow: hidden; }
+.magazine__page img {          /* placed by magImg() in script.js */
   position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
-}
-.magazine__page--left,  .magazine__leaf--back-turn { left: 0; }
-.magazine__page--right, .magazine__leaf--turn      { left: 50%; }
-.magazine__page { cursor: w-resize; }
-.magazine__page--right { cursor: e-resize; }
-.magazine__leaf {
-  z-index: 2;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.magazine__leaf--turn      { transform-origin: left center; }
-.magazine__leaf--back-turn { transform-origin: right center; }
-.magazine__face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.magazine__face--back { transform: rotateY(180deg); }
-/* a page = one half of the spread image, which is fitted whole (never cropped) */
-.magazine__half {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--paper);
-}
-.magazine__half img {
-  position: absolute;
-  top: 0;
-  width: 200%;
-  height: 100%;
-  object-fit: contain;
+  max-width: none;
   user-select: none;
   -webkit-user-drag: none;
 }
-.magazine__half--l img { left: 0; }
-.magazine__half--r img { left: -100%; }
-/* soft darkening while a page is mid-turn (black + opacity only) */
-.magazine__shade {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-}
+
+/* the hand: over a page a click would turn (class set by script.js) */
+.magazine__stage.can-turn,
+.magazine__stage.can-turn * { cursor: pointer; }
 
 .magazine__nav {
   display: flex;
@@ -423,6 +396,63 @@ html, body {
   text-transform: uppercase;
 }
 .magazine__count { min-width: 64px; text-align: center; opacity: 0.55; font-variant-numeric: tabular-nums; }
+
+/* ---------- Lightbox: one photo, as large as the screen allows ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 30;                    /* above the gallery, below the cover */
+  background: var(--paper);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9L23 23M23 9L9 23' stroke='white' stroke-width='4'/%3E%3Cpath d='M9 9L23 23M23 9L9 23' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, zoom-out;          /* a thin ×: a click here closes */
+}
+.lightbox[hidden] { display: none; }
+.lightbox__img {
+  position: fixed;                /* left/top/width/height set by script.js */
+  display: block;
+  max-width: none;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* the outer quarters step through the photos */
+.lightbox__img[hidden] { display: none; }
+.lightbox__img.is-side { opacity: 0.5; }   /* the neighbours peeking in at the edges */
+.lightbox__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 25%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lightbox__zone--prev { left: 0;  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 16H8M14 10L8 16L14 22' stroke='white' stroke-width='4'/%3E%3Cpath d='M24 16H8M14 10L8 16L14 22' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, w-resize; }   /* width set by script.js */
+.lightbox__zone--next { right: 0; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16H24M18 10L24 16L18 22' stroke='white' stroke-width='4'/%3E%3Cpath d='M8 16H24M18 10L24 16L18 22' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, e-resize; }
+.lightbox__zone.is-off { cursor: inherit; }
+.lightbox__zone:focus-visible { outline: var(--line); outline-offset: -8px; }
+.lightbox__close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;                     /* above the side zones */
+}
+@media (max-width: 600px) { .lightbox__close { top: 18px; right: 16px; } }
+.lightbox__count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* gallery photos say they can be enlarged */
+.gallery__item img,
+.polaroid img { cursor: zoom-in; }
 
 /* ---------- Footer hint ---------- */
 .hint {
