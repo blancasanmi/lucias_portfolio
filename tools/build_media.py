@@ -33,6 +33,11 @@ def load_rotations():
 
 
 ROTATIONS = load_rotations()
+
+# optional page order per project folder: {"FOLDER": ["first.jpg", "second.jpg", ...]};
+# files not listed follow in the usual order (used for the magazine projects)
+ORDER_JSON = ROOT / "tools" / "order.json"
+ORDER = json.loads(ORDER_JSON.read_text(encoding="utf-8")) if ORDER_JSON.exists() else {}
 # exact quarter turns, no resampling (PIL's ROTATE_90 is counter-clockwise)
 TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
 
@@ -67,9 +72,12 @@ def pretty_name(folder: str) -> str:
 
 
 def list_images(folder: Path):
-    """Image files sorted naturally, skipping empty files and exact duplicates."""
+    """Image files sorted naturally, skipping empty files and exact duplicates.
+    A file named COVER (any case, any extension) always comes first: it is the card cover."""
     seen, out = set(), []
-    for f in sorted(folder.iterdir(), key=lambda p: natural_key(p.name)):
+    listed = {n: i for i, n in enumerate(ORDER.get(folder.name, []))}
+    order = lambda p: (listed.get(p.name, len(listed)), p.stem.lower() != "cover", natural_key(p.name))
+    for f in sorted(folder.iterdir(), key=order):
         if not f.is_file() or f.suffix.lower() not in IMAGE_EXT:
             continue
         if f.stat().st_size == 0:
@@ -151,7 +159,9 @@ def main():
             if not images:
                 print("  no usable images, project left out")
                 continue
-            data["projects"].append({"id": slug, "title": pretty_name(folder.name), "images": images})
+            # card cover: the COVER file, wherever order.json puts it
+            cover = next((i for i, im in enumerate(images) if Path(im["source"]).stem.lower() == "cover"), 0)
+            data["projects"].append({"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images})
             print(f"  {len(images)} images")
 
     # remove media files that no longer have a source

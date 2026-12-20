@@ -13,276 +13,277 @@ window.PORTFOLIO = {
   {
    "id": "banquete",
    "title": "Banquete",
+   "cover": 4,
    "images": [
     {
-     "sm": "media/banquete/001-1a48df0b-8a44-41ca-93dd-39bf083d5126-sm.webp",
+     "sm": "media/banquete/001-63a93453-0d10-4ec7-b67e-5b5628df4f16-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/001-1a48df0b-8a44-41ca-93dd-39bf083d5126-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/1A48DF0B-8A44-41CA-93DD-39BF083D5126.jpg"
-    },
-    {
-     "sm": "media/banquete/002-4aa07078-87df-4384-baf3-17534cfebd42-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/002-4aa07078-87df-4384-baf3-17534cfebd42-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/4AA07078-87DF-4384-BAF3-17534CFEBD42.jpg"
-    },
-    {
-     "sm": "media/banquete/003-4edfa9b3-4745-4a8a-9597-1d321a137157-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/003-4edfa9b3-4745-4a8a-9597-1d321a137157-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/4EDFA9B3-4745-4A8A-9597-1D321A137157.jpg"
-    },
-    {
-     "sm": "media/banquete/004-6d675454-34d0-4759-934f-92760a10af7f-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/004-6d675454-34d0-4759-934f-92760a10af7f-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/6D675454-34D0-4759-934F-92760A10AF7F.jpg"
-    },
-    {
-     "sm": "media/banquete/005-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/005-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/6F8375DF-F1B1-4E40-B262-8E71A33BCFBF.jpg"
-    },
-    {
-     "sm": "media/banquete/006-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/006-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/8EB974E5-32F6-4C6F-8CD9-B58DB42D2A7E.jpg"
-    },
-    {
-     "sm": "media/banquete/007-9fb784a4-4555-44e0-bd66-0876ca96158f-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/007-9fb784a4-4555-44e0-bd66-0876ca96158f-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/9FB784A4-4555-44E0-BD66-0876CA96158F.jpg"
-    },
-    {
-     "sm": "media/banquete/008-20cfc56a-a442-4be2-9766-f8340ae3cc26-sm.webp",
-     "smW": 580,
-     "lg": "media/banquete/008-20cfc56a-a442-4be2-9766-f8340ae3cc26-lg.webp",
-     "lgW": 1194,
-     "w": 1194,
-     "h": 1317,
-     "source": "projects/BANQUETE/20CFC56A-A442-4BE2-9766-F8340AE3CC26.png"
-    },
-    {
-     "sm": "media/banquete/009-21b59b7f-af66-49b2-8058-2ae8dd87d165-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/009-21b59b7f-af66-49b2-8058-2ae8dd87d165-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/21B59B7F-AF66-49B2-8058-2AE8DD87D165.jpeg"
-    },
-    {
-     "sm": "media/banquete/010-63a93453-0d10-4ec7-b67e-5b5628df4f16-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/010-63a93453-0d10-4ec7-b67e-5b5628df4f16-lg.webp",
+     "lg": "media/banquete/001-63a93453-0d10-4ec7-b67e-5b5628df4f16-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
      "source": "projects/BANQUETE/63A93453-0D10-4EC7-B67E-5B5628DF4F16.jpg"
     },
     {
-     "sm": "media/banquete/011-92e06342-2764-49d3-9b1c-7d5bb37b74df-sm.webp",
+     "sm": "media/banquete/002-384bc888-84ac-4042-8bb3-0c2d6869ed2e-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/011-92e06342-2764-49d3-9b1c-7d5bb37b74df-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/92E06342-2764-49D3-9B1C-7D5BB37B74DF.jpg"
-    },
-    {
-     "sm": "media/banquete/012-384bc888-84ac-4042-8bb3-0c2d6869ed2e-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/012-384bc888-84ac-4042-8bb3-0c2d6869ed2e-lg.webp",
+     "lg": "media/banquete/002-384bc888-84ac-4042-8bb3-0c2d6869ed2e-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/BANQUETE/384BC888-84AC-4042-8BB3-0C2D6869ED2E.jpg"
     },
     {
-     "sm": "media/banquete/013-497ea4d2-118a-4ad9-ab42-4ec2c9fc420f-sm.webp",
+     "sm": "media/banquete/003-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/013-497ea4d2-118a-4ad9-ab42-4ec2c9fc420f-lg.webp",
+     "lg": "media/banquete/003-6f8375df-f1b1-4e40-b262-8e71a33bcfbf-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
-     "source": "projects/BANQUETE/497EA4D2-118A-4AD9-AB42-4EC2C9FC420F.jpg"
+     "source": "projects/BANQUETE/6F8375DF-F1B1-4E40-B262-8E71A33BCFBF.jpg"
     },
     {
-     "sm": "media/banquete/014-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-sm.webp",
+     "sm": "media/banquete/004-fb248c73-11d1-4d16-92f5-f8dc7aa86029-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/014-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/712CA017-2D9E-4F8D-A8D1-1A5B22C1BF40.png"
-    },
-    {
-     "sm": "media/banquete/015-746b994b-6781-4314-894b-386efe72cd50-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/015-746b994b-6781-4314-894b-386efe72cd50-lg.webp",
+     "lg": "media/banquete/004-fb248c73-11d1-4d16-92f5-f8dc7aa86029-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/746B994B-6781-4314-894B-386EFE72CD50.jpg"
+     "source": "projects/BANQUETE/FB248C73-11D1-4D16-92F5-F8DC7AA86029.jpg"
     },
     {
-     "sm": "media/banquete/016-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-sm.webp",
+     "sm": "media/banquete/005-cover-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/016-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/851CF088-8A5A-4C09-BC40-F3AA8FDA2D8D.jpg"
-    },
-    {
-     "sm": "media/banquete/017-1045d61d-369c-4522-859b-38a06c8bc5e5-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/017-1045d61d-369c-4522-859b-38a06c8bc5e5-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/1045D61D-369C-4522-859B-38A06C8BC5E5.jpg"
-    },
-    {
-     "sm": "media/banquete/018-4739b801-e70a-4ad0-ab66-89aff2e19d9d-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/018-4739b801-e70a-4ad0-ab66-89aff2e19d9d-lg.webp",
+     "lg": "media/banquete/005-cover-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/4739B801-E70A-4AD0-AB66-89AFF2E19D9D.jpg"
+     "source": "projects/BANQUETE/COVER.jpg"
     },
     {
-     "sm": "media/banquete/019-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-sm.webp",
+     "sm": "media/banquete/006-92e06342-2764-49d3-9b1c-7d5bb37b74df-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/019-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/5562C587-96F3-4D0E-BA8F-2EB013E0BB7B.jpeg"
-    },
-    {
-     "sm": "media/banquete/020-7664c919-643f-4945-a682-be6cb149440a-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/020-7664c919-643f-4945-a682-be6cb149440a-lg.webp",
+     "lg": "media/banquete/006-92e06342-2764-49d3-9b1c-7d5bb37b74df-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
-     "source": "projects/BANQUETE/7664C919-643F-4945-A682-BE6CB149440A.jpg"
+     "source": "projects/BANQUETE/92E06342-2764-49D3-9B1C-7D5BB37B74DF.jpg"
     },
     {
-     "sm": "media/banquete/021-583111b0-964b-4c5f-bc10-89f19d6500ba-sm.webp",
+     "sm": "media/banquete/007-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/021-583111b0-964b-4c5f-bc10-89f19d6500ba-lg.webp",
+     "lg": "media/banquete/007-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/583111B0-964B-4C5F-BC10-89F19D6500BA.jpg"
+     "source": "projects/BANQUETE/D3F21CB4-D960-4988-89AB-3FBDC6E36DB8.jpg"
     },
     {
-     "sm": "media/banquete/022-984410d8-04ce-437d-9927-515f1a4cf837-sm.webp",
+     "sm": "media/banquete/008-a248d203-dafd-4b51-8352-65726b827703-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/022-984410d8-04ce-437d-9927-515f1a4cf837-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/984410D8-04CE-437D-9927-515F1A4CF837.jpeg"
-    },
-    {
-     "sm": "media/banquete/023-a3e80746-3d3d-4392-a6bd-d4ee539ef723-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/023-a3e80746-3d3d-4392-a6bd-d4ee539ef723-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/A3E80746-3D3D-4392-A6BD-D4EE539EF723.jpeg"
-    },
-    {
-     "sm": "media/banquete/024-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/024-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/A3F7F1B6-90DC-4DDD-86DB-41BA4A03B036.jpg"
-    },
-    {
-     "sm": "media/banquete/025-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/025-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/A08A75E7-BBE2-4BC6-847E-8EB21080FA45.jpg"
-    },
-    {
-     "sm": "media/banquete/026-a248d203-dafd-4b51-8352-65726b827703-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/026-a248d203-dafd-4b51-8352-65726b827703-lg.webp",
+     "lg": "media/banquete/008-a248d203-dafd-4b51-8352-65726b827703-lg.webp",
      "lgW": 1170,
      "w": 1170,
      "h": 658,
      "source": "projects/BANQUETE/A248D203-DAFD-4B51-8352-65726B827703.jpg"
     },
     {
-     "sm": "media/banquete/027-a238751c-64da-4b0f-ab90-f386631ed4d0-sm.webp",
+     "sm": "media/banquete/009-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/027-a238751c-64da-4b0f-ab90-f386631ed4d0-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/A238751C-64DA-4B0F-AB90-F386631ED4D0.jpg"
-    },
-    {
-     "sm": "media/banquete/028-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/028-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-lg.webp",
+     "lg": "media/banquete/009-ac9623c0-3a3e-47d5-a3bc-e3bc8f4a1e99-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/BANQUETE/AC9623C0-3A3E-47D5-A3BC-E3BC8F4A1E99.jpg"
     },
     {
-     "sm": "media/banquete/029-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-sm.webp",
+     "sm": "media/banquete/010-746b994b-6781-4314-894b-386efe72cd50-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/029-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-lg.webp",
+     "lg": "media/banquete/010-746b994b-6781-4314-894b-386efe72cd50-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/746B994B-6781-4314-894B-386EFE72CD50.jpg"
+    },
+    {
+     "sm": "media/banquete/011-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/011-a3f7f1b6-90dc-4ddd-86db-41ba4a03b036-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/A3F7F1B6-90DC-4DDD-86DB-41BA4A03B036.jpg"
+    },
+    {
+     "sm": "media/banquete/012-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/012-b04644b3-8238-4aff-8e6f-ba1bef6a64ae-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
      "source": "projects/BANQUETE/B04644B3-8238-4AFF-8E6F-BA1BEF6A64AE.jpeg"
     },
     {
-     "sm": "media/banquete/030-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-sm.webp",
+     "sm": "media/banquete/013-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/030-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-lg.webp",
+     "lg": "media/banquete/013-8eb974e5-32f6-4c6f-8cd9-b58db42d2a7e-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/8EB974E5-32F6-4C6F-8CD9-B58DB42D2A7E.jpg"
+    },
+    {
+     "sm": "media/banquete/014-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/014-5562c587-96f3-4d0e-ba8f-2eb013e0bb7b-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/5562C587-96F3-4D0E-BA8F-2EB013E0BB7B.jpeg"
+    },
+    {
+     "sm": "media/banquete/015-a238751c-64da-4b0f-ab90-f386631ed4d0-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/015-a238751c-64da-4b0f-ab90-f386631ed4d0-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/A238751C-64DA-4B0F-AB90-F386631ED4D0.jpg"
+    },
+    {
+     "sm": "media/banquete/016-4aa07078-87df-4384-baf3-17534cfebd42-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/016-4aa07078-87df-4384-baf3-17534cfebd42-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/4AA07078-87DF-4384-BAF3-17534CFEBD42.jpg"
+    },
+    {
+     "sm": "media/banquete/017-cbabcecf-84ca-4f49-a840-3b70cdc3b516-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/017-cbabcecf-84ca-4f49-a840-3b70cdc3b516-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/CBABCECF-84CA-4F49-A840-3B70CDC3B516.jpg"
+    },
+    {
+     "sm": "media/banquete/018-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/018-712ca017-2d9e-4f8d-a8d1-1a5b22c1bf40-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/712CA017-2D9E-4F8D-A8D1-1A5B22C1BF40.png"
+    },
+    {
+     "sm": "media/banquete/019-4739b801-e70a-4ad0-ab66-89aff2e19d9d-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/019-4739b801-e70a-4ad0-ab66-89aff2e19d9d-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/4739B801-E70A-4AD0-AB66-89AFF2E19D9D.jpg"
+    },
+    {
+     "sm": "media/banquete/020-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/020-a08a75e7-bbe2-4bc6-847e-8eb21080fa45-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/A08A75E7-BBE2-4BC6-847E-8EB21080FA45.jpg"
+    },
+    {
+     "sm": "media/banquete/021-f296aadc-bc53-4a20-9db1-ae91d8b476f4-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/021-f296aadc-bc53-4a20-9db1-ae91d8b476f4-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/F296AADC-BC53-4A20-9DB1-AE91D8B476F4.jpeg"
+    },
+    {
+     "sm": "media/banquete/022-7664c919-643f-4945-a682-be6cb149440a-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/022-7664c919-643f-4945-a682-be6cb149440a-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/7664C919-643F-4945-A682-BE6CB149440A.jpg"
+    },
+    {
+     "sm": "media/banquete/023-984410d8-04ce-437d-9927-515f1a4cf837-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/023-984410d8-04ce-437d-9927-515f1a4cf837-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/984410D8-04CE-437D-9927-515F1A4CF837.jpeg"
+    },
+    {
+     "sm": "media/banquete/024-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/024-bb4bb138-a6dc-4dc3-b6f5-a9fd79e1a0fe-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/BANQUETE/BB4BB138-A6DC-4DC3-B6F5-A9FD79E1A0FE.jpg"
+    },
+    {
+     "sm": "media/banquete/025-21b59b7f-af66-49b2-8058-2ae8dd87d165-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/025-21b59b7f-af66-49b2-8058-2ae8dd87d165-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/21B59B7F-AF66-49B2-8058-2AE8DD87D165.jpeg"
+    },
+    {
+     "sm": "media/banquete/026-1045d61d-369c-4522-859b-38a06c8bc5e5-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/026-1045d61d-369c-4522-859b-38a06c8bc5e5-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/1045D61D-369C-4522-859B-38A06C8BC5E5.jpg"
+    },
+    {
+     "sm": "media/banquete/027-583111b0-964b-4c5f-bc10-89f19d6500ba-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/027-583111b0-964b-4c5f-bc10-89f19d6500ba-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/583111B0-964B-4C5F-BC10-89F19D6500BA.jpg"
+    },
+    {
+     "sm": "media/banquete/028-4edfa9b3-4745-4a8a-9597-1d321a137157-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/028-4edfa9b3-4745-4a8a-9597-1d321a137157-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/4EDFA9B3-4745-4A8A-9597-1D321A137157.jpg"
+    },
+    {
+     "sm": "media/banquete/029-6d675454-34d0-4759-934f-92760a10af7f-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/029-6d675454-34d0-4759-934f-92760a10af7f-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/BANQUETE/6D675454-34D0-4759-934F-92760A10AF7F.jpg"
+    },
+    {
+     "sm": "media/banquete/030-a3e80746-3d3d-4392-a6bd-d4ee539ef723-sm.webp",
+     "smW": 640,
+     "lg": "media/banquete/030-a3e80746-3d3d-4392-a6bd-d4ee539ef723-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/BANQUETE/A3E80746-3D3D-4392-A6BD-D4EE539EF723.jpeg"
     },
     {
      "sm": "media/banquete/031-c1c8180e-ffaf-4ce3-946d-c018878a10af-sm.webp",
@@ -294,532 +295,524 @@ window.PORTFOLIO = {
      "source": "projects/BANQUETE/C1C8180E-FFAF-4CE3-946D-C018878A10AF.jpeg"
     },
     {
-     "sm": "media/banquete/032-cbabcecf-84ca-4f49-a840-3b70cdc3b516-sm.webp",
+     "sm": "media/banquete/032-eea50d29-ea8d-4cc8-92f1-638f99713980-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/032-cbabcecf-84ca-4f49-a840-3b70cdc3b516-lg.webp",
-     "lgW": 1170,
-     "w": 1170,
-     "h": 658,
-     "source": "projects/BANQUETE/CBABCECF-84CA-4F49-A840-3B70CDC3B516.jpg"
-    },
-    {
-     "sm": "media/banquete/033-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/033-d3f21cb4-d960-4988-89ab-3fbdc6e36db8-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/BANQUETE/D3F21CB4-D960-4988-89AB-3FBDC6E36DB8.jpg"
-    },
-    {
-     "sm": "media/banquete/034-eea50d29-ea8d-4cc8-92f1-638f99713980-sm.webp",
-     "smW": 640,
-     "lg": "media/banquete/034-eea50d29-ea8d-4cc8-92f1-638f99713980-lg.webp",
+     "lg": "media/banquete/032-eea50d29-ea8d-4cc8-92f1-638f99713980-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/BANQUETE/EEA50D29-EA8D-4CC8-92F1-638F99713980.jpg"
     },
     {
-     "sm": "media/banquete/035-f296aadc-bc53-4a20-9db1-ae91d8b476f4-sm.webp",
+     "sm": "media/banquete/033-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/035-f296aadc-bc53-4a20-9db1-ae91d8b476f4-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/BANQUETE/F296AADC-BC53-4A20-9DB1-AE91D8B476F4.jpeg"
+     "lg": "media/banquete/033-851cf088-8a5a-4c09-bc40-f3aa8fda2d8d-lg.webp",
+     "lgW": 1170,
+     "w": 1170,
+     "h": 658,
+     "source": "projects/BANQUETE/851CF088-8A5A-4C09-BC40-F3AA8FDA2D8D.jpg"
     },
     {
-     "sm": "media/banquete/036-fb248c73-11d1-4d16-92f5-f8dc7aa86029-sm.webp",
+     "sm": "media/banquete/034-20cfc56a-a442-4be2-9766-f8340ae3cc26-sm.webp",
+     "smW": 580,
+     "lg": "media/banquete/034-20cfc56a-a442-4be2-9766-f8340ae3cc26-lg.webp",
+     "lgW": 1194,
+     "w": 1194,
+     "h": 1317,
+     "source": "projects/BANQUETE/20CFC56A-A442-4BE2-9766-F8340AE3CC26.png"
+    },
+    {
+     "sm": "media/banquete/035-1a48df0b-8a44-41ca-93dd-39bf083d5126-sm.webp",
      "smW": 640,
-     "lg": "media/banquete/036-fb248c73-11d1-4d16-92f5-f8dc7aa86029-lg.webp",
+     "lg": "media/banquete/035-1a48df0b-8a44-41ca-93dd-39bf083d5126-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/BANQUETE/FB248C73-11D1-4D16-92F5-F8DC7AA86029.jpg"
+     "source": "projects/BANQUETE/1A48DF0B-8A44-41CA-93DD-39BF083D5126.jpg"
     }
    ]
   },
   {
    "id": "barcelona",
    "title": "Barcelona",
+   "cover": 0,
    "images": [
     {
-     "sm": "media/barcelona/001-2fd20417-421c-4498-8319-4021c1cf3753-sm.webp",
+     "sm": "media/barcelona/001-cover-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/001-2fd20417-421c-4498-8319-4021c1cf3753-lg.webp",
+     "lg": "media/barcelona/001-cover-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 900,
+     "h": 898,
+     "source": "projects/BARCELONA/COVER.JPG"
+    },
+    {
+     "sm": "media/barcelona/002-2fd20417-421c-4498-8319-4021c1cf3753-sm.webp",
+     "smW": 360,
+     "lg": "media/barcelona/002-2fd20417-421c-4498-8319-4021c1cf3753-lg.webp",
+     "lgW": 900,
+     "w": 900,
+     "h": 1600,
      "source": "projects/BARCELONA/2FD20417-421C-4498-8319-4021C1CF3753.jpg"
     },
     {
-     "sm": "media/barcelona/002-img-3302-sm.webp",
+     "sm": "media/barcelona/003-img-3302-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/002-img-3302-lg.webp",
+     "lg": "media/barcelona/003-img-3302-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3302.jpeg"
     },
     {
-     "sm": "media/barcelona/003-img-3303-sm.webp",
+     "sm": "media/barcelona/004-img-3303-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/003-img-3303-lg.webp",
+     "lg": "media/barcelona/004-img-3303-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3303.jpeg"
     },
     {
-     "sm": "media/barcelona/004-img-3304-sm.webp",
+     "sm": "media/barcelona/005-img-3304-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/004-img-3304-lg.webp",
+     "lg": "media/barcelona/005-img-3304-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3304.jpeg"
     },
     {
-     "sm": "media/barcelona/005-img-3305-sm.webp",
+     "sm": "media/barcelona/006-img-3305-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/005-img-3305-lg.webp",
+     "lg": "media/barcelona/006-img-3305-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3305.jpeg"
     },
     {
-     "sm": "media/barcelona/006-img-3306-sm.webp",
+     "sm": "media/barcelona/007-img-3306-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/006-img-3306-lg.webp",
+     "lg": "media/barcelona/007-img-3306-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3306.jpeg"
     },
     {
-     "sm": "media/barcelona/007-img-3307-sm.webp",
+     "sm": "media/barcelona/008-img-3307-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/007-img-3307-lg.webp",
+     "lg": "media/barcelona/008-img-3307-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3307.jpeg"
     },
     {
-     "sm": "media/barcelona/008-img-3308-sm.webp",
+     "sm": "media/barcelona/009-img-3308-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/008-img-3308-lg.webp",
+     "lg": "media/barcelona/009-img-3308-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3308.jpeg"
     },
     {
-     "sm": "media/barcelona/009-img-3309-sm.webp",
+     "sm": "media/barcelona/010-img-3309-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/009-img-3309-lg.webp",
+     "lg": "media/barcelona/010-img-3309-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3309.jpeg"
     },
     {
-     "sm": "media/barcelona/010-img-3310-sm.webp",
+     "sm": "media/barcelona/011-img-3310-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/010-img-3310-lg.webp",
+     "lg": "media/barcelona/011-img-3310-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3310.jpeg"
     },
     {
-     "sm": "media/barcelona/011-img-3311-sm.webp",
+     "sm": "media/barcelona/012-img-3311-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/011-img-3311-lg.webp",
+     "lg": "media/barcelona/012-img-3311-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3311.jpeg"
     },
     {
-     "sm": "media/barcelona/012-img-3312-sm.webp",
+     "sm": "media/barcelona/013-img-3312-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/012-img-3312-lg.webp",
+     "lg": "media/barcelona/013-img-3312-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3312.jpeg"
     },
     {
-     "sm": "media/barcelona/013-img-3313-sm.webp",
+     "sm": "media/barcelona/014-img-3313-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/013-img-3313-lg.webp",
+     "lg": "media/barcelona/014-img-3313-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3313.jpeg"
     },
     {
-     "sm": "media/barcelona/014-img-3315-sm.webp",
+     "sm": "media/barcelona/015-img-3315-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/014-img-3315-lg.webp",
+     "lg": "media/barcelona/015-img-3315-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3315.jpeg"
     },
     {
-     "sm": "media/barcelona/015-img-3316-sm.webp",
+     "sm": "media/barcelona/016-img-3316-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/015-img-3316-lg.webp",
+     "lg": "media/barcelona/016-img-3316-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3316.jpeg"
     },
     {
-     "sm": "media/barcelona/016-img-3317-sm.webp",
+     "sm": "media/barcelona/017-img-3317-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/016-img-3317-lg.webp",
+     "lg": "media/barcelona/017-img-3317-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3317.jpeg"
     },
     {
-     "sm": "media/barcelona/017-img-3318-sm.webp",
+     "sm": "media/barcelona/018-img-3318-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/017-img-3318-lg.webp",
+     "lg": "media/barcelona/018-img-3318-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3318.jpeg"
     },
     {
-     "sm": "media/barcelona/018-img-3319-sm.webp",
+     "sm": "media/barcelona/019-img-3319-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/018-img-3319-lg.webp",
+     "lg": "media/barcelona/019-img-3319-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3319.jpeg"
     },
     {
-     "sm": "media/barcelona/019-img-3320-sm.webp",
+     "sm": "media/barcelona/020-img-3320-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/019-img-3320-lg.webp",
+     "lg": "media/barcelona/020-img-3320-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3320.jpeg"
     },
     {
-     "sm": "media/barcelona/020-img-3321-sm.webp",
+     "sm": "media/barcelona/021-img-3321-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/020-img-3321-lg.webp",
+     "lg": "media/barcelona/021-img-3321-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3321.jpeg"
     },
     {
-     "sm": "media/barcelona/021-img-3322-sm.webp",
+     "sm": "media/barcelona/022-img-3322-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/021-img-3322-lg.webp",
+     "lg": "media/barcelona/022-img-3322-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3322.jpeg"
     },
     {
-     "sm": "media/barcelona/022-img-3323-sm.webp",
+     "sm": "media/barcelona/023-img-3323-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/022-img-3323-lg.webp",
+     "lg": "media/barcelona/023-img-3323-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3323.jpeg"
     },
     {
-     "sm": "media/barcelona/023-img-3324-sm.webp",
+     "sm": "media/barcelona/024-img-3324-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/023-img-3324-lg.webp",
+     "lg": "media/barcelona/024-img-3324-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3324.jpeg"
     },
     {
-     "sm": "media/barcelona/024-img-3337-sm.webp",
+     "sm": "media/barcelona/025-img-3337-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/024-img-3337-lg.webp",
+     "lg": "media/barcelona/025-img-3337-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3337.jpeg"
     },
     {
-     "sm": "media/barcelona/025-img-3338-sm.webp",
+     "sm": "media/barcelona/026-img-3338-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/025-img-3338-lg.webp",
+     "lg": "media/barcelona/026-img-3338-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3338.jpeg"
     },
     {
-     "sm": "media/barcelona/026-img-3339-sm.webp",
+     "sm": "media/barcelona/027-img-3339-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/026-img-3339-lg.webp",
+     "lg": "media/barcelona/027-img-3339-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3339.jpeg"
     },
     {
-     "sm": "media/barcelona/027-img-3340-sm.webp",
+     "sm": "media/barcelona/028-img-3340-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/027-img-3340-lg.webp",
+     "lg": "media/barcelona/028-img-3340-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3340.jpeg"
     },
     {
-     "sm": "media/barcelona/028-img-3341-sm.webp",
+     "sm": "media/barcelona/029-img-3341-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/028-img-3341-lg.webp",
+     "lg": "media/barcelona/029-img-3341-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3341.jpeg"
     },
     {
-     "sm": "media/barcelona/029-img-3342-sm.webp",
+     "sm": "media/barcelona/030-img-3342-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/029-img-3342-lg.webp",
+     "lg": "media/barcelona/030-img-3342-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3342.jpeg"
     },
     {
-     "sm": "media/barcelona/030-img-3343-sm.webp",
+     "sm": "media/barcelona/031-img-3343-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/030-img-3343-lg.webp",
+     "lg": "media/barcelona/031-img-3343-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3343.jpeg"
     },
     {
-     "sm": "media/barcelona/031-img-3344-sm.webp",
+     "sm": "media/barcelona/032-img-3344-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/031-img-3344-lg.webp",
+     "lg": "media/barcelona/032-img-3344-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3344.jpeg"
     },
     {
-     "sm": "media/barcelona/032-img-3345-sm.webp",
+     "sm": "media/barcelona/033-img-3345-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/032-img-3345-lg.webp",
+     "lg": "media/barcelona/033-img-3345-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3345.jpeg"
     },
     {
-     "sm": "media/barcelona/033-img-3346-sm.webp",
+     "sm": "media/barcelona/034-img-3346-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/033-img-3346-lg.webp",
+     "lg": "media/barcelona/034-img-3346-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3346.jpeg"
     },
     {
-     "sm": "media/barcelona/034-img-3347-sm.webp",
+     "sm": "media/barcelona/035-img-3347-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/034-img-3347-lg.webp",
+     "lg": "media/barcelona/035-img-3347-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3347.jpeg"
     },
     {
-     "sm": "media/barcelona/035-img-3348-sm.webp",
+     "sm": "media/barcelona/036-img-3348-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/035-img-3348-lg.webp",
+     "lg": "media/barcelona/036-img-3348-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3348.jpeg"
     },
     {
-     "sm": "media/barcelona/036-img-3349-sm.webp",
+     "sm": "media/barcelona/037-img-3349-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/036-img-3349-lg.webp",
+     "lg": "media/barcelona/037-img-3349-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3349.jpeg"
     },
     {
-     "sm": "media/barcelona/037-img-3351-sm.webp",
+     "sm": "media/barcelona/038-img-3351-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/037-img-3351-lg.webp",
+     "lg": "media/barcelona/038-img-3351-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3351.jpeg"
     },
     {
-     "sm": "media/barcelona/038-img-3352-sm.webp",
+     "sm": "media/barcelona/039-img-3352-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/038-img-3352-lg.webp",
+     "lg": "media/barcelona/039-img-3352-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3352.jpeg"
     },
     {
-     "sm": "media/barcelona/039-img-3353-sm.webp",
+     "sm": "media/barcelona/040-img-3353-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/039-img-3353-lg.webp",
+     "lg": "media/barcelona/040-img-3353-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3353.jpeg"
     },
     {
-     "sm": "media/barcelona/040-img-3354-sm.webp",
+     "sm": "media/barcelona/041-img-3354-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/040-img-3354-lg.webp",
+     "lg": "media/barcelona/041-img-3354-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3354.jpeg"
     },
     {
-     "sm": "media/barcelona/041-img-3355-sm.webp",
+     "sm": "media/barcelona/042-img-3355-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/041-img-3355-lg.webp",
+     "lg": "media/barcelona/042-img-3355-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3355.jpeg"
     },
     {
-     "sm": "media/barcelona/042-img-3356-sm.webp",
+     "sm": "media/barcelona/043-img-3356-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/042-img-3356-lg.webp",
+     "lg": "media/barcelona/043-img-3356-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3356.jpeg"
     },
     {
-     "sm": "media/barcelona/043-img-3357-sm.webp",
+     "sm": "media/barcelona/044-img-3357-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/043-img-3357-lg.webp",
+     "lg": "media/barcelona/044-img-3357-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3357.jpeg"
     },
     {
-     "sm": "media/barcelona/044-img-3358-sm.webp",
+     "sm": "media/barcelona/045-img-3358-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/044-img-3358-lg.webp",
+     "lg": "media/barcelona/045-img-3358-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3358.jpeg"
     },
     {
-     "sm": "media/barcelona/045-img-3359-sm.webp",
+     "sm": "media/barcelona/046-img-3359-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/045-img-3359-lg.webp",
+     "lg": "media/barcelona/046-img-3359-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3359.jpeg"
     },
     {
-     "sm": "media/barcelona/046-img-3360-sm.webp",
+     "sm": "media/barcelona/047-img-3360-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/046-img-3360-lg.webp",
+     "lg": "media/barcelona/047-img-3360-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3360.jpeg"
     },
     {
-     "sm": "media/barcelona/047-img-3387-sm.webp",
+     "sm": "media/barcelona/048-img-3387-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/047-img-3387-lg.webp",
+     "lg": "media/barcelona/048-img-3387-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3387.jpeg"
     },
     {
-     "sm": "media/barcelona/048-img-3408-sm.webp",
+     "sm": "media/barcelona/049-img-3408-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/048-img-3408-lg.webp",
+     "lg": "media/barcelona/049-img-3408-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3408.jpeg"
     },
     {
-     "sm": "media/barcelona/049-img-3437-sm.webp",
+     "sm": "media/barcelona/050-img-3437-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/049-img-3437-lg.webp",
+     "lg": "media/barcelona/050-img-3437-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3437.jpeg"
     },
     {
-     "sm": "media/barcelona/050-img-3439-sm.webp",
+     "sm": "media/barcelona/051-img-3439-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/050-img-3439-lg.webp",
+     "lg": "media/barcelona/051-img-3439-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
      "source": "projects/BARCELONA/IMG_3439.jpeg"
     },
     {
-     "sm": "media/barcelona/051-img-3799-sm.webp",
+     "sm": "media/barcelona/052-img-3799-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/051-img-3799-lg.webp",
+     "lg": "media/barcelona/052-img-3799-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
      "source": "projects/BARCELONA/IMG_3799.JPG"
     },
     {
-     "sm": "media/barcelona/052-img-3800-sm.webp",
+     "sm": "media/barcelona/053-img-3800-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/052-img-3800-lg.webp",
+     "lg": "media/barcelona/053-img-3800-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
      "source": "projects/BARCELONA/IMG_3800.JPG"
-    },
-    {
-     "sm": "media/barcelona/053-img-3801-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/053-img-3801-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 898,
-     "source": "projects/BARCELONA/IMG_3801.JPG"
     },
     {
      "sm": "media/barcelona/054-img-3802-sm.webp",
@@ -835,78 +828,79 @@ window.PORTFOLIO = {
   {
    "id": "fotos-portfolio",
    "title": "Fotos Portfolio",
+   "cover": 0,
    "images": [
     {
-     "sm": "media/fotos-portfolio/001-0-29-sm.webp",
+     "sm": "media/fotos-portfolio/001-cover-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/001-0-29-lg.webp",
+     "lg": "media/fotos-portfolio/001-cover-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1053,
+     "source": "projects/Fotos portfolio/COVER.png"
+    },
+    {
+     "sm": "media/fotos-portfolio/002-0-29-sm.webp",
+     "smW": 640,
+     "lg": "media/fotos-portfolio/002-0-29-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1075,
      "source": "projects/Fotos portfolio/0-29.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/002-0-31-sm.webp",
+     "sm": "media/fotos-portfolio/003-0-31-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/002-0-31-lg.webp",
+     "lg": "media/fotos-portfolio/003-0-31-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1075,
      "source": "projects/Fotos portfolio/0-31.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/003-000000850001-sm.webp",
+     "sm": "media/fotos-portfolio/004-000000850001-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/003-000000850001-lg.webp",
+     "lg": "media/fotos-portfolio/004-000000850001-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1061,
      "source": "projects/Fotos portfolio/000000850001.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/004-000000850012-sm.webp",
+     "sm": "media/fotos-portfolio/005-000000850012-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/004-000000850012-lg.webp",
+     "lg": "media/fotos-portfolio/005-000000850012-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1061,
      "source": "projects/Fotos portfolio/000000850012.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/005-001689870019-sm.webp",
+     "sm": "media/fotos-portfolio/006-001689870019-sm.webp",
      "smW": 424,
-     "lg": "media/fotos-portfolio/005-001689870019-lg.webp",
+     "lg": "media/fotos-portfolio/006-001689870019-lg.webp",
      "lgW": 1060,
      "w": 1060,
      "h": 1600,
      "source": "projects/Fotos portfolio/001689870019.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/006-001708700014-2-sm.webp",
+     "sm": "media/fotos-portfolio/007-001708700014-2-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/006-001708700014-2-lg.webp",
+     "lg": "media/fotos-portfolio/007-001708700014-2-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1060,
      "source": "projects/Fotos portfolio/001708700014 2.jpg"
     },
     {
-     "sm": "media/fotos-portfolio/007-001724450005-sm.webp",
+     "sm": "media/fotos-portfolio/008-001724450005-sm.webp",
      "smW": 640,
-     "lg": "media/fotos-portfolio/007-001724450005-lg.webp",
+     "lg": "media/fotos-portfolio/008-001724450005-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1060,
      "source": "projects/Fotos portfolio/001724450005.jpg"
-    },
-    {
-     "sm": "media/fotos-portfolio/008-captura-de-pantalla-2026-04-29-a-las-21-18-50-2-sm.webp",
-     "smW": 640,
-     "lg": "media/fotos-portfolio/008-captura-de-pantalla-2026-04-29-a-las-21-18-50-2-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1053,
-     "source": "projects/Fotos portfolio/Captura de Pantalla 2026-04-29 a las 21.18.50 2.png"
     },
     {
      "sm": "media/fotos-portfolio/009-img-5324-sm.webp",
@@ -1039,255 +1033,309 @@ window.PORTFOLIO = {
   {
    "id": "objetos",
    "title": "Objetos",
+   "cover": 0,
    "images": [
     {
-     "sm": "media/objetos/001-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-sm.webp",
+     "sm": "media/objetos/001-cover-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/001-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-lg.webp",
+     "lg": "media/objetos/001-cover-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1200,
+     "source": "projects/OBJETOS/COVER.jpeg"
+    },
+    {
+     "sm": "media/objetos/002-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/002-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/5D1C517E-9809-48E3-BD78-BB3FD8E6E14C.jpg"
     },
     {
-     "sm": "media/objetos/002-5db823b3-0f62-47b6-b863-582facfa71de-sm.webp",
+     "sm": "media/objetos/003-5db823b3-0f62-47b6-b863-582facfa71de-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/002-5db823b3-0f62-47b6-b863-582facfa71de-lg.webp",
+     "lg": "media/objetos/003-5db823b3-0f62-47b6-b863-582facfa71de-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/5DB823B3-0F62-47B6-B863-582FACFA71DE.jpg"
     },
     {
-     "sm": "media/objetos/003-037a8bb3-54b4-4ff4-aba5-41fa389d677d-sm.webp",
+     "sm": "media/objetos/004-037a8bb3-54b4-4ff4-aba5-41fa389d677d-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/003-037a8bb3-54b4-4ff4-aba5-41fa389d677d-lg.webp",
+     "lg": "media/objetos/004-037a8bb3-54b4-4ff4-aba5-41fa389d677d-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/037A8BB3-54B4-4FF4-ABA5-41FA389D677D.jpg"
     },
     {
-     "sm": "media/objetos/004-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-sm.webp",
+     "sm": "media/objetos/005-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/004-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-lg.webp",
+     "lg": "media/objetos/005-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/73E4C266-C40D-4B37-9E8A-7D2FF8C33879.jpg"
     },
     {
-     "sm": "media/objetos/005-646ecb02-eefd-4254-8ef1-d98893323215-sm.webp",
+     "sm": "media/objetos/006-646ecb02-eefd-4254-8ef1-d98893323215-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/005-646ecb02-eefd-4254-8ef1-d98893323215-lg.webp",
+     "lg": "media/objetos/006-646ecb02-eefd-4254-8ef1-d98893323215-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/646ECB02-EEFD-4254-8EF1-D98893323215.jpg"
     },
     {
-     "sm": "media/objetos/006-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-sm.webp",
+     "sm": "media/objetos/007-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/006-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-lg.webp",
+     "lg": "media/objetos/007-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/0941DAB7-EB5F-48CA-BED9-63ECD88F8CA7.jpg"
     },
     {
-     "sm": "media/objetos/007-18157a95-3c9c-4ff9-a343-b8978a654fc5-sm.webp",
+     "sm": "media/objetos/008-18157a95-3c9c-4ff9-a343-b8978a654fc5-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/007-18157a95-3c9c-4ff9-a343-b8978a654fc5-lg.webp",
+     "lg": "media/objetos/008-18157a95-3c9c-4ff9-a343-b8978a654fc5-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/18157A95-3C9C-4FF9-A343-B8978A654FC5.jpg"
     },
     {
-     "sm": "media/objetos/008-c01b6850-407d-4b7c-8715-e5b71c40f000-sm.webp",
+     "sm": "media/objetos/009-c01b6850-407d-4b7c-8715-e5b71c40f000-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/008-c01b6850-407d-4b7c-8715-e5b71c40f000-lg.webp",
+     "lg": "media/objetos/009-c01b6850-407d-4b7c-8715-e5b71c40f000-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/C01B6850-407D-4B7C-8715-E5B71C40F000.jpg"
     },
     {
-     "sm": "media/objetos/009-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-sm.webp",
+     "sm": "media/objetos/010-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/009-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-lg.webp",
+     "lg": "media/objetos/010-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/C2F5B5C4-8172-464F-B9FF-79AB5F54975C.jpg"
     },
     {
-     "sm": "media/objetos/010-cef60f48-7659-4f33-b718-2071c6caa173-sm.webp",
+     "sm": "media/objetos/011-cef60f48-7659-4f33-b718-2071c6caa173-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/010-cef60f48-7659-4f33-b718-2071c6caa173-lg.webp",
+     "lg": "media/objetos/011-cef60f48-7659-4f33-b718-2071c6caa173-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/CEF60F48-7659-4F33-B718-2071C6CAA173.jpg"
     },
     {
-     "sm": "media/objetos/011-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-sm.webp",
+     "sm": "media/objetos/012-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/011-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-lg.webp",
+     "lg": "media/objetos/012-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/CFB541AE-3DA4-4DBD-BA58-F080DD0FEAED.jpg"
     },
     {
-     "sm": "media/objetos/012-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-sm.webp",
+     "sm": "media/objetos/013-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/012-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-lg.webp",
+     "lg": "media/objetos/013-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1600,
      "source": "projects/OBJETOS/D2FFE2F9-6187-4E02-AB78-3753775AD2F5.jpg"
     },
     {
-     "sm": "media/objetos/013-img-0480-sm.webp",
+     "sm": "media/objetos/014-img-0480-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/013-img-0480-lg.webp",
+     "lg": "media/objetos/014-img-0480-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0480.jpeg"
     },
     {
-     "sm": "media/objetos/014-img-0481-sm.webp",
+     "sm": "media/objetos/015-img-0481-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/014-img-0481-lg.webp",
+     "lg": "media/objetos/015-img-0481-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 961,
      "source": "projects/OBJETOS/IMG_0481.jpeg"
     },
     {
-     "sm": "media/objetos/015-img-0482-sm.webp",
+     "sm": "media/objetos/016-img-0482-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/015-img-0482-lg.webp",
+     "lg": "media/objetos/016-img-0482-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0482.jpeg"
     },
     {
-     "sm": "media/objetos/016-img-0483-sm.webp",
+     "sm": "media/objetos/017-img-0483-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/016-img-0483-lg.webp",
+     "lg": "media/objetos/017-img-0483-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0483.jpeg"
     },
     {
-     "sm": "media/objetos/017-img-0484-sm.webp",
+     "sm": "media/objetos/018-img-0484-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/017-img-0484-lg.webp",
+     "lg": "media/objetos/018-img-0484-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0484.jpeg"
     },
     {
-     "sm": "media/objetos/018-img-0485-sm.webp",
+     "sm": "media/objetos/019-img-0485-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/018-img-0485-lg.webp",
+     "lg": "media/objetos/019-img-0485-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0485.jpeg"
     },
     {
-     "sm": "media/objetos/019-img-0486-sm.webp",
+     "sm": "media/objetos/020-img-0486-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/019-img-0486-lg.webp",
+     "lg": "media/objetos/020-img-0486-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0486.jpeg"
     },
     {
-     "sm": "media/objetos/020-img-0487-sm.webp",
+     "sm": "media/objetos/021-img-0487-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/020-img-0487-lg.webp",
+     "lg": "media/objetos/021-img-0487-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0487.jpeg"
     },
     {
-     "sm": "media/objetos/021-img-0488-sm.webp",
+     "sm": "media/objetos/022-img-0488-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/021-img-0488-lg.webp",
+     "lg": "media/objetos/022-img-0488-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0488.jpeg"
     },
     {
-     "sm": "media/objetos/022-img-0489-sm.webp",
+     "sm": "media/objetos/023-img-0489-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/022-img-0489-lg.webp",
+     "lg": "media/objetos/023-img-0489-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0489.jpeg"
     },
     {
-     "sm": "media/objetos/023-img-0490-sm.webp",
+     "sm": "media/objetos/024-img-0490-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/023-img-0490-lg.webp",
+     "lg": "media/objetos/024-img-0490-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0490.jpeg"
     },
     {
-     "sm": "media/objetos/024-img-0491-sm.webp",
+     "sm": "media/objetos/025-img-0491-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/024-img-0491-lg.webp",
+     "lg": "media/objetos/025-img-0491-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 960,
      "source": "projects/OBJETOS/IMG_0491.jpeg"
+    },
+    {
+     "sm": "media/objetos/026-foto-avion2-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/026-foto-avion2-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1200,
+     "source": "projects/OBJETOS/foto_avion2.jpeg"
+    }
+   ]
+  },
+  {
+   "id": "painting",
+   "title": "Painting",
+   "cover": 0,
+   "images": [
+    {
+     "sm": "media/painting/001-cover-sm.webp",
+     "smW": 640,
+     "lg": "media/painting/001-cover-lg.webp",
+     "lgW": 1497,
+     "w": 1497,
+     "h": 1051,
+     "source": "projects/PAINTING/COVER.jpeg"
+    },
+    {
+     "sm": "media/painting/002-painting-blancoynegro1-sm.webp",
+     "smW": 640,
+     "lg": "media/painting/002-painting-blancoynegro1-lg.webp",
+     "lgW": 1477,
+     "w": 1477,
+     "h": 1065,
+     "source": "projects/PAINTING/painting_blancoynegro1.jpeg"
+    },
+    {
+     "sm": "media/painting/003-painting-blancoynegro2-sm.webp",
+     "smW": 640,
+     "lg": "media/painting/003-painting-blancoynegro2-lg.webp",
+     "lgW": 1498,
+     "w": 1498,
+     "h": 1050,
+     "source": "projects/PAINTING/painting_blancoynegro2.jpeg"
     }
    ]
   },
   {
    "id": "paintings",
    "title": "Paintings",
+   "cover": 0,
    "images": [
     {
-     "sm": "media/paintings/001-abuelos-sm.webp",
+     "sm": "media/paintings/001-cover-sm.webp",
      "smW": 640,
-     "lg": "media/paintings/001-abuelos-lg.webp",
+     "lg": "media/paintings/001-cover-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1111,
+     "source": "projects/paintings/COVER.jpeg"
+    },
+    {
+     "sm": "media/paintings/002-abuelos-sm.webp",
+     "smW": 640,
+     "lg": "media/paintings/002-abuelos-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1131,
      "source": "projects/paintings/abuelos.jpeg"
     },
     {
-     "sm": "media/paintings/002-amigos-sm.webp",
+     "sm": "media/paintings/003-amigos-sm.webp",
      "smW": 640,
-     "lg": "media/paintings/002-amigos-lg.webp",
+     "lg": "media/paintings/003-amigos-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1111,
      "source": "projects/paintings/amigos.jpeg"
-    },
-    {
-     "sm": "media/paintings/003-nazarenos-sm.webp",
-     "smW": 640,
-     "lg": "media/paintings/003-nazarenos-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1111,
-     "source": "projects/paintings/nazarenos.jpeg"
     },
     {
      "sm": "media/paintings/004-pollo-sm.webp",
@@ -1330,42 +1378,43 @@ window.PORTFOLIO = {
   {
    "id": "paraules-perdudes",
    "title": "Paraules Perdudes",
+   "cover": 0,
    "images": [
     {
-     "sm": "media/paraules-perdudes/001-2c8ad58f-8d4e-4cf2-8515-43fff9dc40ce-sm.webp",
+     "sm": "media/paraules-perdudes/001-cover-sm.webp",
      "smW": 640,
-     "lg": "media/paraules-perdudes/001-2c8ad58f-8d4e-4cf2-8515-43fff9dc40ce-lg.webp",
+     "lg": "media/paraules-perdudes/001-cover-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/PARAULES PERDUDES/COVER.jpg"
+    },
+    {
+     "sm": "media/paraules-perdudes/002-2c8ad58f-8d4e-4cf2-8515-43fff9dc40ce-sm.webp",
+     "smW": 640,
+     "lg": "media/paraules-perdudes/002-2c8ad58f-8d4e-4cf2-8515-43fff9dc40ce-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/PARAULES PERDUDES/2C8AD58F-8D4E-4CF2-8515-43FFF9DC40CE.jpg"
     },
     {
-     "sm": "media/paraules-perdudes/002-02db3a03-8006-4890-9a47-95689dfe2149-sm.webp",
+     "sm": "media/paraules-perdudes/003-02db3a03-8006-4890-9a47-95689dfe2149-sm.webp",
      "smW": 640,
-     "lg": "media/paraules-perdudes/002-02db3a03-8006-4890-9a47-95689dfe2149-lg.webp",
+     "lg": "media/paraules-perdudes/003-02db3a03-8006-4890-9a47-95689dfe2149-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/PARAULES PERDUDES/02DB3A03-8006-4890-9A47-95689DFE2149.jpg"
     },
     {
-     "sm": "media/paraules-perdudes/003-9b4eae42-efda-467f-a367-d81a2b37f6ae-sm.webp",
+     "sm": "media/paraules-perdudes/004-9b4eae42-efda-467f-a367-d81a2b37f6ae-sm.webp",
      "smW": 640,
-     "lg": "media/paraules-perdudes/003-9b4eae42-efda-467f-a367-d81a2b37f6ae-lg.webp",
+     "lg": "media/paraules-perdudes/004-9b4eae42-efda-467f-a367-d81a2b37f6ae-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
      "source": "projects/PARAULES PERDUDES/9B4EAE42-EFDA-467F-A367-D81A2B37F6AE.jpg"
-    },
-    {
-     "sm": "media/paraules-perdudes/004-86fd3317-9dff-405c-8067-6491b7d6041f-sm.webp",
-     "smW": 640,
-     "lg": "media/paraules-perdudes/004-86fd3317-9dff-405c-8067-6491b7d6041f-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/PARAULES PERDUDES/86FD3317-9DFF-405C-8067-6491B7D6041F.jpg"
     },
     {
      "sm": "media/paraules-perdudes/005-265d966b-00c3-499d-b819-9c35008de5f5-sm.webp",
@@ -1480,96 +1529,97 @@ window.PORTFOLIO = {
   {
    "id": "some-friends-clouds",
    "title": "Some Friends Clouds",
+   "cover": 1,
    "images": [
     {
-     "sm": "media/some-friends-clouds/001-1e2669f1-9801-44f1-ad89-818e8f3a5ecf-sm.webp",
+     "sm": "media/some-friends-clouds/001-e6a4a9ff-20c8-494f-b288-0328068c8744-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/001-1e2669f1-9801-44f1-ad89-818e8f3a5ecf-lg.webp",
+     "lg": "media/some-friends-clouds/001-e6a4a9ff-20c8-494f-b288-0328068c8744-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "source": "projects/SOME FRIENDS CLOUDS/E6A4A9FF-20C8-494F-B288-0328068C8744.jpg"
+    },
+    {
+     "sm": "media/some-friends-clouds/002-cover-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/002-cover-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/COVER.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/003-1e2669f1-9801-44f1-ad89-818e8f3a5ecf-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/003-1e2669f1-9801-44f1-ad89-818e8f3a5ecf-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
      "source": "projects/SOME FRIENDS CLOUDS/1E2669F1-9801-44F1-AD89-818E8F3A5ECF.png"
     },
     {
-     "sm": "media/some-friends-clouds/002-1f806a22-0a9b-4439-9e3e-1a21c52ffcf2-sm.webp",
+     "sm": "media/some-friends-clouds/004-395a8d62-6cad-4d13-9da0-a66423839a0c-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/002-1f806a22-0a9b-4439-9e3e-1a21c52ffcf2-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/1F806A22-0A9B-4439-9E3E-1A21C52FFCF2.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/003-9b5c952d-67ce-4f07-b9ca-6e18c3ad098e-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/003-9b5c952d-67ce-4f07-b9ca-6e18c3ad098e-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/9B5C952D-67CE-4F07-B9CA-6E18C3AD098E.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/004-58f650fb-6a59-4573-b241-d3e615bb972f-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/004-58f650fb-6a59-4573-b241-d3e615bb972f-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/58F650FB-6A59-4573-B241-D3E615BB972F.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/005-97b1de9d-4e62-4fa2-9f02-3ba285dea7fd-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/005-97b1de9d-4e62-4fa2-9f02-3ba285dea7fd-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/97B1DE9D-4E62-4FA2-9F02-3BA285DEA7FD.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/006-99edc8e0-774d-4b5c-8204-4ab4a5405723-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/006-99edc8e0-774d-4b5c-8204-4ab4a5405723-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "source": "projects/SOME FRIENDS CLOUDS/99EDC8E0-774D-4B5C-8204-4AB4A5405723.jpg"
-    },
-    {
-     "sm": "media/some-friends-clouds/007-395a8d62-6cad-4d13-9da0-a66423839a0c-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/007-395a8d62-6cad-4d13-9da0-a66423839a0c-lg.webp",
+     "lg": "media/some-friends-clouds/004-395a8d62-6cad-4d13-9da0-a66423839a0c-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
      "source": "projects/SOME FRIENDS CLOUDS/395A8D62-6CAD-4D13-9DA0-A66423839A0C.png"
     },
     {
-     "sm": "media/some-friends-clouds/008-476c8853-67de-4e30-9327-a681a68da8fe-sm.webp",
+     "sm": "media/some-friends-clouds/005-58f650fb-6a59-4573-b241-d3e615bb972f-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/008-476c8853-67de-4e30-9327-a681a68da8fe-lg.webp",
+     "lg": "media/some-friends-clouds/005-58f650fb-6a59-4573-b241-d3e615bb972f-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/476C8853-67DE-4E30-9327-A681A68DA8FE.png"
+     "source": "projects/SOME FRIENDS CLOUDS/58F650FB-6A59-4573-B241-D3E615BB972F.png"
     },
     {
-     "sm": "media/some-friends-clouds/009-518e935f-6a52-4e8c-8c02-7b9427a61d75-sm.webp",
+     "sm": "media/some-friends-clouds/006-97b1de9d-4e62-4fa2-9f02-3ba285dea7fd-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/009-518e935f-6a52-4e8c-8c02-7b9427a61d75-lg.webp",
+     "lg": "media/some-friends-clouds/006-97b1de9d-4e62-4fa2-9f02-3ba285dea7fd-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/518E935F-6A52-4E8C-8C02-7B9427A61D75.png"
+     "source": "projects/SOME FRIENDS CLOUDS/97B1DE9D-4E62-4FA2-9F02-3BA285DEA7FD.png"
     },
     {
-     "sm": "media/some-friends-clouds/010-591bbcb9-4ec9-4630-933e-7c9af8924952-sm.webp",
+     "sm": "media/some-friends-clouds/007-c25d8c93-bd37-4ad9-bb5f-8df3130495fe-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/010-591bbcb9-4ec9-4630-933e-7c9af8924952-lg.webp",
+     "lg": "media/some-friends-clouds/007-c25d8c93-bd37-4ad9-bb5f-8df3130495fe-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/591BBCB9-4EC9-4630-933E-7C9AF8924952.png"
+     "source": "projects/SOME FRIENDS CLOUDS/C25D8C93-BD37-4AD9-BB5F-8DF3130495FE.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/008-3372e49c-247f-4b41-8852-9f6bfb899dbf-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/008-3372e49c-247f-4b41-8852-9f6bfb899dbf-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/3372E49C-247F-4B41-8852-9F6BFB899DBF.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/009-411666e8-68c6-44c8-8c9d-1cbae920cfd5-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/009-411666e8-68c6-44c8-8c9d-1cbae920cfd5-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/411666E8-68C6-44C8-8C9D-1CBAE920CFD5.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/010-9b5c952d-67ce-4f07-b9ca-6e18c3ad098e-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/010-9b5c952d-67ce-4f07-b9ca-6e18c3ad098e-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/9B5C952D-67CE-4F07-B9CA-6E18C3AD098E.png"
     },
     {
      "sm": "media/some-friends-clouds/011-711c6550-4f3e-4ae4-ad6f-b20454587e37-sm.webp",
@@ -1581,76 +1631,76 @@ window.PORTFOLIO = {
      "source": "projects/SOME FRIENDS CLOUDS/711C6550-4F3E-4AE4-AD6F-B20454587E37.png"
     },
     {
-     "sm": "media/some-friends-clouds/012-3372e49c-247f-4b41-8852-9f6bfb899dbf-sm.webp",
+     "sm": "media/some-friends-clouds/012-476c8853-67de-4e30-9327-a681a68da8fe-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/012-3372e49c-247f-4b41-8852-9f6bfb899dbf-lg.webp",
+     "lg": "media/some-friends-clouds/012-476c8853-67de-4e30-9327-a681a68da8fe-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/3372E49C-247F-4B41-8852-9F6BFB899DBF.png"
+     "source": "projects/SOME FRIENDS CLOUDS/476C8853-67DE-4E30-9327-A681A68DA8FE.png"
     },
     {
-     "sm": "media/some-friends-clouds/013-8103e84d-0a8d-4411-a0ff-97add26a9d45-1-sm.webp",
+     "sm": "media/some-friends-clouds/013-1f806a22-0a9b-4439-9e3e-1a21c52ffcf2-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/013-8103e84d-0a8d-4411-a0ff-97add26a9d45-1-lg.webp",
+     "lg": "media/some-friends-clouds/013-1f806a22-0a9b-4439-9e3e-1a21c52ffcf2-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/8103E84D-0A8D-4411-A0FF-97ADD26A9D45 (1).png"
+     "source": "projects/SOME FRIENDS CLOUDS/1F806A22-0A9B-4439-9E3E-1A21C52FFCF2.png"
     },
     {
-     "sm": "media/some-friends-clouds/014-411666e8-68c6-44c8-8c9d-1cbae920cfd5-sm.webp",
+     "sm": "media/some-friends-clouds/014-de2ca9de-79f3-4766-8c16-7ab4d6036091-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/014-411666e8-68c6-44c8-8c9d-1cbae920cfd5-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/411666E8-68C6-44C8-8C9D-1CBAE920CFD5.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/015-c25d8c93-bd37-4ad9-bb5f-8df3130495fe-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/015-c25d8c93-bd37-4ad9-bb5f-8df3130495fe-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/C25D8C93-BD37-4AD9-BB5F-8DF3130495FE.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/016-ca064029-2d3b-4fdb-b356-ce9ba4890d49-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/016-ca064029-2d3b-4fdb-b356-ce9ba4890d49-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/CA064029-2D3B-4FDB-B356-CE9BA4890D49.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/017-cd5a2b3a-bacb-4851-8b82-1296d58db51a-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/017-cd5a2b3a-bacb-4851-8b82-1296d58db51a-lg.webp",
-     "lgW": 1448,
-     "w": 1448,
-     "h": 1086,
-     "source": "projects/SOME FRIENDS CLOUDS/CD5A2B3A-BACB-4851-8B82-1296D58DB51A.png"
-    },
-    {
-     "sm": "media/some-friends-clouds/018-de2ca9de-79f3-4766-8c16-7ab4d6036091-sm.webp",
-     "smW": 640,
-     "lg": "media/some-friends-clouds/018-de2ca9de-79f3-4766-8c16-7ab4d6036091-lg.webp",
+     "lg": "media/some-friends-clouds/014-de2ca9de-79f3-4766-8c16-7ab4d6036091-lg.webp",
      "lgW": 1448,
      "w": 1448,
      "h": 1086,
      "source": "projects/SOME FRIENDS CLOUDS/DE2CA9DE-79F3-4766-8C16-7AB4D6036091.png"
     },
     {
-     "sm": "media/some-friends-clouds/019-e6a4a9ff-20c8-494f-b288-0328068c8744-sm.webp",
+     "sm": "media/some-friends-clouds/015-ca064029-2d3b-4fdb-b356-ce9ba4890d49-sm.webp",
      "smW": 640,
-     "lg": "media/some-friends-clouds/019-e6a4a9ff-20c8-494f-b288-0328068c8744-lg.webp",
+     "lg": "media/some-friends-clouds/015-ca064029-2d3b-4fdb-b356-ce9ba4890d49-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/CA064029-2D3B-4FDB-B356-CE9BA4890D49.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/016-cd5a2b3a-bacb-4851-8b82-1296d58db51a-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/016-cd5a2b3a-bacb-4851-8b82-1296d58db51a-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/CD5A2B3A-BACB-4851-8B82-1296D58DB51A.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/017-591bbcb9-4ec9-4630-933e-7c9af8924952-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/017-591bbcb9-4ec9-4630-933e-7c9af8924952-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/591BBCB9-4EC9-4630-933E-7C9AF8924952.png"
+    },
+    {
+     "sm": "media/some-friends-clouds/018-99edc8e0-774d-4b5c-8204-4ab4a5405723-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/018-99edc8e0-774d-4b5c-8204-4ab4a5405723-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 900,
-     "source": "projects/SOME FRIENDS CLOUDS/E6A4A9FF-20C8-494F-B288-0328068C8744.jpg"
+     "source": "projects/SOME FRIENDS CLOUDS/99EDC8E0-774D-4B5C-8204-4AB4A5405723.jpg"
+    },
+    {
+     "sm": "media/some-friends-clouds/019-518e935f-6a52-4e8c-8c02-7b9427a61d75-sm.webp",
+     "smW": 640,
+     "lg": "media/some-friends-clouds/019-518e935f-6a52-4e8c-8c02-7b9427a61d75-lg.webp",
+     "lgW": 1448,
+     "w": 1448,
+     "h": 1086,
+     "source": "projects/SOME FRIENDS CLOUDS/518E935F-6A52-4E8C-8C02-7B9427A61D75.png"
     }
    ]
   }

@@ -82,9 +82,10 @@ html, body {
 
 .cover__name {
   margin: 0;
-  font-size: clamp(48px, 13vw, 200px);
+  font-size: clamp(40px, 10vw, 180px);
   font-weight: 300;
   line-height: 0.84;
+  white-space: nowrap;            /* the name always stays on one line */
   letter-spacing: -0.055em;
 }
 /* each line is a mask: the inner span slides up from below it */
@@ -174,7 +175,7 @@ html, body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: var(--line);
+  border: 1px solid transparent;  /* no visible frame, closed or open (keeps the 1px placeDetail() expects) */
   background: var(--paper);
 }
 .cloud__img {
@@ -237,7 +238,6 @@ html, body {
   gap: 18px;
   padding: 18px 24px 16px;
   background: var(--paper);
-  border-bottom: var(--line);
 }
 .detail__index { font-size: 11px; letter-spacing: 0.18em; opacity: 0.55; }
 .detail__title { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
@@ -276,6 +276,154 @@ html, body {
   background: rgba(0, 0, 0, 0.04);
 }
 
+/* ---------- Polaroid strip (projects listed in CONFIG.polaroids) ----------
+   A row of instant photos that drifts sideways on its own (script.js) and can
+   still be scrolled. Like a real Polaroid: cool off-white card, slim even
+   borders on three sides, a deep bottom strip, the photo cropped to one
+   window with a faint inner edge, and a soft shadow under the card.        */
+.detail.is-strip {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;               /* the strip scrolls sideways instead */
+}
+.gallery--polaroid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 30px);
+  columns: auto;
+  padding: 24px clamp(24px, 4vw, 56px) 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;          /* it moves by itself: no scrollbar needed */
+}
+.gallery--polaroid::-webkit-scrollbar { display: none; }
+.polaroid {
+  --pw: clamp(190px, 26vw, 330px);           /* card width */
+  flex: none;
+  width: var(--pw);
+  margin: 0;
+  padding: calc(var(--pw) * 0.045) calc(var(--pw) * 0.045) calc(var(--pw) * 0.17);
+  background: linear-gradient(180deg, #f7f7f8 0%, #f1f1f3 78%, #e9e9ec 100%);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.07);
+  animation: polaroid-sway var(--sway, 7s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;              /* one window for every photo, like the film */
+  height: auto;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  outline: 1px solid rgba(0, 0, 0, 0.06);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* each card breathes a little on its own: a few px up/down and a hint of lean */
+@keyframes polaroid-sway {
+  from { transform: translateY(-3px) rotate(calc(var(--tilt, 0.5deg) * -1)); }
+  to   { transform: translateY(3px)  rotate(var(--tilt, 0.5deg)); }
+}
+
+/* ---------- Magazine view ----------
+   One image = one open spread. Each page shows its half of the image; turning
+   a page rotates a "leaf" around the spine (front: this page, back: the next). */
+.detail.is-magazine {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;               /* the magazine never scrolls */
+}
+.magazine {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.magazine[hidden] { display: none; }
+.magazine__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2400px;
+  touch-action: pan-y;            /* horizontal swipes turn pages */
+  user-select: none;
+}
+.magazine__spread {
+  position: relative;             /* width/height set by placeMagazine() */
+  transform-style: preserve-3d;
+}
+.magazine__page,
+.magazine__leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.magazine__page--left,  .magazine__leaf--back-turn { left: 0; }
+.magazine__page--right, .magazine__leaf--turn      { left: 50%; }
+.magazine__page { cursor: w-resize; }
+.magazine__page--right { cursor: e-resize; }
+.magazine__leaf {
+  z-index: 2;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.magazine__leaf--turn      { transform-origin: left center; }
+.magazine__leaf--back-turn { transform-origin: right center; }
+.magazine__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.magazine__face--back { transform: rotateY(180deg); }
+/* a page = one half of the spread image, which is fitted whole (never cropped) */
+.magazine__half {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+.magazine__half img {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.magazine__half--l img { left: 0; }
+.magazine__half--r img { left: -100%; }
+/* soft darkening while a page is mid-turn (black + opacity only) */
+.magazine__shade {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.magazine__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 0 24px 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.magazine__count { min-width: 64px; text-align: center; opacity: 0.55; font-variant-numeric: tabular-nums; }
+
 /* ---------- Footer hint ---------- */
 .hint {
   position: fixed;
@@ -305,15 +453,20 @@ html, body {
   .cloud__num { margin-right: 5px; }
   .cover__inner { padding: 20px 18px; }
   .cover__pic { width: 84px; }
+  .cover__name { font-size: 14vw; }
   .cover__about { font-size: 13px; }
   .detail__head { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px 12px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
+  .magazine__nav { padding: 0 16px 14px; gap: 20px; }
+  .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }
+  .polaroid { --pw: 62vw; }
   .cover__bottom { flex-direction: column; align-items: flex-start; gap: 20px; }
   .cover__cue { margin-bottom: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cloud__img { transition: none; }
+  .polaroid { animation: none; }
   .cover__cue-line { animation: none; }
 }

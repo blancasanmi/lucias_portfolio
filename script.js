@@ -15,7 +15,7 @@
 /* ---------------------------------------------------------------------------
    1. CONTENT — generated into projects-data.js by tools/build_media.py from
       intro_pic/ and projects/<folder>/. Each project:
-        { id, title, images: [{ sm, smW, lg, lgW, w, h }] }   images[0] = cover
+        { id, title, cover, images: [...] }   images[cover] = card cover (COVER file)
    --------------------------------------------------------------------------- */
 const DATA = window.PORTFOLIO || { intro: null, projects: [] };
 const PROJECTS = DATA.projects;
@@ -82,6 +82,8 @@ const CONFIG = {
   captionSpace: 26,    // room under each window for its caption (px)
   minSide: 40,         // smallest card side (px)
   maxCardShare: 0.42,  // a window's longest side is at most this share of the free area
+  sameSize: true,      // every window has exactly the same size and shape (covers are cropped to fit)
+  cardRatio: 1.5,      // width / height of every window when sameSize is on (3:2)
   layout: "cloud",     // "cloud": loose, irregular cluster of varied sizes (settled so nothing touches)
                        // "grid": staggered grid, windows as large as the screen allows
                        // "composition": the hand-placed LAYOUT shape (smaller windows; portrait screens use the grid)
@@ -100,7 +102,14 @@ const CONFIG = {
 
   pressScale: 0.93,    // card scale while the pointer is held down
   ripplePush: 36,      // max distance other cards are pushed when one opens (px)
-  coverLeaveAt: 0.2    // cover progress (0–1) past which it finishes sliding off
+  coverLeaveAt: 0.2,   // cover progress (0–1) past which it finishes sliding off
+
+  // projects (ids = slugs of the folder names) that open as a magazine instead of a gallery
+  magazines: ["banquete", "paraules-perdudes", "some-friends-clouds", "objetos"],
+  pageTurn: 0.9,       // seconds for one page turn
+  // projects shown inside as a horizontal strip of polaroids
+  polaroids: ["fotos-portfolio"],
+  stripSpeed: 26       // px per second the polaroid strip drifts by itself
 };
 
 /* ---------------------------------------------------------------------------
@@ -115,6 +124,13 @@ const detail = {
   meta:  document.getElementById("detail-meta"),
   gallery: document.getElementById("detail-gallery"),
   close: document.getElementById("detail-close")
+};
+const mag = {
+  root:   document.getElementById("magazine"),
+  stage:  document.getElementById("magazine-stage"),
+  spread: document.getElementById("magazine-spread"),
+  count:  document.getElementById("magazine-count"),
+  images: [], i: 0, ratio: 1.5, left: null, right: null, tl: null
 };
 const cover = {
   root:  document.getElementById("cover"),
@@ -165,8 +181,12 @@ function applyLayout() {
 
   // window shapes in slot units: the slot's area, the cover image's ratio
   const shapes = nodes.map((n) => {
+    if (CONFIG.sameSize) {                                // one shape and area for every window
+      const r = CONFIG.cardRatio;
+      return { w: Math.sqrt(900 * r), h: Math.sqrt(900 / r) };
+    }
     const [, , lw, lh] = LAYOUT[n.slot];
-    const im = n.project.images[0];
+    const im = n.project.images[n.project.cover || 0];
     const r = clamp(im.w / im.h, 0.55, 2.4);             // follow the cover's shape, so it is barely cropped
     return { w: Math.sqrt(lw * lh * r), h: Math.sqrt((lw * lh) / r) };
   });
@@ -216,7 +236,8 @@ function applyLayout() {
   let kMax = kCap;
   for (let it = 0; it < 12; it++) kMax = Math.min(kMax, (kMax + Math.max(...fit(place(kMax)))) / 2);
   const pos = place(kMax);
-  const ks = fit(pos).map((k) => Math.min(k, kMax));      // smaller windows only add space
+  let ks = fit(pos).map((k) => Math.min(k, kMax));        // smaller windows only add space
+  if (CONFIG.sameSize) ks = ks.map(() => Math.min(...ks));
 
   nodes.forEach((n, i) => {
     n.baseW = Math.max(CONFIG.minSide, shapes[i].w * ks[i]);
@@ -238,7 +259,7 @@ function cloudLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
   for (let c = 1; c <= N; c++) best = Math.max(best, gridWindowWidth(c, box, gap, cap));
   const maxArea = Math.max(...shapes.map((s) => s.w * s.h));
   const minLx = Math.min(...lxs), minLy = Math.min(...lys);
-  const v = CONFIG.cloudVariety;
+  const v = CONFIG.sameSize ? 0 : CONFIG.cloudVariety;
 
   // sizes: area from the grid's best window, varied by slot size and a fixed per-card wobble
   const base = shapes.map((s, i) => {
@@ -347,7 +368,7 @@ function gridLayout(box, gap, cap, shapes, lxs, lys, spanX, spanY) {
     const inRow = Math.min(cols, nodes.length - row * cols);   // a short last row is centred
     const col = i % cols + (cols - inRow) / 2;
     const r = shapes[i].w / shapes[i].h;
-    const v = CONFIG.gridVariety;
+    const v = CONFIG.sameSize ? 0 : CONFIG.gridVariety;
     const f = 1 - v + v * Math.sqrt((shapes[i].w * shapes[i].h) / maxArea);   // bigger slot, bigger window
     let w = Math.min(cellW - gap, (cellH - gap - cap) * r) * f;
     let h = w / r;
@@ -405,7 +426,7 @@ function buildNodes() {
     // window: the first image of the folder, cropped to the card; name below it
     const frame = document.createElement("span");
     frame.className = "cloud__frame";
-    const cover = project.images[0];
+    const cover = project.images[project.cover || 0];
     const img = document.createElement("img");
     img.className = "cloud__img";
     img.src = cover.sm;
@@ -467,21 +488,25 @@ function buildNodes() {
       (prepared right away so the cards wait off-screen behind the cover,
        played when the cover starts leaving)
    --------------------------------------------------------------------------- */
-const M = { arrive: 0, theta: 0, orbitR: 0, expand: 0 };
+const M = { arrive: 0, theta: 0, orbitR: 0, expand: 0 };   // orbitR: 0 → 1 of orbitRadius()
 
 function introPosition(n) {
   const last = Math.max(1, nodes.length - 1);
   const k = n.index / last;
 
-  // 1) arrive: each card follows the same diagonal path, one after another
+  // 1) arrive: each card follows the same diagonal path, one after another.
+  //    The cluster is taken from the current viewport, so a resize keeps it centred.
+  const c = introCentre();
+  const cl = { x: c.x + n.cluster.dx, y: c.y + n.cluster.dy };
   const ap = easeInOut(clamp(M.arrive * 1.55 - k * 0.55, 0, 1));
-  let x = n.start.x + (n.cluster.x - n.start.x) * ap;
-  let y = n.start.y + (n.cluster.y - n.start.y) * ap;
+  let x = n.start.x + (cl.x - n.start.x) * ap;
+  let y = n.start.y + (cl.y - n.start.y) * ap;
 
   // 2) orbit around the centre
   const a = n.angle + M.theta;
-  x += Math.cos(a) * M.orbitR;
-  y += Math.sin(a) * M.orbitR;
+  const R = orbitRadius();
+  x += Math.cos(a) * R.x * M.orbitR;
+  y += Math.sin(a) * R.y * M.orbitR;
 
   // 3) expand into the final layout
   const e = easeOut(clamp(M.expand * 1.4 - k * 0.4, 0, 1));
@@ -494,6 +519,37 @@ function finishIntro() {
   gsap.to(hint, { opacity: 0.6, overwrite: true, duration: 1 });
 }
 
+/** Visual centre of the orbit: the middle of the free area between header and hint,
+    raised by half a caption so card + name (not just the card) sit centred. */
+function introCentre() {
+  const phone = W < 600;
+  const top = phone ? 64 : CONFIG.topInset;
+  const bottom = phone ? 56 : CONFIG.bottomInset;
+  const cap = phone ? CONFIG.captionSpace + 12 : CONFIG.captionSpace;
+  return { x: W / 2, y: top + (H - top - bottom) / 2 - cap / 2 };
+}
+
+/** Orbit radii (x, y): wide enough that neighbouring cards (and names) don't
+    overlap, but never so wide that a card leaves the screen on any side. On a
+    landscape screen both are equal (a circle); on a narrow phone the width runs
+    out first, so the orbit becomes an upright ellipse instead of a cramped circle. */
+function orbitRadius() {
+  const N = nodes.length;
+  if (N < 2) return { x: 0, y: 0 };
+  const c = introCentre();
+  const cap = W < 600 ? CONFIG.captionSpace + 12 : CONFIG.captionSpace;
+  const cw = Math.max(...nodes.map((n) => n.baseW));
+  const ch = Math.max(...nodes.map((n) => n.baseH)) + cap;
+  const need = (Math.hypot(cw, ch) + 12) / (2 * Math.sin(Math.PI / N));
+  const fitX = Math.min(c.x, W - c.x) - cw / 2 - 12;
+  const fitY = Math.min(c.y, H - c.y) - ch / 2 - 12;
+  const r = Math.max(need, Math.min(W, H) * 0.22);
+  const x = Math.max(0, Math.min(r, fitX));
+  // squeezed sideways: use all the height there is, to win back the spacing
+  const y = Math.max(0, x < r ? fitY : Math.min(r, fitY));
+  return { x, y };
+}
+
 /** Compute start / cluster positions. Cards wait off-screen until playIntro(). */
 function prepareIntro() {
   nodes.forEach((n) => {
@@ -501,9 +557,9 @@ function prepareIntro() {
     n.angle = (n.index / nodes.length) * Math.PI * 2 - Math.PI / 2;
     // start beyond the top-left corner; later cards start further back along the diagonal
     n.start = { x: -n.baseW - 60 - k * W * 0.25, y: -n.baseH - 60 - k * H * 0.25 };
-    // tight cluster in the centre
+    // tight cluster in the centre (offset from introCentre(), resolved every frame)
     const off = (n.index % 3) * 7;
-    n.cluster = { x: cx + Math.cos(n.angle) * off, y: cy + Math.sin(n.angle) * off };
+    n.cluster = { dx: Math.cos(n.angle) * off, dy: Math.sin(n.angle) * off };
   });
 
   if (reducedMotion) {
@@ -519,12 +575,10 @@ function playIntro() {
     return;
   }
 
-  const R = Math.min(W, H) * 0.22;   // orbit radius
-
   const tl = gsap.timeline({ onComplete: finishIntro });
   tl.to(M, { arrive: 1, duration: 2.2, ease: "none" })
     .addLabel("orbit")
-    .to(M, { orbitR: R, duration: 0.7, ease: "power2.out" }, "orbit")
+    .to(M, { orbitR: 1, duration: 0.7, ease: "power2.out" }, "orbit")
     .to(M, { theta: Math.PI * 2, duration: 2.6, ease: "sine.inOut" }, "orbit")
     .to(M, { orbitR: 0, duration: 0.7, ease: "power2.in" }, "orbit+=1.9")
     .to(M, { expand: 1, duration: 2.2, ease: "none" }, ">+0.05");
@@ -733,13 +787,32 @@ function fillDetail(node) {
   detail.title.textContent = p.title;
   detail.meta.textContent = `${p.images.length} ${p.images.length === 1 ? "image" : "images"}`;
 
+  const magazine = isMagazine(p);
+  detail.root.classList.toggle("is-magazine", magazine);
+  detail.gallery.hidden = magazine;
+  mag.root.hidden = !magazine;
+  if (magazine) {
+    detail.gallery.replaceChildren();
+    openMagazine(p);
+    return;
+  }
+
+  const strip = CONFIG.polaroids.includes(p.id);
+  detail.root.classList.toggle("is-strip", strip);
+  detail.gallery.classList.toggle("gallery--polaroid", strip);
+
   detail.gallery.replaceChildren(...p.images.map((im, i) => {
     const fig = document.createElement("figure");
-    fig.className = "gallery__item";
+    fig.className = strip ? "polaroid" : "gallery__item";
+    if (strip) {                                    // each card sways on its own rhythm
+      fig.style.setProperty("--tilt", `${(i % 2 ? 1 : -1) * (0.4 + (i * 0.37) % 0.5)}deg`);
+      fig.style.setProperty("--d", `${-((i * 1.7) % 7)}s`);
+      fig.style.setProperty("--sway", `${6 + (i * 0.9) % 3}s`);
+    }
     const img = document.createElement("img");
     img.src = im.lg;
     img.srcset = `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
-    img.sizes = "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
+    img.sizes = strip ? "(max-width: 600px) 62vw, 26vw" : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
     img.width = im.w;
     img.height = im.h;
     img.alt = `${p.title}, image ${i + 1} of ${p.images.length}`;
@@ -749,7 +822,47 @@ function fillDetail(node) {
     return fig;
   }));
   detail.root.scrollTop = 0;
+  detail.gallery.scrollLeft = 0;
+  stripState.x = 0;
+  stripState.on = strip && !reducedMotion;
+  // endless strip: a second copy follows the first, and the scroll wraps by one copy
+  if (stripState.on) {
+    const copies = [...detail.gallery.children].map((f) => {
+      const c = f.cloneNode(true);
+      c.setAttribute("aria-hidden", "true");
+      c.querySelector("img").loading = "lazy";
+      return c;
+    });
+    detail.gallery.append(...copies);
+  }
 }
+
+/* polaroid strip drift: moves on its own, pauses briefly while the user scrolls */
+const stripState = { on: false, x: 0, pauseUntil: 0 };
+gsap.ticker.add((time, dt) => {
+  if (!stripState.on || !state.focus) return;
+  const g = detail.gallery;
+  const n = g.children.length / 2;
+  const period = g.children[n].offsetLeft - g.children[0].offsetLeft;   // width of one copy
+  if (period <= 0) return;
+  if (performance.now() < stripState.pauseUntil) stripState.x = g.scrollLeft;
+  else stripState.x += (CONFIG.stripSpeed * Math.min(dt, 50)) / 1000;
+  if (stripState.x >= period) stripState.x -= period;
+  if (stripState.x < 0) stripState.x += period;
+  if (Math.abs(g.scrollLeft - stripState.x) > 0.5) g.scrollLeft = stripState.x;
+});
+const pauseStrip = () => { stripState.pauseUntil = performance.now() + 1600; };
+["pointerdown", "touchstart"].forEach((t) => detail.gallery.addEventListener(t, pauseStrip, { passive: true }));
+
+/* polaroid strip: the wheel (and trackpad's vertical swipe) scrolls it sideways */
+detail.gallery.addEventListener("wheel", (e) => {
+  if (!detail.gallery.classList.contains("gallery--polaroid")) return;
+  pauseStrip();
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;   // already horizontal
+  e.preventDefault();
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1);
+  detail.gallery.scrollLeft += px;
+}, { passive: false });
 
 function openProject(node) {
   if (state.phase !== "idle") return;   // ignore clicks during the intro
@@ -794,9 +907,11 @@ function openProject(node) {
   gsap.to(hint, { opacity: 0, overwrite: true, duration: 0.3 });
 
   // gallery: appears once the frame has opened; header first, then the images rise
-  const parts = [...detail.root.querySelector(".detail__head").children, detail.gallery];
+  const body = isMagazine(node.project) ? mag.root : detail.gallery;
+  const parts = [...detail.root.querySelector(".detail__head").children, body];
   detail.root.setAttribute("aria-hidden", "false");
   placeDetail();
+  if (body === mag.root) placeMagazine();
   gsap.killTweensOf([detail.root, ...parts]);
   gsap.set(detail.root, { autoAlpha: 1 });
   gsap.fromTo(parts,
@@ -819,6 +934,7 @@ function releaseFocus(node, instant = false) {
 function closeProject() {
   const node = state.focus;
   if (!node) return;
+  if (mag.tl) mag.tl.progress(1);           // never leave a page half-turned
 
   gsap.killTweensOf(detail.root);
   gsap.to(detail.root, { autoAlpha: 0, duration: 0.3, ease: "power2.in" });
@@ -838,6 +954,167 @@ function closeProject() {
 }
 
 /* ---------------------------------------------------------------------------
+   10b. MAGAZINE — one image = one open spread, split at the spine into a left
+        and a right page. Turning forward lifts the right page (a "leaf": front =
+        this right page, back = the next spread's left page) and rotates it over
+        the spine; turning back does the mirror image with the left page.
+   --------------------------------------------------------------------------- */
+const isMagazine = (p) => CONFIG.magazines.includes(p.id);
+
+/** A page: one half ("l" | "r") of a spread image, fitted whole, never cropped. */
+function magHalf(im, side) {
+  const el = document.createElement("div");
+  el.className = `magazine__half magazine__half--${side}`;
+  const img = document.createElement("img");
+  img.src = im.lg;
+  img.srcset = `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
+  img.sizes = `${Math.round(parseFloat(mag.spread.style.width) || 1200)}px`;
+  img.width = im.w;
+  img.height = im.h;
+  img.alt = "";
+  img.decoding = "async";
+  img.draggable = false;
+  el.appendChild(img);
+  return el;
+}
+
+function magPage(side) {
+  const el = document.createElement("div");
+  el.className = `magazine__page magazine__page--${side === "l" ? "left" : "right"}`;
+  return el;
+}
+
+function openMagazine(p) {
+  if (mag.tl) mag.tl.kill();
+  mag.tl = null;
+  mag.images = p.images;
+  mag.i = 0;
+  // spread shape: the project's typical image ratio, so most spreads fill it exactly
+  const rs = p.images.map((im) => im.w / im.h).sort((a, b) => a - b);
+  mag.ratio = clamp(rs[Math.floor(rs.length / 2)], 1.2, 2);
+  mag.left = magPage("l");
+  mag.right = magPage("r");
+  mag.spread.replaceChildren(mag.left, mag.right);
+  placeMagazine();
+  showSpread(0);
+}
+
+/** Size the spread to the largest box of the project's ratio that fits the stage. */
+function placeMagazine() {
+  if (mag.root.hidden) return;
+  const r = focusRect();
+  const head = detail.root.querySelector(".detail__head").offsetHeight;
+  const nav = mag.root.querySelector(".magazine__nav").offsetHeight;
+  const m = W < 600 ? 16 : 32;
+  const aw = r.w - 2 - m * 2;
+  const ah = r.h - 2 - head - nav - m * 2;
+  const w = Math.max(0, Math.min(aw, ah * mag.ratio));
+  mag.spread.style.width = `${w}px`;
+  mag.spread.style.height = `${w / mag.ratio}px`;
+}
+
+function updateMagNav() {
+  const n = mag.images.length;
+  mag.count.textContent = `${pad2(mag.i + 1)} / ${pad2(n)}`;
+}
+
+/** Show spread i on both pages at once (no animation) and preload its neighbours. */
+function showSpread(i) {
+  const im = mag.images[i];
+  mag.left.replaceChildren(magHalf(im, "l"));
+  mag.right.replaceChildren(magHalf(im, "r"));
+  mag.i = i;
+  updateMagNav();
+  [i - 1, i + 1, i + 2].forEach((k) => {
+    const n = mag.images[k];
+    if (n) { const pre = new Image(); pre.src = n.lg; }
+  });
+}
+
+/** Turn one page forward (dir 1) or back (dir -1). */
+function turnPage(dir) {
+  if (mag.tl) mag.tl.progress(1);           // a quick second click finishes the running turn first
+  const from = mag.i, to = from + dir;
+  const cur = mag.images[from], nxt = mag.images[to];
+  if (!nxt) {
+    // nothing there: a small nudge of the spread says "end of the magazine"
+    if (!reducedMotion) gsap.fromTo(mag.spread, { x: 0 }, { x: -dir * 8, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" });
+    return;
+  }
+
+  if (reducedMotion) {
+    gsap.fromTo(mag.spread, { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power1.out" });
+    showSpread(to);
+    return;
+  }
+
+  const fwd = dir > 0;
+  // under the leaf: the page that will be revealed
+  (fwd ? mag.right : mag.left).replaceChildren(magHalf(nxt, fwd ? "r" : "l"));
+
+  const leaf = document.createElement("div");
+  leaf.className = `magazine__leaf magazine__leaf--${fwd ? "turn" : "back-turn"}`;
+  const face = (cls, half) => {
+    const f = document.createElement("div");
+    f.className = `magazine__face magazine__face--${cls}`;
+    const shade = document.createElement("div");
+    shade.className = "magazine__shade";
+    f.append(half, shade);
+    return { f, shade };
+  };
+  const front = face("front", magHalf(cur, fwd ? "r" : "l"));
+  const back  = face("back",  magHalf(nxt, fwd ? "l" : "r"));
+  leaf.append(front.f, back.f);
+  mag.spread.appendChild(leaf);
+
+  mag.i = to;
+  updateMagNav();
+
+  const t = { p: 0 };
+  mag.tl = gsap.to(t, {
+    p: 1,
+    duration: CONFIG.pageTurn,
+    ease: "power2.inOut",
+    onUpdate: () => {
+      const a = t.p * 180 * (fwd ? -1 : 1);
+      // a slight lift: the page bows towards the viewer mid-turn
+      leaf.style.transform = `rotateY(${a}deg) translateZ(${Math.sin(t.p * Math.PI) * 6}px)`;
+      front.shade.style.opacity = (Math.min(t.p, 0.5) * 0.24).toFixed(3);
+      back.shade.style.opacity = (Math.min(1 - t.p, 0.5) * 0.24).toFixed(3);
+    },
+    onComplete: () => {
+      leaf.remove();
+      mag.tl = null;
+      showSpread(to);
+    }
+  });
+}
+
+/* click the right page to go forward, the left page to go back */
+mag.stage.addEventListener("click", (e) => {
+  const r = mag.spread.getBoundingClientRect();
+  if (e.clientY < r.top || e.clientY > r.bottom) return;
+  turnPage(e.clientX >= r.left + r.width / 2 ? 1 : -1);
+});
+/* touch: a horizontal swipe turns too (swipe left = next page) */
+let magSwipe = null;
+mag.stage.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse") magSwipe = { x: e.clientX, y: e.clientY };
+});
+mag.stage.addEventListener("pointerup", (e) => {
+  if (!magSwipe) return;
+  const dx = e.clientX - magSwipe.x, dy = e.clientY - magSwipe.y;
+  magSwipe = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    mag.stage.dataset.swiped = "1";              // the click that follows must not turn again
+    turnPage(dx < 0 ? 1 : -1);
+  }
+});
+mag.stage.addEventListener("click", (e) => {
+  if (mag.stage.dataset.swiped) { delete mag.stage.dataset.swiped; e.stopImmediatePropagation(); }
+}, true);
+
+/* ---------------------------------------------------------------------------
    11. EVENTS
    --------------------------------------------------------------------------- */
 window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
@@ -850,7 +1127,12 @@ document.addEventListener("click", (e) => {
 });
 
 detail.close.addEventListener("click", (e) => { e.stopPropagation(); closeProject(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeProject(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeProject();
+  if (!state.focus || mag.root.hidden) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); }
+  if (e.key === "ArrowLeft")  { e.preventDefault(); turnPage(-1); }
+});
 
 window.addEventListener("resize", () => {
   W = window.innerWidth;
@@ -863,6 +1145,7 @@ window.addEventListener("resize", () => {
     state.focus.w = size.w;
     state.focus.h = size.h;
     placeDetail();
+    if (isMagazine(state.focus.project)) placeMagazine();
   }
 });
 

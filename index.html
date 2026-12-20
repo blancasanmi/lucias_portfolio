@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> Lucia Arias Portfolio</title>
+  <title>Lucía Arias Portfolio</title>
 
   <!-- Typeface: a single neutral grotesque keeps the UI stark -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,10 +31,9 @@
       </div>
 
       <div class="cover__bottom">
-        <!-- Edit the name here; each .line slides up on load. Add or remove lines as needed. -->
+        <!-- Edit the name here; it slides up on load and stays on a single line. -->
         <h1 class="cover__name">
-          <span class="line"><span>Lucia</span></span>
-          <span class="line"><span>Arias</span></span>
+          <span class="line"><span>Lucía Arias</span></span>
         </h1>
 
         <button class="cover__cue" id="cover-cue" type="button">
@@ -48,8 +47,8 @@
 
   <!-- Fixed minimal header (revealed once the cover has slid away) -->
   <header class="bar">
-    <span class="bar__name">Lucia Arias</span>
-    <span class="bar__meta">Lucia Arias <span id="project-count">(00)</span></span>
+    <span class="bar__name">Lucía Arias</span>
+    <span class="bar__meta">Lucía Arias <span id="project-count">(00)</span></span>
   </header>
 
   <!-- The "sky": project cards are injected here by script.js (inert while the cover is up) -->
@@ -64,6 +63,17 @@
       <button class="detail__close" id="detail-close" type="button">Close ✕</button>
     </div>
     <div class="gallery" id="detail-gallery"></div>
+
+    <!-- Magazine view (projects listed in CONFIG.magazines): one image = one spread.
+         Click the right page to turn forward, the left page to go back. Built by script.js. -->
+    <div class="magazine" id="magazine" hidden>
+      <div class="magazine__stage" id="magazine-stage">
+        <div class="magazine__spread" id="magazine-spread"></div>
+      </div>
+      <div class="magazine__nav">
+        <span class="magazine__count" id="magazine-count" aria-live="polite">01 / 01</span>
+      </div>
+    </div>
   </aside>
 
   <!-- Footer hint -->
