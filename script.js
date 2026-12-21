@@ -26,7 +26,7 @@ const PROJECTS = DATA.projects;
    --------------------------------------------------------------------------- */
 const CONFIG = {
   // projects (ids = slugs of the folder names) that open as a magazine instead of a gallery
-  magazines: ["banquete", "paraules-perdudes", "some-friends-clouds", "objetos"],
+  magazines: ["banquete", "paraules-perdudes", "some-friends-clouds"],
   pageTurn: 0.9,       // seconds for one page turn
   // projects shown as a horizontal strip of polaroids
   polaroids: ["fotos-portfolio"],
@@ -678,12 +678,67 @@ detail.gallery.addEventListener("click", (e) => {
 });
 const lbStep = (dir) => (e) => {
   e.stopPropagation();
+  if (lbDrag.moved) return;                          // the end of a swipe, not a click
   const i = lb.i + dir;
   if (i < 0 || i >= lb.images.length) closeLightbox(); else showLightbox(i);
 };
 lb.prev.addEventListener("click", lbStep(-1));
 lb.next.addEventListener("click", lbStep(1));
-lb.root.addEventListener("click", () => closeLightbox());   // the middle closes
+lb.root.addEventListener("click", () => { if (!lbDrag.moved) closeLightbox(); });   // the middle closes
+
+/* swipe (finger, or drag with the mouse): the row of photos follows the pointer
+   sideways; let go past a quarter of the slice width, or with a quick flick,
+   and it slides on to the next / previous photo, otherwise it springs back.
+   At the first and last photo it only gives a little (rubber band). */
+const lbDrag = { on: false, moved: false, x: 0, dx: 0, lastX: 0, lastT: 0, vel: 0 };
+lb.root.addEventListener("pointerdown", (e) => {
+  if (!lb.open || e.button > 0 || e.target === lb.close) return;
+  if (lb.tl) lb.tl.progress(1);
+  Object.assign(lbDrag, { on: true, moved: false, x: e.clientX, dx: 0, lastX: e.clientX, lastT: e.timeStamp, vel: 0 });
+  gsap.killTweensOf(lb.imgs, "x");
+});
+window.addEventListener("pointermove", (e) => {
+  if (!lbDrag.on) return;
+  let dx = e.clientX - lbDrag.x;
+  if (!lbDrag.moved && Math.abs(dx) < 6) return;     // a small wobble is still a click
+  lbDrag.moved = true;
+  const dt = e.timeStamp - lbDrag.lastT;
+  if (dt > 0) lbDrag.vel = lbDrag.vel * 0.6 + ((e.clientX - lbDrag.lastX) / dt) * 0.4;   // px/ms
+  lbDrag.lastX = e.clientX;
+  lbDrag.lastT = e.timeStamp;
+  const edge = (dx > 0 && lb.i === 0) || (dx < 0 && lb.i === lb.images.length - 1);
+  if (edge) dx *= 0.3;
+  lbDrag.dx = dx;
+  gsap.set(lb.imgs, { x: dx });
+});
+const endLbDrag = () => {
+  if (!lbDrag.on) return;
+  lbDrag.on = false;
+  if (!lbDrag.moved) return;
+  const dir = lbDrag.dx < 0 || (lbDrag.dx === 0 && lbDrag.vel < 0) ? 1 : -1;   // swipe left → next
+  const far = Math.abs(lbDrag.dx) > Math.max(40, lbSlice() / 4) || Math.abs(lbDrag.vel) > 0.5;
+  const i = lb.i + dir;
+  if (far && i >= 0 && i < lb.images.length) showLightbox(i);
+  else gsap.to(lb.imgs, { x: 0, duration: 0.5, ease: "power3.out" });
+  setTimeout(() => { lbDrag.moved = false; }, 0);    // after the click that ends the gesture
+};
+window.addEventListener("pointerup", endLbDrag);
+window.addEventListener("pointercancel", endLbDrag);
+
+/* laptop trackpad: a two-finger sideways swipe steps once per gesture */
+let lbWheelX = 0, lbWheelLock = false, lbWheelTimer = 0;
+lb.root.addEventListener("wheel", (e) => {
+  if (!lb.open || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  clearTimeout(lbWheelTimer);
+  lbWheelTimer = setTimeout(() => { lbWheelX = 0; lbWheelLock = false; }, 180);   // gesture over
+  if (lbWheelLock) return;
+  lbWheelX += e.deltaX;
+  if (Math.abs(lbWheelX) > 40) {
+    lbWheelLock = true;
+    showLightbox(lb.i + (lbWheelX > 0 ? 1 : -1));
+  }
+}, { passive: false });
 
 /* ---------------------------------------------------------------------------
    9. HISTORY — home (no entry state) → #projects (the index) → #<id> (a view).
