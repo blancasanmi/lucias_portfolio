@@ -4,9 +4,9 @@
    • Home: a sheet split in two — pictures flowing up on the left, picture,
      name and description on the right. Scroll, swipe up, ↓ or the cue slide
      it up to reveal the index; the header name brings it back.
-   • Index: a numbered list — (00) About, then one row per project. Numbers
-     step down to the right on the left, titles step down to the right on the
-     right. Hovering a row shows the project's cover in the space between.
+   • Index: a numbered list, centred — (00) About, then one row per project.
+     Numbers and titles both step down to the right. Images only appear once
+     a project is opened.
    • Open: the list fades away and the detail view rises in: a gallery, a
      polaroid strip or a flipbook magazine, depending on the project.
    • Lightbox: click a gallery photo to see it as large as the screen allows.
@@ -33,7 +33,6 @@ const CONFIG = {
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   flowSpeed: 22,       // px per second the home pictures flow up
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
-  preview: { gap: 64, maxW: 560, h: 0.62 }   // hover cover: space from the list (px), max width (px), max share of the height
 };
 
 /* ---------------------------------------------------------------------------
@@ -41,7 +40,6 @@ const CONFIG = {
    --------------------------------------------------------------------------- */
 const $ = (id) => document.getElementById(id);
 const index = { root: $("index"), list: $("index-list"), rows: [] };
-const preview = $("preview");
 const bar = document.querySelector(".bar");
 const home = { root: $("home"), track: $("flow-track"), v: 0, open: true };
 const detail = {
@@ -101,8 +99,6 @@ function buildIndex() {
     row.append(num, title);
 
     row.addEventListener("click", () => openView(item));
-    row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showPreview(item); });
-    row.addEventListener("pointerleave", hidePreview);
 
     li.appendChild(row);
     index.list.appendChild(li);
@@ -115,41 +111,6 @@ function introIndex(delay) {
   if (reducedMotion) return;
   gsap.fromTo(index.rows, { autoAlpha: 0, y: 14 },
     { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay, overwrite: true });
-}
-
-/* hover preview: the cover, uncropped, centred in the free space right of the list */
-function showPreview(item) {
-  if (state.open) return;
-  const im = item.about ? DATA.intro : item.images[item.cover || 0];
-  if (!im) return hidePreview();
-  const x0 = index.list.getBoundingClientRect().right + CONFIG.preview.gap;
-  const x1 = W - CONFIG.preview.gap;
-  if (x1 - x0 < 160) return hidePreview();               // no room beside the list
-  const k = Math.min(Math.min(x1 - x0, CONFIG.preview.maxW) / im.w, (H * CONFIG.preview.h) / im.h);
-  if (preview.dataset.src !== im.lg) {
-    preview.src = im.sm;
-    preview.srcset = srcset(im);
-    preview.dataset.src = im.lg;
-  }
-  preview.width = im.w;
-  preview.height = im.h;
-  preview.sizes = `${Math.round(im.w * k)}px`;
-  preview.style.width = `${im.w * k}px`;
-  preview.style.height = `${im.h * k}px`;
-  gsap.set(preview, { x: (x0 + x1) / 2, y: H / 2 });
-  gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "power3.out", overwrite: true });
-}
-function hidePreview() {
-  gsap.to(preview, { autoAlpha: 0, scale: reducedMotion ? 1 : 0.98, duration: 0.3, ease: "power2.out", overwrite: true });
-}
-gsap.set(preview, { autoAlpha: 0, xPercent: -50, yPercent: -50 });
-
-/** Warm the cache with the covers once the page is idle, so hovering is instant. */
-function preloadCovers() {
-  ITEMS.forEach((item) => {
-    const im = item.about ? DATA.intro : item.images[item.cover || 0];
-    if (im) new Image().src = im.sm;
-  });
 }
 
 /* ---------------------------------------------------------------------------
@@ -226,7 +187,6 @@ function returnHome() {
   home.root.style.visibility = "";
   home.root.inert = false;
   index.root.inert = true;
-  hidePreview();
   gsap.to(bar, { autoAlpha: 0, duration: 0.4, overwrite: true });
   gsap.to(home, { v: 0, duration: reducedMotion ? 0.4 : 1.1, ease: "power4.inOut", overwrite: true, onUpdate: applyHome });
 }
@@ -342,7 +302,6 @@ function openView(item, push = true) {
   if (state.open) closeView(true);
   if (push) pushView(item.id);
   state.open = item;
-  hidePreview();
 
   index.root.inert = true;                // keep Tab inside the detail view
   gsap.to(index.root, { autoAlpha: 0, y: reducedMotion ? 0 : -10, duration: 0.45, ease: "power2.in", overwrite: true });
@@ -797,7 +756,6 @@ buildIndex();
 buildFlow();
 setupHomePic();
 gsap.set(index.rows, { autoAlpha: 0 });      // they rise in when the home sheet leaves
-(window.requestIdleCallback || setTimeout)(preloadCovers);
 
 // #projects or #<id> in the address skips home; history: home → index → view
 const startId = location.hash.slice(1);

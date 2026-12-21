@@ -10,7 +10,6 @@
   --font: "Inter", "Helvetica Neue", Arial, sans-serif;
   --bar-h: 60px;                  /* the detail view starts below the header */
   --pad: 28px;                    /* page margin */
-  --index-x: clamp(28px, 8vw, 140px);   /* left edge of the index list */
   --index-w: 520px;               /* width of the index list */
 }
 
@@ -189,11 +188,10 @@ html, body {
 .index {
   position: fixed;
   inset: 0;
-  z-index: 2;                     /* above the hover preview */
   display: flex;
   align-items: center;
-  justify-content: flex-start;    /* the list on the left, the hover picture on the right */
-  padding: var(--bar-h) var(--pad) var(--bar-h) var(--index-x);
+  justify-content: center;
+  padding: var(--bar-h) var(--pad);
 }
 .index__list {
   --step: 0.95em;                 /* how far each row shifts right */
@@ -236,18 +234,6 @@ html, body {
 .index__row:focus-visible { outline: none; }
 /* hovering one row quiets the others */
 .index__list:has(.index__row:hover) .index__row:not(:hover) > span { opacity: 0.3; }
-
-/* the hovered project's cover: uncropped, sized and placed by script.js in the free space right of the list */
-.preview {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  display: block;
-  max-width: none;
-  pointer-events: none;
-  user-select: none;
-}
 
 /* ---------- About ((00), shown in the detail view) ---------- */
 .about {
@@ -495,7 +481,7 @@ html, body {
 .polaroid img { cursor: zoom-in; }
 
 @media (max-width: 600px) {
-  :root { --bar-h: 48px; --pad: 18px; --index-x: 18px; }
+  :root { --bar-h: 48px; --pad: 18px; }
   /* home stacks: flowing pictures on top, the info below */
   .home { grid-template-columns: 1fr; grid-template-rows: 36vh 1fr; }
   .home__flow { border-right: 0; border-bottom: var(--line); }
