@@ -10,51 +10,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
 
-  <!-- Cover: artist name + short presentation. Slides up (scroll, swipe, drag, key or click)
-       to reveal the project field, which then plays its intro. -->
-  <section id="cover" class="cover" aria-label="Introduction">
-    <div class="cover__inner" id="cover-inner">
-
-      <div class="cover__top">
-        <!-- Small intro picture: filled from projects-data.js (intro_pic/) -->
-        <img class="cover__pic" id="cover-pic" alt="" hidden>
-
-        <!-- Edit the presentation text freely -->
-        <p class="cover__about" id="cover-about">
-          Multidisciplinary artist working across image, object and space.
-          This is a selection of recent projects.
-        </p>
-      </div>
-
-      <div class="cover__bottom">
-        <!-- Edit the name here; it slides up on load and stays on a single line. -->
-        <h1 class="cover__name">
-          <span class="line"><span>Lucía Arias</span></span>
-        </h1>
-
-        <button class="cover__cue" id="cover-cue" type="button">
-          <span class="cover__cue-line" aria-hidden="true"></span>
-          Scroll or swipe up
-        </button>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Fixed minimal header (revealed once the cover has slid away) -->
+  <!-- Fixed minimal header: the name takes you back to the index -->
   <header class="bar">
-    <button class="bar__name" type="button" title="Back to the start">Lucía Arias</button>
-    <span class="bar__meta">Lucía Arias <span id="project-count">(00)</span></span>
+    <button class="bar__name" type="button" title="Back to the index">Lucía Arias</button>
   </header>
 
-  <!-- The "sky": project cards are injected here by script.js (inert while the cover is up) -->
-  <main id="field" class="field" aria-label="Projects" inert></main>
+  <!-- The index: (00) About, then one row per project (rows built by script.js) -->
+  <main class="index" id="index" aria-label="Projects">
+    <ol class="index__list" id="index-list"></ol>
+  </main>
 
-  <!-- Detail view: sits inside the opened card's frame; header + gallery of all the project's images -->
+  <!-- Cover of the hovered project (mouse only), shown in the free space right of the list -->
+  <img class="preview" id="preview" alt="" aria-hidden="true">
+
+  <!-- Detail view: header + the project's images (gallery, polaroid strip or magazine), or the about text -->
   <aside id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true">
     <div class="detail__head">
       <span class="detail__index" id="detail-index">01 / 07</span>
@@ -62,10 +35,21 @@
       <span class="detail__meta" id="detail-meta">00 images</span>
       <button class="detail__close" id="detail-close" type="button">Close ✕</button>
     </div>
+
+    <!-- (00) About. Edit the text freely; the picture comes from intro_pic/ -->
+    <section class="about" id="about" hidden>
+      <img class="about__pic" id="about-pic" alt="Lucía Arias" hidden>
+      <div class="about__text">
+        <p>
+          Multidisciplinary artist working across image, object and space.
+          This is a selection of recent projects.
+        </p>
+      </div>
+    </section>
+
     <div class="gallery" id="detail-gallery"></div>
 
-    <!-- Magazine view (projects listed in CONFIG.magazines): one image = one spread.
-         The flipbook (StPageFlip) is built inside the stage by script.js. -->
+    <!-- Magazine view (projects listed in CONFIG.magazines): the flipbook (StPageFlip) is built inside the stage -->
     <div class="magazine" id="magazine" hidden>
       <div class="magazine__stage" id="magazine-stage"></div>
       <div class="magazine__nav">
@@ -74,7 +58,7 @@
     </div>
   </aside>
 
-  <!-- Full-screen view of one gallery photo (filled by script.js). A slice of the previous / next photo shows at each edge; click it to slide, the middle (or Esc) to close. -->
+  <!-- Full-screen view of one gallery photo. A slice of the previous / next photo shows at each edge; click it to slide, the middle (or Esc) to close. -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden>
     <img class="lightbox__img" alt="" aria-hidden="true">
     <img class="lightbox__img" alt="">
@@ -85,15 +69,12 @@
     <button class="detail__close lightbox__close" id="lightbox-close" type="button">Close ✕</button>
   </div>
 
-  <!-- Footer hint -->
-  <footer class="hint" id="hint">Click a card to open · Esc to close</footer>
-
-  <!-- GSAP: cover + intro choreography, card tweens and the ticker that drives the physics loop -->
+  <!-- GSAP: entrance and open/close tweens, the lightbox, and the ticker that drives the polaroid drift -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <!-- StPageFlip (page-flip, MIT): the magazine's page turning, corner curl and drag -->
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <!-- Generated by tools/build_media.py from intro_pic/ and projects/ -->
   <script src="projects-data.js?v=14"></script>
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

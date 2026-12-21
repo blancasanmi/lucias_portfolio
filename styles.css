@@ -8,6 +8,10 @@
   --paper: #fff;
   --line: 1px solid var(--ink);
   --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --bar-h: 60px;                  /* the detail view starts below the header */
+  --pad: 28px;                    /* page margin */
+  --index-x: clamp(28px, 8vw, 140px);   /* left edge of the index list */
+  --index-w: 520px;               /* width of the index list */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,111 +28,6 @@ html, body {
 
 ::selection { background: var(--ink); color: var(--paper); }
 
-/* ---------- Cover ----------
-   Full-screen black sheet that slides up (translate driven by script.js).    */
-.cover {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--paper);
-  cursor: grab;
-  touch-action: none;             /* lets pointer events handle the swipe */
-  will-change: transform;
-}
-.cover:active { cursor: grabbing; }
-
-.cover__inner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 28px;
-  will-change: transform;
-}
-
-.cover__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-/* small intro picture: natural aspect ratio, never cropped */
-.cover__pic {
-  display: block;
-  width: clamp(96px, 11vw, 180px);
-  height: auto;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.cover__about {
-  margin: 0 0 0 auto;
-  max-width: 34ch;
-  font-size: 14px;
-  line-height: 1.7;
-  font-weight: 300;
-}
-
-.cover__bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.cover__name {
-  margin: 0;
-  font-size: clamp(40px, 10vw, 180px);
-  font-weight: 300;
-  line-height: 0.84;
-  white-space: nowrap;            /* the name always stays on one line */
-  letter-spacing: -0.055em;
-}
-/* each line is a mask: the inner span slides up from below it */
-.cover__name .line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.2em;          /* room for descenders inside the mask */
-  margin-bottom: -0.2em;
-}
-.cover__name .line > span { display: block; }
-
-.cover__cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  margin-bottom: 10px;
-  padding: 0;
-  font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.cover__cue:hover { opacity: 0.7; }
-.cover__cue:focus-visible { outline: 1px solid var(--paper); outline-offset: 6px; }
-
-.cover__cue-line {
-  display: block;
-  width: 1px;
-  height: 36px;
-  background: var(--paper);
-  transform-origin: bottom;
-  animation: cue 2.2s ease-in-out infinite;
-}
-@keyframes cue {
-  0%, 100% { transform: scaleY(0.25); opacity: 0.5; }
-  50%      { transform: scaleY(1);    opacity: 1; }
-}
-
 /* ---------- Header ---------- */
 .bar {
   position: fixed;
@@ -136,14 +35,13 @@ html, body {
   z-index: 20;
   display: flex;
   justify-content: space-between;
-  padding: 22px 28px;
+  padding: 22px var(--pad);
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  pointer-events: none;           /* never blocks clicks on cards */
-  opacity: 0;                     /* faded in by script.js once the cover leaves */
+  pointer-events: none;           /* never blocks clicks underneath */
 }
-/* the name takes you back to the cover */
+/* the name takes you back to the index */
 .bar__name {
   padding: 0;
   font: inherit;
@@ -160,83 +58,101 @@ html, body {
 .bar__name:hover { border-bottom-color: currentColor; }
 .bar__name:focus-visible { outline: var(--line); outline-offset: 4px; }
 
-/* ---------- Field (physics stage) ---------- */
-.field {
+/* ---------- Index ----------
+   One row per item: the number on the left, the title on the right. Both
+   columns step down to the right (--i = row, --last = last row), so the
+   numbers drift right and the titles' right edges drift right with them.  */
+.index {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  z-index: 2;                     /* above the hover preview */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;    /* the list on the left, the hover picture on the right */
+  padding: var(--bar-h) var(--pad) var(--bar-h) var(--index-x);
 }
-
-/* ---------- Project card ----------
-   Position, size, tilt and scale are written by script.js every frame
-   (transform: translate3d + rotate + scale, width, height).                  */
-.cloud {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 0;
+.index__list {
+  --step: 0.95em;                 /* how far each row shifts right */
+  width: min(100%, var(--index-w));   /* narrow: numbers stay close to their titles */
   margin: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
+  padding: 0;
+  list-style: none;
+  font-size: clamp(12px, 0.55vw + 7px, 16px);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.index__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2em;
+  width: 100%;
+  padding: 0;
   font: inherit;
-  cursor: pointer;
-  will-change: transform, width, height, opacity;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: right;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  pointer-events: none;           /* only the number and the title react, not the empty middle */
   -webkit-tap-highlight-color: transparent;
 }
-.cloud:focus-visible { outline: none; }
-
-/* the "window": cover image cropped to the card's slot */
-.cloud__frame {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border: 1px solid transparent;  /* no visible frame, closed or open (keeps the 1px placeDetail() expects) */
-  background: var(--paper);
+.index__num,
+.index__title {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.4s ease;  /* on the spans: the row's own opacity is GSAP's (entrance) */
 }
-.cloud__img {
+.index__num   { flex: none; margin-left: calc(var(--i) * var(--step)); }
+.index__title { margin-right: calc((var(--last) - var(--i)) * var(--step)); }
+.index__row:hover .index__title,
+.index__row:focus-visible .index__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.index__row:focus-visible { outline: none; }
+/* hovering one row quiets the others */
+.index__list:has(.index__row:hover) .index__row:not(:hover) > span { opacity: 0.3; }
+
+/* the hovered project's cover: uncropped, sized and placed by script.js in the free space right of the list */
+.preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.001);
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s ease;
+  max-width: none;
+  pointer-events: none;
   user-select: none;
 }
-.cloud:hover .cloud__img,
-.cloud:focus-visible .cloud__img { transform: scale(1.06); }
-.cloud:focus-visible .cloud__frame { outline: var(--line); outline-offset: 3px; }
 
-/* project name under the window */
-.cloud__caption {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+/* ---------- About ((00), shown in the detail view) ---------- */
+.about {
   display: flex;
-  gap: 8px;
-  align-items: baseline;
-  white-space: nowrap;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  align-items: flex-start;
+  gap: clamp(24px, 5vw, 72px);
+  padding: 24px;
 }
-.cloud__num   { opacity: 0.45; }
-.cloud__title { font-weight: 400; }
-.cloud:hover .cloud__title,
-.cloud:focus-visible .cloud__title { text-decoration: underline; text-underline-offset: 3px; }
+.about[hidden] { display: none; }
+.about__pic {
+  display: block;
+  flex: none;
+  width: clamp(140px, 24vw, 320px);
+  height: auto;                   /* width/height attributes keep its ratio */
+}
+.about__text {
+  max-width: 38ch;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+.about__text p { margin: 0 0 1em; }
 
-/* the focused card becomes the large frame that holds the gallery */
-.cloud.is-focused { cursor: default; z-index: 5; }
-.cloud.is-focused .cloud__caption { opacity: 0; }
-.cloud.is-focused .cloud__img { opacity: 0; transition-delay: 0.35s; transform: none; }
-
-/* ---------- Detail view (gallery inside the opened frame) ---------- */
+/* ---------- Detail view (an item's page, below the header) ---------- */
 .detail {
-  position: fixed;               /* left/top/width/height set by placeDetail() in script.js */
+  position: fixed;
+  inset: var(--bar-h) 0 0 0;
   z-index: 10;
+  background: var(--paper);
   overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 0;
@@ -401,7 +317,7 @@ html, body {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 30;                    /* above the gallery, below the cover */
+  z-index: 30;                    /* above the header and the gallery */
   background: var(--paper);
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9L23 23M23 9L9 23' stroke='white' stroke-width='4'/%3E%3Cpath d='M9 9L23 23M23 9L9 23' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, zoom-out;          /* a thin ×: a click here closes */
 }
@@ -454,49 +370,22 @@ html, body {
 .gallery__item img,
 .polaroid img { cursor: zoom-in; }
 
-/* ---------- Footer hint ---------- */
-.hint {
-  position: fixed;
-  inset: auto 0 20px 0;
-  z-index: 20;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0;                     /* faded in by script.js after the intro */
-  pointer-events: none;
-}
-
 @media (max-width: 600px) {
-  .bar { padding: 16px 18px; }
-  /* names may wrap to two lines, so windows can sit side by side on a narrow screen */
-  .cloud__caption {
-    font-size: 9px;
-    gap: 5px;
-    display: block;               /* number and name flow together when the name wraps */
-    width: max-content;
-    max-width: 130px;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.35;
-  }
-  .cloud__num { margin-right: 5px; }
-  .cover__inner { padding: 20px 18px; }
-  .cover__pic { width: 84px; }
-  .cover__name { font-size: 14vw; }
-  .cover__about { font-size: 13px; }
+  :root { --bar-h: 48px; --pad: 18px; --index-x: 18px; }
+  .bar { padding: 16px var(--pad); }
+  .index__list { --step: 0.7em; }
+  .index__row { gap: 1em; }
+  .about { flex-direction: column; padding: 16px; }
+  .about__pic { width: 60vw; }
   .detail__head { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px 12px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
   .magazine__nav { padding: 0 16px 14px; gap: 20px; }
   .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }
   .polaroid { --pw: 62vw; }
-  .cover__bottom { flex-direction: column; align-items: flex-start; gap: 20px; }
-  .cover__cue { margin-bottom: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud__img { transition: none; }
   .polaroid { animation: none; }
-  .cover__cue-line { animation: none; }
+  .index__num, .index__title { transition: none; }
 }
