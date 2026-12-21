@@ -1,8 +1,8 @@
 /* ==========================================================================
    MINIMAL B&W PORTFOLIO — behaviour
    --------------------------------------------------------------------------
-   • Home: a sheet split in two — pictures flowing up on the left, picture,
-     name and description on the right. Scroll, swipe up, ↓ or the cue slide
+   • Home: a sheet split in two — a slideshow of the random portfolio on the
+     left, a stop-motion portrait and the description on the right. Scroll, swipe up, ↓ or the cue slide
      it up to reveal the index; the header name brings it back.
    • Index: a numbered list, centred — (00) About, then one row per project.
      Numbers and titles both step down to the right. Images only appear once
@@ -18,7 +18,7 @@
       intro_pic/ and projects/<folder>/. Each project:
         { id, title, cover, images: [...] }   images[cover] = cover image
    --------------------------------------------------------------------------- */
-const DATA = window.PORTFOLIO || { intro: null, projects: [] };
+const DATA = window.PORTFOLIO || { introPics: [], projects: [] };
 const PROJECTS = DATA.projects;
 
 /* ---------------------------------------------------------------------------
@@ -29,9 +29,10 @@ const CONFIG = {
   magazines: ["banquete", "paraules-perdudes", "some-friends-clouds"],
   pageTurn: 0.9,       // seconds for one page turn
   // projects shown as a horizontal strip of polaroids
-  polaroids: ["fotos-portfolio"],
+  polaroids: ["fotografia"],
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
-  flowSpeed: 22,       // px per second the home pictures flow up
+  slideFrame: 1000,   // ms each picture stays in the home's left half
+  introFrame: 500,    // ms each home picture stays (intro_pic/ loop)
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
 };
 
@@ -41,7 +42,7 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const index = { root: $("index"), list: $("index-list"), rows: [] };
 const bar = document.querySelector(".bar");
-const home = { root: $("home"), track: $("flow-track"), v: 0, open: true };
+const home = { root: $("home"), v: 0, open: true };
 const detail = {
   root:  $("detail"),
   head:  document.querySelector(".detail__head"),
@@ -119,48 +120,54 @@ function introIndex(delay) {
    --------------------------------------------------------------------------- */
 const applyHome = () => gsap.set(home.root, { yPercent: -home.v * 100 });
 
-/** Left column: the flow_pic/ pictures (placeholders until there are some), twice over,
-    so the CSS animation can move the track up by exactly one copy and loop. */
-function buildFlow() {
-  const pics = DATA.flow || [];
-  const make = () => pics.length
-    ? pics.map((im) => {
-        const img = document.createElement("img");
-        img.src = im.sm;
-        img.srcset = srcset(im);
-        img.sizes = "(max-width: 600px) 100vw, 50vw";
-        img.width = im.w;
-        img.height = im.h;
-        img.alt = "";
-        img.decoding = "async";
-        img.draggable = false;
-        return img;
-      })
-    : [1.25, 0.8, 1.5, 1, 0.75, 1.33].map((r, i) => {
-        const ph = document.createElement("div");
-        ph.className = "home__ph";
-        ph.style.aspectRatio = r;
-        ph.textContent = `Image ${pad2(i + 1)}`;
-        return ph;
-      });
-  home.track.replaceChildren(...make(), ...make());
-  // constant speed whatever the pictures: time = one copy's height / speed
-  requestAnimationFrame(() => {
-    home.track.style.setProperty("--flow-time", `${Math.max(10, home.track.scrollHeight / 2 / CONFIG.flowSpeed)}s`);
-  });
+/** Show the pictures `frames` one after another in `img`, a hard cut every `ms`
+    (like stop-motion). The next picture is decoded before its turn, so a cut never
+    shows a half-loaded picture (if it isn't ready yet, the current one stays a beat
+    longer). Pauses while the home sheet is away. Reduced motion: the first one, still. */
+function slideshow(img, frames, ms, sizes) {
+  const show = (q) => {
+    img.src = q.sm;
+    img.srcset = srcset(q);
+    img.sizes = sizes;
+    img.width = q.w;
+    img.height = q.h;
+  };
+  show(frames[0]);
+  img.hidden = false;
+  if (frames.length < 2 || reducedMotion) return;
+  let i = 0, ready = null;
+  const preload = () => {
+    const q = frames[(i + 1) % frames.length], im = new Image();
+    im.sizes = sizes;
+    im.srcset = srcset(q);
+    im.src = q.sm;
+    ready = null;
+    im.decode().catch(() => {}).then(() => { ready = q; });
+  };
+  preload();
+  setInterval(() => {
+    if (!home.open || document.hidden || !ready) return;   // nobody looking / not loaded
+    i = (i + 1) % frames.length;
+    show(ready);
+    preload();
+  }, ms);
 }
 
-function setupHomePic() {
-  const p = DATA.intro;
-  if (!p) return;
-  for (const pic of [$("home-pic"), $("about-pic")]) {
-    pic.src = p.sm;
-    pic.srcset = srcset(p);
-    pic.sizes = "(max-width: 600px) 60vw, 320px";
-    pic.width = p.w;
-    pic.height = p.h;
-    pic.hidden = false;
+/** Left half: the random portfolio pictures, shuffled on every visit. */
+function setupSlides() {
+  const frames = [...(DATA.slides || [])];
+  if (!frames.length) return;
+  for (let i = frames.length - 1; i > 0; i--) {       // Fisher–Yates
+    const j = Math.floor(Math.random() * (i + 1));
+    [frames[i], frames[j]] = [frames[j], frames[i]];
   }
+  slideshow($("home-slide"), frames, CONFIG.slideFrame, "(max-width: 600px) 100vw, 50vw");
+}
+
+/** Right half: the intro_pic/ portrait, in folder order. */
+function setupHomePic() {
+  const frames = DATA.introPics || [];
+  if (frames.length) slideshow($("home-pic"), frames, CONFIG.introFrame, "(max-width: 600px) 50vw, 460px");
 }
 
 /** Slide the sheet away and show the index (push: add a history entry). */
@@ -808,7 +815,7 @@ window.addEventListener("resize", () => {
    11. START
    --------------------------------------------------------------------------- */
 buildIndex();
-buildFlow();
+setupSlides();
 setupHomePic();
 gsap.set(index.rows, { autoAlpha: 0 });      // they rise in when the home sheet leaves
 

@@ -2,4 +2,3 @@
 # The site only loads the web copies in media/ (made by tools/build_media.py).
 projects/
 intro_pic/
-flow_pic/

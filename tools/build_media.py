@@ -1,4 +1,4 @@
-"""Scan intro_pic/, flow_pic/ and projects/<name>/, write web-sized images to media/
+"""Scan intro_pic/ (and its random portfolio/) and projects/<name>/, write web-sized images to media/
 and the data file projects-data.js that script.js reads.
 
 Run from anywhere:  python tools/build_media.py
@@ -18,11 +18,17 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 INTRO_DIR = ROOT / "intro_pic"
-FLOW_DIR = ROOT / "flow_pic"          # pictures that flow down the left of the home page
+SLIDES_DIR = INTRO_DIR / "random portfolio"   # the left half of the home page, one per second
 PROJECTS_DIR = ROOT / "projects"
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
 ROTATIONS_JSON = ROOT / "tools" / "rotations.json"   # manual fixes for sideways pixels
+PROJECTS_JSON = ROOT / "tools" / "projects.json"     # order of the projects in the index
+
+
+def key(name: str) -> str:
+    """Names in the json files match folders/files whatever their case or accent encoding."""
+    return unicodedata.normalize("NFC", name).casefold()
 
 
 def load_rotations():
@@ -30,7 +36,7 @@ def load_rotations():
     if not ROTATIONS_JSON.exists():
         return {}
     raw = json.loads(ROTATIONS_JSON.read_text(encoding="utf-8"))
-    return {k: int(v) % 360 for k, v in raw.items() if not k.startswith("_")}
+    return {key(k): int(v) % 360 for k, v in raw.items() if not k.startswith("_")}
 
 
 ROTATIONS = load_rotations()
@@ -38,7 +44,9 @@ ROTATIONS = load_rotations()
 # optional page order per project folder: {"FOLDER": ["first.jpg", "second.jpg", ...]};
 # files not listed follow in the usual order (used for the magazine projects)
 ORDER_JSON = ROOT / "tools" / "order.json"
-ORDER = json.loads(ORDER_JSON.read_text(encoding="utf-8")) if ORDER_JSON.exists() else {}
+ORDER = {key(k): v for k, v in json.loads(ORDER_JSON.read_text(encoding="utf-8")).items()} if ORDER_JSON.exists() else {}
+# order of the projects in the index: a list of folder names; folders not listed follow
+PROJECT_ORDER = [key(n) for n in json.loads(PROJECTS_JSON.read_text(encoding="utf-8")).get("order", [])] if PROJECTS_JSON.exists() else []
 # exact quarter turns, no resampling (PIL's ROTATE_90 is counter-clockwise)
 TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
 
@@ -46,7 +54,7 @@ TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
 def rotation_for(src: Path) -> int:
     for base in (PROJECTS_DIR, INTRO_DIR):
         try:
-            return ROTATIONS.get(src.relative_to(base).as_posix(), 0)
+            return ROTATIONS.get(key(src.relative_to(base).as_posix()), 0)
         except ValueError:
             continue
     return 0
@@ -76,8 +84,8 @@ def list_images(folder: Path):
     """Image files sorted naturally, skipping empty files and exact duplicates.
     A file named COVER (any case, any extension) always comes first: it is the card cover."""
     seen, out = set(), []
-    listed = {n: i for i, n in enumerate(ORDER.get(folder.name, []))}
-    order = lambda p: (listed.get(p.name, len(listed)), p.stem.lower() != "cover", natural_key(p.name))
+    listed = {key(n): i for i, n in enumerate(ORDER.get(key(folder.name), []))}
+    order = lambda p: (listed.get(key(p.name), len(listed)), p.stem.lower() != "cover", natural_key(p.name))
     for f in sorted(folder.iterdir(), key=order):
         if not f.is_file() or f.suffix.lower() not in IMAGE_EXT:
             continue
@@ -111,8 +119,32 @@ def content_box(path: Path):
     return [round(max(0, x0), 4), round(max(0, y0), 4), round(min(1, x1), 4), round(min(1, y1), 4)]
 
 
-def export(src: Path, dest_dir: Path, stem: str, written: set):
-    """Write the sm/lg WebP versions of src; return the image record or None."""
+def trim_dark_border(im):
+    """Cut off a black frame printed around a photo (film-scan look). Per side, the
+    frame ends at the last line, within the outer 5%, darker than half the line at 6%
+    in; a few px more go too, for the soft edge."""
+    g = im.convert("L")
+    w, h = g.size
+    rows = [v / w for v in (sum(g.crop((0, y, w, y + 1)).getdata()) for y in range(h))]
+    cols = [v / h for v in (sum(g.crop((x, 0, x + 1, h)).getdata()) for x in range(w))]
+
+    def edge(lines):
+        n = len(lines)
+        ref = lines[int(n * 0.06)]
+        last = -1
+        for i in range(int(n * 0.05)):
+            if lines[i] < ref * 0.5:
+                last = i
+        return last + 1 + 4 if last >= 0 else 0
+
+    top, bottom = edge(rows), edge(rows[::-1])
+    left, right = edge(cols), edge(cols[::-1])
+    return im.crop((left, top, w - right, h - bottom))
+
+
+def export(src: Path, dest_dir: Path, stem: str, written: set, trim=False):
+    """Write the sm/lg WebP versions of src; return the image record or None.
+    trim: cut off a black frame around the photo (intro pictures)."""
     outs = {k: dest_dir / f"{stem}-{k}.webp" for k in SIZES}
     for p in outs.values():
         written.add(p)
@@ -134,6 +166,8 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
                 im = ImageOps.exif_transpose(im)   # phone photos: apply the EXIF rotation flag
                 if turn in TURN:
                     im = im.transpose(TURN[turn])  # pixels stored sideways: manual fix
+                if trim:
+                    im = trim_dark_border(im)
                 im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 sizes = {}
@@ -159,21 +193,25 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
 
 def main():
     written = set()
-    data = {"intro": None, "flow": [], "projects": []}
+    data = {"introPics": [], "slides": [], "projects": []}
 
     if INTRO_DIR.is_dir():
-        imgs = list_images(INTRO_DIR)
-        if imgs:
-            data["intro"] = export(imgs[0], MEDIA_DIR / "intro", slugify(imgs[0].stem), written)
-
-    if FLOW_DIR.is_dir():
-        for i, f in enumerate(list_images(FLOW_DIR), 1):
-            rec = export(f, MEDIA_DIR / "flow", f"{i:03d}-{slugify(f.stem)}", written)
+        # the home picture loops through all of them (black frame trimmed off)
+        for f in list_images(INTRO_DIR):
+            rec = export(f, MEDIA_DIR / "intro", slugify(f.stem), written, trim=True)
             if rec:
-                data["flow"].append(rec)
+                data["introPics"].append(rec)
+
+    if SLIDES_DIR.is_dir():
+        for f in list_images(SLIDES_DIR):
+            rec = export(f, MEDIA_DIR / "home-slides", slugify(f.stem), written)
+            if rec:
+                data["slides"].append(rec)
 
     if PROJECTS_DIR.is_dir():
-        folders = sorted((d for d in PROJECTS_DIR.iterdir() if d.is_dir()), key=lambda d: natural_key(d.name))
+        rank = {n: i for i, n in enumerate(PROJECT_ORDER)}
+        folders = sorted((d for d in PROJECTS_DIR.iterdir() if d.is_dir()),
+                         key=lambda d: (rank.get(key(d.name), len(rank)), natural_key(d.name)))
         for folder in folders:
             slug = slugify(folder.name)
             print(f"{folder.name}")
@@ -204,7 +242,7 @@ def main():
         "window.PORTFOLIO = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n",
         encoding="utf-8",
     )
-    print(f"\nWrote {OUT_JS.name}: {len(data['projects'])} projects, intro {'yes' if data['intro'] else 'no'}, {len(data['flow'])} flow pictures")
+    print(f"\nWrote {OUT_JS.name}: {len(data['projects'])} projects, {len(data['introPics'])} intro pictures, {len(data['slides'])} home slides")
 
 
 if __name__ == "__main__":
