@@ -15,6 +15,7 @@ window.PORTFOLIO = {
   ],
   "source": "intro_pic/intro.jpeg"
  },
+ "flow": [],
  "projects": [
   {
    "id": "banquete",

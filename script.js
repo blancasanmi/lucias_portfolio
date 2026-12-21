@@ -1,6 +1,9 @@
 /* ==========================================================================
    MINIMAL B&W PORTFOLIO — behaviour
    --------------------------------------------------------------------------
+   • Home: a sheet split in two — pictures flowing up on the left, picture,
+     name and description on the right. Scroll, swipe up, ↓ or the cue slide
+     it up to reveal the index; the header name brings it back.
    • Index: a numbered list — (00) About, then one row per project. Numbers
      step down to the right on the left, titles step down to the right on the
      right. Hovering a row shows the project's cover in the space between.
@@ -28,6 +31,8 @@ const CONFIG = {
   // projects shown as a horizontal strip of polaroids
   polaroids: ["fotos-portfolio"],
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
+  flowSpeed: 22,       // px per second the home pictures flow up
+  homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
   preview: { gap: 64, maxW: 560, h: 0.62 }   // hover cover: space from the list (px), max width (px), max share of the height
 };
 
@@ -37,6 +42,8 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const index = { root: $("index"), list: $("index-list"), rows: [] };
 const preview = $("preview");
+const bar = document.querySelector(".bar");
+const home = { root: $("home"), track: $("flow-track"), v: 0, open: true };
 const detail = {
   root:  $("detail"),
   head:  document.querySelector(".detail__head"),
@@ -104,9 +111,10 @@ function buildIndex() {
 }
 
 /** Entrance: the rows rise in one after another, numbers and titles together. */
-function introIndex() {
+function introIndex(delay) {
   if (reducedMotion) return;
-  gsap.from(index.rows, { autoAlpha: 0, y: 14, duration: 1.1, ease: "expo.out", stagger: 0.07, delay: 0.2 });
+  gsap.fromTo(index.rows, { autoAlpha: 0, y: 14 },
+    { autoAlpha: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.07, delay, overwrite: true });
 }
 
 /* hover preview: the cover, uncropped, centred in the free space right of the list */
@@ -143,6 +151,130 @@ function preloadCovers() {
     if (im) new Image().src = im.sm;
   });
 }
+
+/* ---------------------------------------------------------------------------
+   5b. HOME — the sheet over the index. home.v is how far it has slid up
+       (0 = covering the screen, 1 = gone).
+   --------------------------------------------------------------------------- */
+const applyHome = () => gsap.set(home.root, { yPercent: -home.v * 100 });
+
+/** Left column: the flow_pic/ pictures (placeholders until there are some), twice over,
+    so the CSS animation can move the track up by exactly one copy and loop. */
+function buildFlow() {
+  const pics = DATA.flow || [];
+  const make = () => pics.length
+    ? pics.map((im) => {
+        const img = document.createElement("img");
+        img.src = im.sm;
+        img.srcset = srcset(im);
+        img.sizes = "(max-width: 600px) 100vw, 50vw";
+        img.width = im.w;
+        img.height = im.h;
+        img.alt = "";
+        img.decoding = "async";
+        img.draggable = false;
+        return img;
+      })
+    : [1.25, 0.8, 1.5, 1, 0.75, 1.33].map((r, i) => {
+        const ph = document.createElement("div");
+        ph.className = "home__ph";
+        ph.style.aspectRatio = r;
+        ph.textContent = `Image ${pad2(i + 1)}`;
+        return ph;
+      });
+  home.track.replaceChildren(...make(), ...make());
+  // constant speed whatever the pictures: time = one copy's height / speed
+  requestAnimationFrame(() => {
+    home.track.style.setProperty("--flow-time", `${Math.max(10, home.track.scrollHeight / 2 / CONFIG.flowSpeed)}s`);
+  });
+}
+
+function setupHomePic() {
+  const p = DATA.intro;
+  if (!p) return;
+  for (const pic of [$("home-pic"), $("about-pic")]) {
+    pic.src = p.sm;
+    pic.srcset = srcset(p);
+    pic.sizes = "(max-width: 600px) 60vw, 320px";
+    pic.width = p.w;
+    pic.height = p.h;
+    pic.hidden = false;
+  }
+}
+
+/** Slide the sheet away and show the index (push: add a history entry). */
+function leaveHome(push = true, fast = false) {
+  if (!home.open) return;
+  home.open = false;
+  if (push) pushView("projects");
+  const dur = reducedMotion || fast ? 0.4 : 1.2;
+  gsap.to(home, {
+    v: 1, duration: dur, ease: "power4.inOut", overwrite: true, onUpdate: applyHome,
+    onComplete: () => { home.root.style.visibility = "hidden"; }
+  });
+  home.root.inert = true;
+  index.root.inert = !!state.open;
+  gsap.to(bar, { autoAlpha: 1, duration: 0.8, delay: dur * 0.6, overwrite: true });
+  introIndex(dur * 0.45);
+}
+
+/** The sheet slides back down over the index (header name, browser Back). */
+function returnHome() {
+  closeView(true);
+  if (home.open) return;
+  home.open = true;
+  home.root.style.visibility = "";
+  home.root.inert = false;
+  index.root.inert = true;
+  hidePreview();
+  gsap.to(bar, { autoAlpha: 0, duration: 0.4, overwrite: true });
+  gsap.to(home, { v: 0, duration: reducedMotion ? 0.4 : 1.1, ease: "power4.inOut", overwrite: true, onUpdate: applyHome });
+}
+
+const springHomeBack = () => {
+  if (home.open) gsap.to(home, { v: 0, duration: 0.8, ease: "elastic.out(1, 0.6)", onUpdate: applyHome, overwrite: true });
+};
+
+/* wheel / trackpad: the sheet lifts a little with each event, goes past the
+   threshold, and springs back after a short pause otherwise */
+let wheelTarget = 0, wheelTimer = 0;
+window.addEventListener("wheel", (e) => {
+  if (!home.open) return;
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);   // Firefox: lines/pages
+  if (!wheelTimer) wheelTarget = home.v;
+  wheelTarget = clamp(wheelTarget + clamp(px, -120, 120) / (H * 0.9), 0, 1);
+  clearTimeout(wheelTimer);
+  if (wheelTarget >= CONFIG.homeLeaveAt) { wheelTimer = 0; return leaveHome(); }
+  gsap.to(home, { v: wheelTarget, duration: 0.45, ease: "power3.out", onUpdate: applyHome, overwrite: true });
+  wheelTimer = setTimeout(() => { wheelTimer = 0; springHomeBack(); }, 220);
+}, { passive: true });
+
+/* swipe up / drag: the sheet follows the finger; a quick flick up also opens */
+let drag = null;
+home.root.addEventListener("pointerdown", (e) => {
+  if (!home.open || e.target.closest("a, button")) return;
+  drag = { y: e.clientY, v: home.v, lastY: e.clientY, lastT: e.timeStamp, vel: 0 };
+  home.root.setPointerCapture(e.pointerId);
+  gsap.killTweensOf(home);
+});
+home.root.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dt = e.timeStamp - drag.lastT;
+  if (dt > 0) drag.vel = drag.vel * 0.6 + ((drag.lastY - e.clientY) / dt) * 0.4;   // px/ms, up = positive
+  drag.lastY = e.clientY;
+  drag.lastT = e.timeStamp;
+  home.v = clamp(drag.v + (drag.y - e.clientY) / (H * 0.6), 0, 1);
+  applyHome();
+});
+const endDrag = () => {
+  if (!drag) return;
+  const flick = drag.vel > 0.5;
+  drag = null;
+  if (home.v >= CONFIG.homeLeaveAt || flick) leaveHome(); else springHomeBack();
+};
+home.root.addEventListener("pointerup", endDrag);
+home.root.addEventListener("pointercancel", endDrag);
+$("home-cue").addEventListener("click", () => leaveHome());
 
 /* ---------------------------------------------------------------------------
    6. DETAIL VIEW — fill, open, close
@@ -203,19 +335,6 @@ function fillDetail(item) {
     });
     detail.gallery.append(...copies);
   }
-}
-
-/** About: the picture from intro_pic/, uncropped. */
-function setupAbout() {
-  const p = DATA.intro;
-  if (!p) return;
-  const pic = $("about-pic");
-  pic.src = p.sm;
-  pic.srcset = srcset(p);
-  pic.sizes = "(max-width: 600px) 60vw, 320px";
-  pic.width = p.w;
-  pic.height = p.h;
-  pic.hidden = false;
 }
 
 function openView(item, push = true) {
@@ -608,9 +727,10 @@ lb.next.addEventListener("click", lbStep(1));
 lb.root.addEventListener("click", () => closeLightbox());   // the middle closes
 
 /* ---------------------------------------------------------------------------
-   9. HISTORY — opening a view adds a #id entry; closing from the page goes
-      back one entry (so the history stays a straight line) and popstate does
-      the actual change. A link to #<id> opens that view directly.
+   9. HISTORY — home (no entry state) → #projects (the index) → #<id> (a view).
+      Leaving home and opening a view add entries; closing from the page and
+      the header name go back (so the history stays a straight line) and
+      popstate does the actual change. A link to #projects or #<id> opens it.
    --------------------------------------------------------------------------- */
 const byId = (id) => ITEMS.find((it) => it.id === id);
 
@@ -619,11 +739,20 @@ function pushView(id) {
 }
 
 function closeFromUI() {
-  if (history.state?.id) history.back(); else closeView();
+  if (byId(history.state?.id)) history.back(); else closeView();
+}
+
+/** Header name: back to the home sheet, unwinding the history to its entry. */
+function goHome() {
+  const steps = (state.open ? 1 : 0) + (home.open ? 0 : 1);
+  if (steps && history.state?.id) history.go(-steps); else returnHome();
 }
 
 window.addEventListener("popstate", (e) => {
-  const item = byId(e.state?.id);
+  const id = e.state?.id;
+  if (!id) return returnHome();
+  leaveHome(false);
+  const item = byId(id);
   if (item) openView(item, false); else closeView();
 });
 
@@ -631,9 +760,16 @@ window.addEventListener("popstate", (e) => {
    10. EVENTS
    --------------------------------------------------------------------------- */
 detail.close.addEventListener("click", closeFromUI);
-document.querySelector(".bar__name").addEventListener("click", () => { if (state.open) closeFromUI(); });
+bar.querySelector(".bar__name").addEventListener("click", goHome);
 
 window.addEventListener("keydown", (e) => {
+  if (home.open) {                                   // home: ↓ / Page Down / Space lift the sheet
+    if (["ArrowDown", "PageDown", " "].includes(e.key) && !e.target.closest("a, button")) {
+      e.preventDefault();
+      leaveHome();
+    }
+    return;
+  }
   if (lb.open) {                                     // the lightbox takes the keys while it's up
     if (e.key === "Escape") closeLightbox();
     if (e.key === "ArrowRight") { e.preventDefault(); showLightbox(lb.i + 1); }
@@ -658,11 +794,13 @@ window.addEventListener("resize", () => {
    11. START
    --------------------------------------------------------------------------- */
 buildIndex();
-setupAbout();
-introIndex();
+buildFlow();
+setupHomePic();
+gsap.set(index.rows, { autoAlpha: 0 });      // they rise in when the home sheet leaves
 (window.requestIdleCallback || setTimeout)(preloadCovers);
 
-// a #id in the address opens that view, with the index one step back in the history
+// #projects or #<id> in the address skips home; history: home → index → view
 const startId = location.hash.slice(1);
 history.replaceState(null, "", location.pathname + location.search);
+if (startId === "projects" || byId(startId)) leaveHome(true, true);
 if (byId(startId)) openView(byId(startId));

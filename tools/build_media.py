@@ -1,4 +1,4 @@
-"""Scan intro_pic/ and projects/<name>/, write web-sized images to media/
+"""Scan intro_pic/, flow_pic/ and projects/<name>/, write web-sized images to media/
 and the data file projects-data.js that script.js reads.
 
 Run from anywhere:  python tools/build_media.py
@@ -18,6 +18,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 INTRO_DIR = ROOT / "intro_pic"
+FLOW_DIR = ROOT / "flow_pic"          # pictures that flow down the left of the home page
 PROJECTS_DIR = ROOT / "projects"
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
@@ -158,12 +159,18 @@ def export(src: Path, dest_dir: Path, stem: str, written: set):
 
 def main():
     written = set()
-    data = {"intro": None, "projects": []}
+    data = {"intro": None, "flow": [], "projects": []}
 
     if INTRO_DIR.is_dir():
         imgs = list_images(INTRO_DIR)
         if imgs:
             data["intro"] = export(imgs[0], MEDIA_DIR / "intro", slugify(imgs[0].stem), written)
+
+    if FLOW_DIR.is_dir():
+        for i, f in enumerate(list_images(FLOW_DIR), 1):
+            rec = export(f, MEDIA_DIR / "flow", f"{i:03d}-{slugify(f.stem)}", written)
+            if rec:
+                data["flow"].append(rec)
 
     if PROJECTS_DIR.is_dir():
         folders = sorted((d for d in PROJECTS_DIR.iterdir() if d.is_dir()), key=lambda d: natural_key(d.name))
@@ -197,7 +204,7 @@ def main():
         "window.PORTFOLIO = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n",
         encoding="utf-8",
     )
-    print(f"\nWrote {OUT_JS.name}: {len(data['projects'])} projects, intro {'yes' if data['intro'] else 'no'}")
+    print(f"\nWrote {OUT_JS.name}: {len(data['projects'])} projects, intro {'yes' if data['intro'] else 'no'}, {len(data['flow'])} flow pictures")
 
 
 if __name__ == "__main__":

@@ -28,6 +28,128 @@ html, body {
 
 ::selection { background: var(--ink); color: var(--paper); }
 
+/* ---------- Home ----------
+   A full-screen sheet over the index, split in two: pictures flowing up on
+   the left, picture + name + description on the right. script.js slides it
+   up (yPercent) to reveal the projects.                                    */
+.home {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  touch-action: none;             /* pointer events handle the swipe */
+  will-change: transform;
+}
+
+/* left: an endless column; the track holds the pictures twice and moves up by one copy */
+.home__flow {
+  position: relative;
+  overflow: hidden;
+  border-right: var(--line);
+}
+.home__track {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 12px;
+  animation: flow var(--flow-time, 60s) linear infinite;
+}
+@keyframes flow {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }   /* exactly one copy (gap included) */
+}
+.home__track img {
+  display: block;
+  width: 100%;
+  height: auto;                   /* width/height attributes keep each ratio */
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* placeholders until flow_pic/ has pictures */
+.home__ph {
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* right: links on top, name + picture in the middle, description at the bottom */
+.home__info {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 0;
+  padding: 22px var(--pad) 20px;
+}
+.home__links {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.home__links a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.home__links a:hover { border-bottom-color: currentColor; }
+.home__links a:focus-visible { outline: var(--line); outline-offset: 3px; }
+.home__centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 44px);
+  min-height: 0;
+}
+.home__name {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+.home__pic {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(42%, 220px);
+  max-height: 30vh;               /* natural ratio, never stretched */
+}
+.home__about {
+  max-width: 30ch;
+  margin: 0 0 clamp(16px, 3vh, 32px);
+  font-size: clamp(20px, 2.1vw, 32px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.home__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.home__foot > span { opacity: 0.55; }
+.home__cue {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: var(--line);
+  cursor: pointer;
+}
+.home__cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
+@keyframes cue {
+  0%, 100% { transform: translateY(1px); }
+  50%      { transform: translateY(-3px); }
+}
+.home__cue:hover { background: var(--ink); color: var(--paper); }
+.home__cue:focus-visible { outline: var(--line); outline-offset: 4px; }
+
 /* ---------- Header ---------- */
 .bar {
   position: fixed;
@@ -40,6 +162,8 @@ html, body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   pointer-events: none;           /* never blocks clicks underneath */
+  opacity: 0;                     /* faded in by script.js once the home sheet leaves */
+  visibility: hidden;
 }
 /* the name takes you back to the index */
 .bar__name {
@@ -372,6 +496,12 @@ html, body {
 
 @media (max-width: 600px) {
   :root { --bar-h: 48px; --pad: 18px; --index-x: 18px; }
+  /* home stacks: flowing pictures on top, the info below */
+  .home { grid-template-columns: 1fr; grid-template-rows: 36vh 1fr; }
+  .home__flow { border-right: 0; border-bottom: var(--line); }
+  .home__info { padding: 14px var(--pad) 16px; }
+  .home__pic { max-height: 20vh; }
+  .home__about { font-size: 18px; }
   .bar { padding: 16px var(--pad); }
   .index__list { --step: 0.7em; }
   .index__row { gap: 1em; }
@@ -386,6 +516,7 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home__track, .home__cue span { animation: none; }
   .polaroid { animation: none; }
   .index__num, .index__title { transition: none; }
 }
