@@ -287,13 +287,19 @@ def main():
             # card cover: the COVER file, wherever order.json puts it
             cover = next((i for i, im in enumerate(images) if Path(im["source"]).stem.lower() == "cover"), 0)
             project = {"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images}
-            # optional explanatory text (text + pictures projects): text.txt or texto.txt in the
-            # folder, UTF-8; a blank line starts a new paragraph
-            for name in ("text.txt", "texto.txt"):
-                if (folder / name).is_file():
-                    raw = (folder / name).read_text(encoding="utf-8-sig")
-                    project["text"] = [" ".join(p.split()) for p in re.split(r"\n\s*\n", raw) if p.strip()]
-                    break
+            # optional explanatory text (text + pictures projects), UTF-8, a blank line starts a
+            # new paragraph: text.es.txt / text.en.txt / text.ca.txt, and text.txt (or texto.txt)
+            # for the languages without their own
+            text = {}
+            for lang, names in {"any": ("text.txt", "texto.txt"), "es": ("text.es.txt",),
+                                "en": ("text.en.txt",), "ca": ("text.ca.txt",)}.items():
+                f = next((folder / n for n in names if (folder / n).is_file()), None)
+                paras = re.split(r"\n\s*\n", f.read_text(encoding="utf-8-sig")) if f else []
+                paras = [" ".join(p.split()) for p in paras if p.strip()]
+                if paras:
+                    text[lang] = paras
+            if text:
+                project["text"] = text
             data["projects"].append(project)
             print(f"  {len(images)} images")
 

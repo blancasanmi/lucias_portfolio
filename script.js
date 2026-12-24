@@ -36,8 +36,8 @@ const CONFIG = {
   split: ["objetos"],
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   slideFrame: 2500,   // ms between pictures in the home's left half
-  slideFade: 0.8,     // s each one takes to dissolve into the next
   introFrame: 500,    // ms each home picture stays (intro_pic/ loop)
+  doorFrame: 250,     // ms per drawing of the close door (as in the artist's video)
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
   homeBackAt: 0.07,    // the same for a scroll up on the index: a gentle two-finger swipe is enough
 };
@@ -84,6 +84,95 @@ const pad2 = (n) => String(n).padStart(2, "0");
 const srcset = (im) => `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
 
 /* ---------------------------------------------------------------------------
+   4b. LANGUAGES — every word on the page, in Spanish, English and Catalan.
+       index.html marks the elements: data-i18n (text), -label (aria-label), -title.
+   --------------------------------------------------------------------------- */
+const TEXTS = {
+  es: {
+    intro: "Artista multidisciplinar que trabaja con la imagen, el objeto y el espacio. Esta es una selección de proyectos recientes.",
+    projects: "Proyectos", about: "Sobre mí", language: "Idioma", home: "Volver al inicio",
+    open: (title) => `Abrir ${title}`, close: "Cerrar y volver a los proyectos", closePhoto: "Cerrar la foto",
+    prev: "Foto anterior", next: "Foto siguiente", photo: (title, k, n) => `${title}, imagen ${k} de ${n}`,
+    placeholder: "Aquí irá el texto explicativo del proyecto.",
+    note: "Psst… por aquí. Sí, tú. Te doy la bienvenida a mi portfolio, una mezcla de proyectos de todos estos años. Encontrarás de todo, desde piezas de diseño gráfico hasta ilustración y fotografía. Espero que los disfrutes tanto como yo. ¡Hasta luego, caribú! Lucía"
+  },
+  en: {
+    intro: "Multidisciplinary artist working across image, object and space. This is a selection of recent projects.",
+    projects: "Projects", about: "About", language: "Language", home: "Back to the start",
+    open: (title) => `Open ${title}`, close: "Close, back to the projects", closePhoto: "Close the photo",
+    prev: "Previous photo", next: "Next photo", photo: (title, k, n) => `${title}, image ${k} of ${n}`,
+    placeholder: "The text explaining the project will go here.",
+    note: "Psst… over here. Yes, you. Welcome to my portfolio, a mix of projects from over the years. You'll find everything from graphic design pieces to illustration and photography. I hope you enjoy them as much as I do. Toodle-oo, caribou! Lucía"
+  },
+  ca: {
+    intro: "Artista multidisciplinar que treballa amb la imatge, l'objecte i l'espai. Aquesta és una selecció de projectes recents.",
+    projects: "Projectes", about: "Sobre mi", language: "Idioma", home: "Tornar a l'inici",
+    open: (title) => `Obrir ${title}`, close: "Tancar i tornar als projectes", closePhoto: "Tancar la foto",
+    prev: "Foto anterior", next: "Foto següent", photo: (title, k, n) => `${title}, imatge ${k} de ${n}`,
+    placeholder: "Aquí anirà el text explicatiu del projecte.",
+    note: "Psst… per aquí. Sí, tu. Et dono la benvinguda al meu portfolio, una barreja de projectes de tots aquests anys. Hi trobaràs de tot, des de peces de disseny gràfic fins a il·lustració i fotografia. Espero que en gaudeixis tant com jo. A reveure, caribú! Lucía"
+  }
+};
+/* Project titles that are plain words; the others are names of works and stay as they are. */
+const TITLES = {
+  fotografia:  { es: "Fotografía",  en: "Photography", ca: "Fotografia" },
+  dibujos:     { es: "Dibujos",     en: "Drawings",    ca: "Dibuixos" },
+  calcografia: { es: "Calcografía", en: "Intaglio",    ca: "Calcografia" },
+  objetos:     { es: "Objetos",     en: "Objects",     ca: "Objectes" }
+};
+const store = {                        // private windows may refuse storage
+  get: () => { try { return localStorage.getItem("lang"); } catch { return null; } },
+  set: (l) => { try { localStorage.setItem("lang", l); } catch { /* not remembered */ } }
+};
+/* the visitor's last choice, else the first browser language we have, else English */
+let lang = [store.get(), ...(navigator.languages || []).map((l) => l.slice(0, 2).toLowerCase())].find((l) => Object.hasOwn(TEXTS, l)) || "en";
+const t = (k, ...args) => typeof TEXTS[lang][k] === "function" ? TEXTS[lang][k](...args) : TEXTS[lang][k];
+const titleOf = (item) => item.about ? t("about") : TITLES[item.id]?.[lang] || item.title;
+
+function buildLangSwitch() {
+  for (const box of document.querySelectorAll(".lang")) {
+    box.append(...Object.keys(TEXTS).map((l) => {
+      const b = document.createElement("button"), s = document.createElement("span");
+      b.type = "button";
+      b.lang = l;
+      b.dataset.lang = l;
+      b.setAttribute("aria-label", { es: "Español", en: "English", ca: "Català" }[l]);
+      s.textContent = l.toUpperCase();
+      b.append(s);
+      b.addEventListener("click", () => { store.set(l); setLang(l); });
+      return b;
+    }));
+  }
+}
+
+/** Put every word on the page in language l; an open project stays where it is. */
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-label]")) el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+  for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
+  for (const box of document.querySelectorAll(".lang")) {
+    box.setAttribute("aria-label", t("language"));
+    for (const b of box.children) b.setAttribute("aria-pressed", b.dataset.lang === l);
+  }
+  index.rows.forEach((row, i) => {
+    row.lastElementChild.textContent = titleOf(ITEMS[i]);
+    row.setAttribute("aria-label", ITEMS[i].about ? t("about") : t("open", titleOf(ITEMS[i])));
+  });
+  $("about-art").alt = TEXTS.en.note;                  // what the picture says
+  $("about-note").textContent = t("note");
+  $("about-note").hidden = l === "en";
+  const item = state.open;
+  if (!item) return;
+  detail.title.textContent = titleOf(item);
+  if (!detail.text.hidden) fillSplitText(item);
+  for (const img of detail.gallery.querySelectorAll("img[data-i]")) {
+    img.alt = t("photo", titleOf(item), +img.dataset.i + 1, item.images.length);
+  }
+}
+
+/* ---------------------------------------------------------------------------
    5. INDEX — one row per item; --i drives the staircase in styles.css
    --------------------------------------------------------------------------- */
 function buildIndex() {
@@ -94,14 +183,12 @@ function buildIndex() {
     row.type = "button";
     row.className = "index__row";
     row.style.setProperty("--i", i);
-    row.setAttribute("aria-label", item.about ? "About" : `Open ${item.title}`);
 
     const num = document.createElement("span");
     num.className = "index__num";
     num.textContent = `(${pad2(i)})`;
     const title = document.createElement("span");
     title.className = "index__title";
-    title.textContent = item.title;
     row.append(num, title);
 
     row.addEventListener("click", () => openView(item));
@@ -125,14 +212,12 @@ function introIndex(delay) {
    --------------------------------------------------------------------------- */
 const applyHome = () => gsap.set(home.root, { yPercent: -home.v * 100 });
 
-/** Show the pictures `frames` one after another, a new one every `ms`. One <img>:
-    a hard cut (stop-motion). Two stacked <img>s and `fade` seconds: the next one
-    dissolves in over the current one. The next picture is decoded before its turn,
-    so a change never shows a half-loaded picture (if it isn't ready yet, the current
-    one stays a beat longer). Pauses while the home sheet is away. Reduced motion:
-    the first one, still. */
-function slideshow(imgs, frames, ms, sizes, fade = 0) {
-  const show = (img, q) => {
+/** Show the pictures `frames` one after another in `img`, a direct cut every `ms`. The
+    next picture is decoded before its turn, so a cut never shows a half-loaded picture
+    (if it isn't ready yet, the current one stays a beat longer). Pauses while the home
+    sheet is away. Reduced motion: the first one, still. */
+function slideshow(img, frames, ms, sizes) {
+  const show = (q) => {
     img.src = q.sm;
     img.srcset = srcset(q);
     img.sizes = sizes;
@@ -141,11 +226,8 @@ function slideshow(imgs, frames, ms, sizes, fade = 0) {
     // crops (object-fit: cover) centre on the picture's detail, from the build
     img.style.objectPosition = q.focus ? `${q.focus[0] * 100}% ${q.focus[1] * 100}%` : "";
   };
-  const cross = fade > 0 && imgs.length > 1;
-  let cur = 0;
-  show(imgs[0], frames[0]);
-  for (const img of imgs) img.hidden = false;
-  if (cross) gsap.set(imgs[1], { autoAlpha: 0 });
+  show(frames[0]);
+  img.hidden = false;
   if (frames.length < 2 || reducedMotion) return;
   let i = 0, ready = null;
   const preload = () => {
@@ -160,17 +242,7 @@ function slideshow(imgs, frames, ms, sizes, fade = 0) {
   setInterval(() => {
     if (!home.open || document.hidden || !ready) return;   // nobody looking / not loaded
     i = (i + 1) % frames.length;
-    if (!cross) {
-      show(imgs[0], ready);
-    } else {
-      const from = imgs[cur], to = imgs[1 - cur];
-      cur = 1 - cur;
-      show(to, ready);
-      to.decode().catch(() => {}).then(() => {
-        gsap.to(to, { autoAlpha: 1, duration: fade, ease: "sine.inOut", overwrite: true });
-        gsap.to(from, { autoAlpha: 0, duration: fade, ease: "sine.inOut", overwrite: true });
-      });
-    }
+    show(ready);
     preload();
   }, ms);
 }
@@ -184,14 +256,13 @@ function setupSlides() {
     const j = Math.floor(Math.random() * (i + 1));
     [frames[i], frames[j]] = [frames[j], frames[i]];
   }
-  slideshow([...document.querySelectorAll(".home__slide")], frames, CONFIG.slideFrame,
-    "(max-width: 600px) 100vw, max(50vw, 150vh)", CONFIG.slideFade);
+  slideshow($("home-slide"), frames, CONFIG.slideFrame, "(max-width: 600px) 100vw, max(50vw, 150vh)");
 }
 
 /** Right half: the intro_pic/ portrait, in folder order. */
 function setupHomePic() {
   const frames = DATA.introPics || [];
-  if (frames.length) slideshow([$("home-pic")], frames, CONFIG.introFrame, "(max-width: 600px) 50vw, 460px");
+  if (frames.length) slideshow($("home-pic"), frames, CONFIG.introFrame, "(max-width: 600px) 50vw, 460px");
 }
 
 /** Slide the sheet away and show the index (push: add a history entry). */
@@ -349,7 +420,8 @@ for (const el of [index.root, bar]) {
    --------------------------------------------------------------------------- */
 /** Header + body for an item: the about text, a magazine, a polaroid strip or a gallery. */
 function fillDetail(item) {
-  detail.title.textContent = item.title;
+  detail.title.textContent = titleOf(item);
+  detail.root.classList.toggle("is-about", !!item.about);
 
   const magazine = !item.about && isMagazine(item);
   const strip = !item.about && !magazine && CONFIG.polaroids.includes(item.id);
@@ -386,7 +458,7 @@ function fillDetail(item) {
       : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
     img.width = im.w;
     img.height = im.h;
-    img.alt = `${item.title}, image ${k + 1} of ${item.images.length}`;
+    img.alt = t("photo", titleOf(item), k + 1, item.images.length);
     img.dataset.i = k;                    // lightbox: which photo this is (clones keep it)
     img.loading = k < 6 ? "eager" : "lazy";
     img.decoding = "async";
@@ -429,15 +501,12 @@ function setupAbout() {
   else window.addEventListener("load", fill, { once: true });
 }
 
-/** Left column of a split project: its text.txt paragraphs, or a placeholder. */
+/** Left column of a split project: its text (text.<lang>.txt, else text.txt), or a placeholder. */
 function fillSplitText(item) {
-  const paras = item.text?.length ? item.text : [
-    "Explanatory text about the project — placeholder.",
-    "Write it in projects/" + item.id + "/text.txt (a blank line starts a new paragraph) and run python tools/build_media.py."
-  ];
-  detail.text.replaceChildren(...paras.map((t) => {
+  const paras = item.text?.[lang] || item.text?.any || [t("placeholder")];
+  detail.text.replaceChildren(...paras.map((words) => {
     const p = document.createElement("p");
-    p.textContent = t;
+    p.textContent = words;
     return p;
   }));
 }
@@ -465,6 +534,8 @@ function openView(item, push = true) {
     { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.25, ease: "power3.out", stagger: 0.06 }
   );
   if (body === mag.root) gsap.delayedCall(reducedMotion ? 0 : 1.4, () => { if (state.open === item) peekMagazine(); });
+  detailDoor.reset();
+  gsap.delayedCall(1, () => { if (state.open === item) detailDoor.peek(); });
   // focus Close once it is visible (hidden elements can't take focus)
   gsap.delayedCall(0.5, () => { if (state.open === item) detail.close.focus({ preventScroll: true }); });
 }
@@ -485,6 +556,41 @@ function closeView(instant = false) {
   gsap.to(index.root, { autoAlpha: 1, y: 0, duration: instant ? 0 : 0.8, delay: instant ? 0 : 0.2, ease: "power3.out", overwrite: true });
   index.rows[ITEMS.indexOf(item)]?.focus({ preventScroll: true });   // back to the row that was opened
 }
+
+/* ---------------------------------------------------------------------------
+   6b. DOOR — the close buttons play the artist's drawings, at the pace of the video:
+       0 closed, 1-3 opening, 4-5 closing, 6 closed again. Opens under the mouse and
+       stays open until it leaves; keyboard focus plays it through once.
+   --------------------------------------------------------------------------- */
+const canHover = window.matchMedia("(hover: hover)").matches;
+const DOOR = { open: 3, last: 6 };
+function setupDoor(button) {
+  const door = button.firstElementChild;
+  let f = 0, timer = 0;
+  const show = (k) => { f = k; door.style.setProperty("--f", k); };
+  const play = (to) => {                  // one drawing after another, the first at once
+    clearInterval(timer);
+    if (reducedMotion) return show(to);
+    const step = () => { if (f === to) clearInterval(timer); else show(f + 1); };
+    timer = setInterval(step, CONFIG.doorFrame);
+    step();
+  };
+  // interrupted half-way, it carries on from the drawing that is just as open (1 = 5, 2 = 4)
+  const open = () => { if (f > DOOR.open) show(DOOR.last - f); play(DOOR.open); };
+  const close = () => { if (f % DOOR.last === 0) return; if (f < DOOR.open) show(DOOR.last - f); play(DOOR.last); };
+  /** Opens and closes once by itself: phones have no hover to discover it with. */
+  const peek = () => { if (!reducedMotion && f % DOOR.last === 0) { show(0); play(DOOR.last); } };
+  if (canHover) {
+    button.addEventListener("pointerenter", open);
+    button.addEventListener("pointerleave", close);
+  }
+  button.addEventListener("focus", () => { if (button.matches(":focus-visible")) peek(); });
+  return {
+    peek,
+    reset() { clearInterval(timer); show(0); }
+  };
+}
+const detailDoor = setupDoor(detail.close);
 
 /* polaroid strip drift: moves on its own, pauses briefly while the user scrolls */
 const stripState = { on: false, x: 0, pauseUntil: 0 };
@@ -718,7 +824,7 @@ function placeImg(el, im, slot) {
     el.dataset.src = im.lg;
   }
   el.sizes = `${Math.round(r.w)}px`;
-  el.alt = slot ? "" : `${detail.title.textContent}, image ${lb.i + 1} of ${lb.images.length}`;
+  el.alt = slot ? "" : t("photo", detail.title.textContent, lb.i + 1, lb.images.length);
   el.classList.toggle("is-side", slot !== 0);
   Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
 }
@@ -919,6 +1025,7 @@ window.addEventListener("popstate", (e) => {
    10. EVENTS
    --------------------------------------------------------------------------- */
 detail.close.addEventListener("click", closeFromUI);
+setupDoor(lb.close);
 bar.querySelector(".bar__name").addEventListener("click", goHome);
 
 window.addEventListener("keydown", (e) => {
@@ -956,6 +1063,8 @@ window.addEventListener("resize", () => {
    11. START
    --------------------------------------------------------------------------- */
 buildIndex();
+buildLangSwitch();
+setLang(lang);
 setupAbout();
 setupSlides();
 setupHomePic();

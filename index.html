@@ -10,52 +10,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
 
   <!-- Home: a sheet over the index. Left: the pictures of intro_pic/random portfolio/,
-       one per second. Right: the stop-motion portrait and the description. Scroll, swipe up, ↓ or
+       one after another. Right: the stop-motion portrait and the description. Scroll, swipe up, ↓ or
        the cue slide it up to reveal the projects. -->
   <section id="home" class="home" aria-label="Lucía Arias">
     <div class="home__slides" aria-hidden="true">
-      <div class="home__frame">
-        <img class="home__slide" alt="" draggable="false" hidden>
-        <img class="home__slide" alt="" draggable="false" hidden>
-      </div>
+      <img class="home__slide" id="home-slide" alt="" draggable="false" hidden>
     </div>
 
     <div class="home__info">
-      <!-- Placeholder links: put the real address and profile here -->
-      <nav class="home__links" aria-label="Contact">
-        <a href="mailto:">Mail</a>, <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
-      </nav>
+      <div class="home__top">
+        <address class="home__contact">
+          <a href="mailto:luciaariasd@gmail.com">luciaariasd@gmail.com</a>
+          <a href="https://www.instagram.com/arias_stuudio/" target="_blank" rel="noopener">@arias_stuudio</a>
+        </address>
+        <div class="lang" role="group"></div>
+      </div>
 
       <div class="home__centre">
         <!-- Cycles through intro_pic/ (hard cut every 0.5 s, see CONFIG.introFrame) -->
         <img class="home__pic" id="home-pic" alt="Lucía Arias" hidden>
       </div>
 
-      <!-- Edit the description freely -->
-      <p class="home__about">
-        Multidisciplinary artist working across image, object and space.
-        This is a selection of recent projects.
-      </p>
+      <!-- All the words live in TEXTS (script.js), in the three languages -->
+      <p class="home__about" data-i18n="intro"></p>
 
       <div class="home__foot">
         <span>© 2026 Lucía Arias</span>
-        <button class="home__cue" id="home-cue" type="button">Projects <span aria-hidden="true">↑</span></button>
+        <button class="home__cue" id="home-cue" type="button"><span class="home__cue-word" data-i18n="projects"></span> <span class="home__cue-arrow" aria-hidden="true">↑</span></button>
       </div>
     </div>
   </section>
 
   <!-- Fixed minimal header (shown once the home sheet has slid away): the name goes back home -->
   <header class="bar">
-    <button class="bar__name" type="button" title="Back to the start">Lucía Arias</button>
+    <button class="bar__name" type="button" data-i18n-title="home">Lucía Arias</button>
+    <div class="lang" role="group"></div>
   </header>
 
   <!-- The index: (00) About, then one row per project (rows built by script.js) -->
-  <main class="index" id="index" aria-label="Projects" inert>
+  <main class="index" id="index" data-i18n-label="projects" inert>
     <ol class="index__list" id="index-list"></ol>
   </main>
 
@@ -63,16 +61,18 @@
   <aside id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true">
     <div class="detail__head">
       <h2 class="detail__title" id="detail-title">Title</h2>
-      <button class="detail__close" id="detail-close" type="button" aria-label="Close, back to the projects"></button>
+      <button class="detail__close" id="detail-close" type="button" data-i18n-label="close"><span class="door" aria-hidden="true"></span></button>
     </div>
 
     <!-- (00) About: the artist's collage, projects/about/ (script.js fills in the files). Its text is
-         embroidered in the picture, so the alt repeats it: keep both in step -->
+         embroidered in the picture (in English): TEXTS.note in script.js repeats it as the alt, and as a
+         translation under the picture in Spanish and Catalan. Keep them in step -->
     <section class="about" id="about" hidden>
       <picture>
         <source id="about-phone" media="(max-width: 600px)">
-        <img class="about__art" id="about-art" decoding="async" draggable="false" alt="A note embroidered in red on linen, between two taped photos of Lucía: Psst… over here. Yes, you. Welcome to my portfolio, a mix of projects from over the years. You'll find everything from graphic design pieces to illustration and photography. I hope you enjoy them as much as I do. Toodle-oo, caribou! Lucía">
+        <img class="about__art" id="about-art" decoding="async" draggable="false" alt="">
       </picture>
+      <p class="about__note" id="about-note" hidden></p>
     </section>
 
     <!-- text + pictures projects (CONFIG.split): the explanatory text, left of the pictures -->
@@ -94,10 +94,10 @@
     <img class="lightbox__img" alt="" aria-hidden="true">
     <img class="lightbox__img" alt="">
     <img class="lightbox__img" alt="" aria-hidden="true">
-    <button class="lightbox__zone lightbox__zone--prev" id="lightbox-prev" type="button" aria-label="Previous photo"></button>
-    <button class="lightbox__zone lightbox__zone--next" id="lightbox-next" type="button" aria-label="Next photo"></button>
+    <button class="lightbox__zone lightbox__zone--prev" id="lightbox-prev" type="button" data-i18n-label="prev"></button>
+    <button class="lightbox__zone lightbox__zone--next" id="lightbox-next" type="button" data-i18n-label="next"></button>
     <span class="lightbox__count" id="lightbox-count">01 / 01</span>
-    <button class="detail__close lightbox__close" id="lightbox-close" type="button" aria-label="Close the photo"></button>
+    <button class="detail__close lightbox__close" id="lightbox-close" type="button" data-i18n-label="closePhoto"><span class="door" aria-hidden="true"></span></button>
   </div>
 
   <!-- GSAP: entrance and open/close tweens, the lightbox, and the ticker that drives the polaroid drift -->
@@ -106,6 +106,6 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <!-- Generated by tools/build_media.py from intro_pic/ and projects/ -->
   <script src="projects-data.js?v=22"></script>
-  <script src="script.js?v=39"></script>
+  <script src="script.js?v=45"></script>
 </body>
 </html>

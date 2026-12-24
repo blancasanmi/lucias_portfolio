@@ -11,6 +11,7 @@
   --line: 1px solid var(--ink);
   --font: "Inter", "Helvetica Neue", Arial, sans-serif;
   --bar-h: 60px;                  /* the detail view starts below the header */
+  --door-h: 72px;                 /* the close button (a door) */
   --pad: 28px;                    /* page margin */
   --index-w: 520px;               /* width of the index list */
 }
@@ -46,23 +47,19 @@ html, body {
 
 /* left: one picture at a time, filling the whole half at any screen size: cropped
    (object-fit: cover, never stretched) around its focus point, which script.js sets as
-   object-position. Two stacked <img>s let script.js dissolve one into the next. */
+   object-position. Direct cuts, no fading. */
 .home__slides {
   position: relative;
   min-height: 0;
   overflow: hidden;
   border-right: var(--line);
 }
-.home__frame {
-  position: absolute;
-  inset: 0;
-}
 .home__slide {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;              /* fills the half; natural ratio, never stretched */
+  object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -75,13 +72,41 @@ html, body {
   padding: 22px var(--pad) 20px;
   background: var(--rose);        /* pink: the right half only */
 }
-.home__links {
+.home__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+/* language switch: in the home sheet and in the header, both top right */
+.lang { display: flex; gap: 2px; margin: -8px -7px; font-size: 12px; letter-spacing: 0.06em; }
+.lang button {
+  padding: 8px 7px;               /* room for a finger */
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  pointer-events: auto;           /* .bar lets clicks through */
+  cursor: pointer;
+}
+.lang span { border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.lang button:hover span, .lang [aria-pressed="true"] span { border-bottom-color: currentColor; }
+.lang button:focus-visible { outline: var(--line); outline-offset: -2px; }
+.home__contact {
   font-size: 12px;
+  font-style: normal;
+  line-height: 1.6;
   letter-spacing: 0.02em;
 }
-.home__links a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
-.home__links a:hover { border-bottom-color: currentColor; }
-.home__links a:focus-visible { outline: var(--line); outline-offset: 3px; }
+.home__contact a {
+  display: block;
+  width: fit-content;
+  color: var(--paper);            /* white on the pink: asked for */
+  text-decoration: none;
+}
+.home__contact a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home__contact a:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
 .home__centre {
   display: flex;
   flex-direction: column;
@@ -125,7 +150,7 @@ html, body {
   border-bottom: var(--line);
   cursor: pointer;
 }
-.home__cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
+.home__cue-arrow { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
 @keyframes cue {
   0%, 100% { transform: translateY(1px); }
   50%      { transform: translateY(-3px); }
@@ -233,8 +258,23 @@ html, body {
   width: auto;
   height: auto;                   /* width/height attributes keep its ratio */
   max-width: 100%;
-  max-height: max(440px, calc(100vh - var(--bar-h) - 100px));
+  max-height: max(440px, calc(100vh - var(--bar-h) - 32px));
 }
+/* the translation of the embroidered note (Spanish, Catalan): the picture leaves it room */
+.about__note {
+  max-width: 78ch;
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.6;
+  text-align: center;
+}
+.about__note[hidden] { display: none; }
+.about:has(.about__note:not([hidden])) .about__art { max-height: max(440px, calc(100vh - var(--bar-h) - 122px)); }
+/* no title on this page: only the door, floating over the top right corner */
+.detail.is-about .detail__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.detail.is-about .detail__head { height: 0; padding-top: 0; padding-bottom: 0; align-items: flex-start; }
+.detail.is-about .detail__close { margin-top: 10px; }
 
 /* ---------- Detail view (an item's page, below the header) ---------- */
 .detail {
@@ -255,45 +295,29 @@ html, body {
   top: 0;
   z-index: 1;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 18px;
-  padding: 18px 24px 16px;
+  padding: 10px 24px;
   background: var(--paper);
 }
 .detail__title { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
 
-/* a large hairline cross, drawn with two 1px lines; a quarter turn on hover. The button
-   around it is 44px, comfortable for a finger (negative margins keep the header slim) */
+/* the way out: the artist's door animation, 7 drawings side by side (tools/door.py);
+   script.js (section 6b) picks the drawing with --f. */
 .detail__close {
-  position: relative;
-  align-self: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  margin: -6px -8px -6px auto;
+  margin: 0 0 0 auto;
   padding: 0;
-  color: var(--ink);
   background: none;
   border: 0;
   cursor: pointer;
 }
-.detail__close::before,
-.detail__close::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 38px;
-  height: 1px;
-  margin: -0.5px 0 0 -19px;
-  background: currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.detail__close::after { transform: rotate(-45deg); }
-@media (hover: hover) {
-  .detail__close:hover::before { transform: rotate(135deg); }
-  .detail__close:hover::after  { transform: rotate(45deg); }
+.door {
+  display: block;
+  height: var(--door-h);
+  aspect-ratio: 117 / 216;
+  background: url("assets/door.webp?v=2") calc(var(--f, 0) * 100% / 6) 0 / 700% 100% no-repeat;
+  pointer-events: none;           /* the button takes the clicks */
 }
 .detail__close:focus-visible { outline: var(--line); outline-offset: 4px; }
 
@@ -326,7 +350,7 @@ html, body {
 .detail.is-split > [hidden] { display: none; }
 .split__text {
   position: sticky;
-  top: 72px;                      /* just under the sticky header */
+  top: calc(var(--door-h) + 20px);   /* just under the sticky header */
   align-self: start;
   max-width: 40ch;
   padding: 24px 24px 24px 24px;
@@ -483,8 +507,6 @@ html, body {
   right: 16px;
   z-index: 1;                     /* above the side zones */
   margin: 0;
-  color: #fff;
-  mix-blend-mode: difference;     /* black on the white page, light over a dark photo */
 }
 @media (max-width: 600px) { .lightbox__close { top: 6px; right: 8px; } }
 .lightbox__count {
@@ -505,7 +527,7 @@ html, body {
 .polaroid img { cursor: zoom-in; }
 
 @media (max-width: 600px) {
-  :root { --bar-h: 48px; --pad: 18px; }
+  :root { --door-h: 64px; --bar-h: 48px; --pad: 18px; }
   /* home stacks: the slideshow on top, the info below */
   .home { grid-template-columns: 1fr; grid-template-rows: 36vh 1fr; }
   .home__slides { border-right: 0; border-bottom: var(--line); }
@@ -516,8 +538,9 @@ html, body {
   .index__list { --step: 0.7em; }
   .index__row { gap: 1em; }
   .about { padding: 4px 10px 24px; }
-  .about__art { width: 100%; max-height: none; }
-  .detail__head { padding: 14px 16px 12px; }
+  .about__art, .about:has(.about__note:not([hidden])) .about__art { width: 100%; max-height: none; }
+  .about__note { padding: 0 8px; font-size: 14px; }
+  .detail__head { padding: 8px 16px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
   .detail.is-split { grid-template-columns: 1fr; }        /* text above the pictures */
@@ -528,7 +551,6 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home__cue span { animation: none; }
+  .home__cue-arrow { animation: none; }
   .polaroid { animation: none; }
-  .detail__close::before, .detail__close::after { transition: none; }
 }
