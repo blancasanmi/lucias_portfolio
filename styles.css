@@ -260,24 +260,41 @@ html, body {
   padding: 18px 24px 16px;
   background: var(--paper);
 }
-.detail__index { font-size: 11px; letter-spacing: 0.18em; opacity: 0.55; }
 .detail__title { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
-.detail__meta  { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.55; }
 
+/* a large hairline cross, drawn with two 1px lines; a quarter turn on hover. The button
+   around it is 44px, comfortable for a finger (negative margins keep the header slim) */
 .detail__close {
-  margin-left: auto;
+  position: relative;
+  align-self: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px auto;
   padding: 0;
-  font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink);
   background: none;
   border: 0;
-  border-bottom: var(--line);
   cursor: pointer;
 }
-.detail__close:hover { background: var(--ink); color: var(--paper); }
+.detail__close::before,
+.detail__close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 1px;
+  margin: -0.5px 0 0 -19px;
+  background: currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.detail__close::after { transform: rotate(-45deg); }
+@media (hover: hover) {
+  .detail__close:hover::before { transform: rotate(135deg); }
+  .detail__close:hover::after  { transform: rotate(45deg); }
+}
 .detail__close:focus-visible { outline: var(--line); outline-offset: 4px; }
 
 /* masonry columns: every image keeps its own aspect ratio, nothing is cropped */
@@ -462,11 +479,14 @@ html, body {
 .lightbox__zone:focus-visible { outline: var(--line); outline-offset: -8px; }
 .lightbox__close {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  top: 12px;
+  right: 16px;
   z-index: 1;                     /* above the side zones */
+  margin: 0;
+  color: #fff;
+  mix-blend-mode: difference;     /* black on the white page, light over a dark photo */
 }
-@media (max-width: 600px) { .lightbox__close { top: 18px; right: 16px; } }
+@media (max-width: 600px) { .lightbox__close { top: 6px; right: 8px; } }
 .lightbox__count {
   position: absolute;
   left: 0;
@@ -497,7 +517,7 @@ html, body {
   .index__row { gap: 1em; }
   .about { padding: 4px 10px 24px; }
   .about__art { width: 100%; max-height: none; }
-  .detail__head { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px 12px; }
+  .detail__head { padding: 14px 16px 12px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
   .detail.is-split { grid-template-columns: 1fr; }        /* text above the pictures */
@@ -510,4 +530,5 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .home__cue span { animation: none; }
   .polaroid { animation: none; }
+  .detail__close::before, .detail__close::after { transition: none; }
 }

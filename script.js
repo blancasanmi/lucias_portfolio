@@ -52,9 +52,7 @@ const home = { root: $("home"), v: 0, open: true, away: false };   // away: full
 const detail = {
   root:  $("detail"),
   head:  document.querySelector(".detail__head"),
-  index: $("detail-index"),
   title: $("detail-title"),
-  meta:  $("detail-meta"),
   about: $("about"),
   gallery: $("detail-gallery"),
   text:  $("split-text"),
@@ -351,10 +349,7 @@ for (const el of [index.root, bar]) {
    --------------------------------------------------------------------------- */
 /** Header + body for an item: the about text, a magazine, a polaroid strip or a gallery. */
 function fillDetail(item) {
-  const i = ITEMS.indexOf(item);
-  detail.index.textContent = item.about ? pad2(0) : `${pad2(i)} / ${pad2(PROJECTS.length)}`;
   detail.title.textContent = item.title;
-  detail.meta.textContent = item.about ? "" : `${item.images.length} ${item.images.length === 1 ? "image" : "images"}`;
 
   const magazine = !item.about && isMagazine(item);
   const strip = !item.about && !magazine && CONFIG.polaroids.includes(item.id);
