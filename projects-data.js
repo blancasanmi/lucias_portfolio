@@ -76,7 +76,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/52694665-441a-4851-8d6e-33282c9c329a.jpg"
+   "source": "intro_pic/random portfolio/52694665-441a-4851-8d6e-33282c9c329a.jpg",
+   "focus": [
+    0.489,
+    0.58
+   ]
   },
   {
    "sm": "media/home-slides/001752920006-sm.webp",
@@ -91,7 +95,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/001752920006.jpg"
+   "source": "intro_pic/random portfolio/001752920006.jpg",
+   "focus": [
+    0.468,
+    0.628
+   ]
   },
   {
    "sm": "media/home-slides/001752920032-sm.webp",
@@ -106,7 +114,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/001752920032.jpg"
+   "source": "intro_pic/random portfolio/001752920032.jpg",
+   "focus": [
+    0.51,
+    0.574
+   ]
   },
   {
    "sm": "media/home-slides/dsc-4026-sm.webp",
@@ -121,7 +133,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/DSC_4026.jpeg"
+   "source": "intro_pic/random portfolio/DSC_4026.jpeg",
+   "focus": [
+    0.494,
+    0.509
+   ]
   },
   {
    "sm": "media/home-slides/img-0349-copia-sm.webp",
@@ -136,7 +152,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_0349 copia.jpg"
+   "source": "intro_pic/random portfolio/IMG_0349 copia.jpg",
+   "focus": [
+    0.501,
+    0.468
+   ]
   },
   {
    "sm": "media/home-slides/img-0618-sm.webp",
@@ -151,7 +171,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_0618.jpg"
+   "source": "intro_pic/random portfolio/IMG_0618.jpg",
+   "focus": [
+    0.495,
+    0.551
+   ]
   },
   {
    "sm": "media/home-slides/img-1321-sm.webp",
@@ -166,7 +190,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_1321.JPG"
+   "source": "intro_pic/random portfolio/IMG_1321.JPG",
+   "focus": [
+    0.554,
+    0.505
+   ]
   },
   {
    "sm": "media/home-slides/img-1387-sm.webp",
@@ -181,7 +209,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_1387.JPG"
+   "source": "intro_pic/random portfolio/IMG_1387.JPG",
+   "focus": [
+    0.541,
+    0.491
+   ]
   },
   {
    "sm": "media/home-slides/img-1816-sm.webp",
@@ -196,7 +228,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_1816.JPG"
+   "source": "intro_pic/random portfolio/IMG_1816.JPG",
+   "focus": [
+    0.548,
+    0.526
+   ]
   },
   {
    "sm": "media/home-slides/img-3658-sm.webp",
@@ -211,7 +247,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_3658.jpg"
+   "source": "intro_pic/random portfolio/IMG_3658.jpg",
+   "focus": [
+    0.618,
+    0.515
+   ]
   },
   {
    "sm": "media/home-slides/img-5698-sm.webp",
@@ -226,7 +266,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_5698.jpeg"
+   "source": "intro_pic/random portfolio/IMG_5698.jpeg",
+   "focus": [
+    0.507,
+    0.516
+   ]
   },
   {
    "sm": "media/home-slides/img-7100-sm.webp",
@@ -241,7 +285,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_7100.jpeg"
+   "source": "intro_pic/random portfolio/IMG_7100.jpeg",
+   "focus": [
+    0.537,
+    0.567
+   ]
   },
   {
    "sm": "media/home-slides/img-7668-sm.webp",
@@ -256,7 +304,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_7668.jpeg"
+   "source": "intro_pic/random portfolio/IMG_7668.jpeg",
+   "focus": [
+    0.487,
+    0.435
+   ]
   },
   {
    "sm": "media/home-slides/img-7933-sm.webp",
@@ -271,7 +323,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_7933.jpeg"
+   "source": "intro_pic/random portfolio/IMG_7933.jpeg",
+   "focus": [
+    0.495,
+    0.526
+   ]
   },
   {
    "sm": "media/home-slides/img-8136-sm.webp",
@@ -286,7 +342,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_8136.jpeg"
+   "source": "intro_pic/random portfolio/IMG_8136.jpeg",
+   "focus": [
+    0.649,
+    0.399
+   ]
   },
   {
    "sm": "media/home-slides/img-8317-sm.webp",
@@ -301,7 +361,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_8317.jpeg"
+   "source": "intro_pic/random portfolio/IMG_8317.jpeg",
+   "focus": [
+    0.524,
+    0.542
+   ]
   },
   {
    "sm": "media/home-slides/img-8452-sm.webp",
@@ -316,7 +380,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_8452.jpeg"
+   "source": "intro_pic/random portfolio/IMG_8452.jpeg",
+   "focus": [
+    0.51,
+    0.462
+   ]
   },
   {
    "sm": "media/home-slides/img-8468-sm.webp",
@@ -331,7 +399,11 @@ window.PORTFOLIO = {
     1,
     1
    ],
-   "source": "intro_pic/random portfolio/IMG_8468.jpeg"
+   "source": "intro_pic/random portfolio/IMG_8468.jpeg",
+   "focus": [
+    0.521,
+    0.511
+   ]
   },
   {
    "sm": "media/home-slides/scan-4-sm.webp",
@@ -346,7 +418,11 @@ window.PORTFOLIO = {
     0.99,
     0.9941
    ],
-   "source": "intro_pic/random portfolio/scan-4.jpeg"
+   "source": "intro_pic/random portfolio/scan-4.jpeg",
+   "focus": [
+    0.483,
+    0.528
+   ]
   },
   {
    "sm": "media/home-slides/scan-7-sm.webp",
@@ -361,7 +437,11 @@ window.PORTFOLIO = {
     0.99,
     0.9918
    ],
-   "source": "intro_pic/random portfolio/scan-7.jpeg"
+   "source": "intro_pic/random portfolio/scan-7.jpeg",
+   "focus": [
+    0.51,
+    0.492
+   ]
   }
  ],
  "projects": [

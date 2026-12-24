@@ -101,6 +101,29 @@ def list_images(folder: Path):
     return out
 
 
+def focus_point(path: Path):
+    """Where the detail is (a person, an object...) as fractions [x, y]: the centre of
+    mass of the picture's edges, pulled a little towards the middle. The home slideshow
+    crops each picture to fill its half of the screen around this point."""
+    with Image.open(path) as im:
+        g = im.convert("L")
+        g.thumbnail((160, 160))
+        e = g.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(3))
+        w, h = e.size
+        px = e.load()
+        tot = sx = sy = 0.0
+        for y in range(1, h - 1):            # skip the border row/column (FIND_EDGES artefacts)
+            for x in range(1, w - 1):
+                v = px[x, y] ** 2            # squared: strong detail counts much more than noise
+                tot += v
+                sx += v * x
+                sy += v * y
+    if not tot:
+        return [0.5, 0.5]
+    pull = lambda c: round(0.5 + (c - 0.5) * 0.8, 3)
+    return [pull(sx / tot / (w - 1)), pull(sy / tot / (h - 1))]
+
+
 def content_box(path: Path):
     """Where the object sits in a product shot: bounding box of everything that
     differs from the background (the border colour), as fractions [x0, y0, x1, y1]
@@ -206,6 +229,7 @@ def main():
         for f in list_images(SLIDES_DIR):
             rec = export(f, MEDIA_DIR / "home-slides", slugify(f.stem), written)
             if rec:
+                rec["focus"] = focus_point(ROOT / rec["sm"])   # crop centre on the home
                 data["slides"].append(rec)
 
     if PROJECTS_DIR.is_dir():
@@ -225,7 +249,15 @@ def main():
                 continue
             # card cover: the COVER file, wherever order.json puts it
             cover = next((i for i, im in enumerate(images) if Path(im["source"]).stem.lower() == "cover"), 0)
-            data["projects"].append({"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images})
+            project = {"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images}
+            # optional explanatory text (text + pictures projects): text.txt or texto.txt in the
+            # folder, UTF-8; a blank line starts a new paragraph
+            for name in ("text.txt", "texto.txt"):
+                if (folder / name).is_file():
+                    raw = (folder / name).read_text(encoding="utf-8-sig")
+                    project["text"] = [" ".join(p.split()) for p in re.split(r"\n\s*\n", raw) if p.strip()]
+                    break
+            data["projects"].append(project)
             print(f"  {len(images)} images")
 
     # remove media files that no longer have a source

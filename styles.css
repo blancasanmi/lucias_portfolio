@@ -44,22 +44,25 @@ html, body {
   will-change: transform;
 }
 
-/* left: one picture at a time (script.js swaps it every second), whole, never cropped */
+/* left: one picture at a time, filling the whole half at any screen size: cropped
+   (object-fit: cover, never stretched) around its focus point, which script.js sets as
+   object-position. Two stacked <img>s let script.js dissolve one into the next. */
 .home__slides {
-  display: grid;
-  place-items: center;
+  position: relative;
   min-height: 0;
-  padding: clamp(24px, 5vw, 72px);
   overflow: hidden;
   border-right: var(--line);
 }
+.home__frame {
+  position: absolute;
+  inset: 0;
+}
 .home__slide {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;               /* natural ratio, never stretched */
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;              /* fills the half; natural ratio, never stretched */
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -132,6 +135,7 @@ html, body {
 
 /* ---------- Header ---------- */
 .bar {
+  touch-action: none;             /* a swipe down may start here too */
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 20;
@@ -173,6 +177,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: var(--bar-h) var(--pad);
+  touch-action: none;             /* swiping down brings the home sheet back */
 }
 .index__list {
   --step: 0.95em;                 /* how far each row shifts right */
@@ -289,6 +294,29 @@ html, body {
   height: auto;                  /* width/height attributes reserve the right ratio */
   background: rgba(0, 0, 0, 0.04);
 }
+
+/* ---------- Text + pictures (projects listed in CONFIG.split) ----------
+   Two columns under the header: the explanatory text on the left stays put
+   while the pictures (the usual uncropped masonry, two columns) scroll on the right. */
+.detail.is-split {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  align-content: start;
+}
+.detail.is-split > .detail__head { grid-column: 1 / -1; }
+.detail.is-split > [hidden] { display: none; }
+.split__text {
+  position: sticky;
+  top: 72px;                      /* just under the sticky header */
+  align-self: start;
+  max-width: 40ch;
+  padding: 24px 24px 24px 24px;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+.split__text p { margin: 0 0 1em; }
+.detail.is-split .gallery { columns: 2 220px; }
 
 /* ---------- Polaroid strip (projects listed in CONFIG.polaroids) ----------
    A row of instant photos that drifts sideways on its own (script.js) and can
@@ -458,7 +486,7 @@ html, body {
   :root { --bar-h: 48px; --pad: 18px; }
   /* home stacks: the slideshow on top, the info below */
   .home { grid-template-columns: 1fr; grid-template-rows: 36vh 1fr; }
-  .home__slides { border-right: 0; border-bottom: var(--line); padding: 14px; }
+  .home__slides { border-right: 0; border-bottom: var(--line); }
   .home__info { padding: 14px var(--pad) 16px; }
   .home__pic { max-height: 28vh; }
   .home__about { font-size: 18px; }
@@ -469,6 +497,8 @@ html, body {
   .detail__head { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px 12px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
+  .detail.is-split { grid-template-columns: 1fr; }        /* text above the pictures */
+  .split__text { position: static; padding: 16px 16px 0; }
   .magazine__nav { padding: 0 16px 14px; gap: 20px; }
   .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }
   .polaroid { --pw: 62vw; }

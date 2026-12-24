@@ -3,7 +3,8 @@
    --------------------------------------------------------------------------
    • Home: a sheet split in two — a slideshow of the random portfolio on the
      left, a stop-motion portrait and the description on the right. Scroll, swipe up, ↓ or the cue slide
-     it up to reveal the index; the header name brings it back.
+     it up to reveal the index; scrolling up, swiping down, ↑ or the
+     header name brings it back.
    • Index: a numbered list, centred — (00) About, then one row per project.
      Numbers and titles both step down to the right. Images only appear once
      a project is opened.
@@ -30,10 +31,15 @@ const CONFIG = {
   pageTurn: 0.9,       // seconds for one page turn
   // projects shown as a horizontal strip of polaroids
   polaroids: ["fotografia"],
+  // text + pictures: an explanatory text on the left, the pictures on the right
+  // (text from projects/<folder>/text.txt, a placeholder until there is one)
+  split: ["objetos"],
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
-  slideFrame: 1000,   // ms each picture stays in the home's left half
+  slideFrame: 2500,   // ms between pictures in the home's left half
+  slideFade: 0.8,     // s each one takes to dissolve into the next
   introFrame: 500,    // ms each home picture stays (intro_pic/ loop)
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
+  homeBackAt: 0.07,    // the same for a scroll up on the index: a gentle two-finger swipe is enough
 };
 
 /* ---------------------------------------------------------------------------
@@ -42,7 +48,7 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const index = { root: $("index"), list: $("index-list"), rows: [] };
 const bar = document.querySelector(".bar");
-const home = { root: $("home"), v: 0, open: true };
+const home = { root: $("home"), v: 0, open: true, away: false };   // away: fully gone, can be pulled back
 const detail = {
   root:  $("detail"),
   head:  document.querySelector(".detail__head"),
@@ -51,6 +57,7 @@ const detail = {
   meta:  $("detail-meta"),
   about: $("about"),
   gallery: $("detail-gallery"),
+  text:  $("split-text"),
   close: $("detail-close")
 };
 const mag = {
@@ -120,20 +127,27 @@ function introIndex(delay) {
    --------------------------------------------------------------------------- */
 const applyHome = () => gsap.set(home.root, { yPercent: -home.v * 100 });
 
-/** Show the pictures `frames` one after another in `img`, a hard cut every `ms`
-    (like stop-motion). The next picture is decoded before its turn, so a cut never
-    shows a half-loaded picture (if it isn't ready yet, the current one stays a beat
-    longer). Pauses while the home sheet is away. Reduced motion: the first one, still. */
-function slideshow(img, frames, ms, sizes) {
-  const show = (q) => {
+/** Show the pictures `frames` one after another, a new one every `ms`. One <img>:
+    a hard cut (stop-motion). Two stacked <img>s and `fade` seconds: the next one
+    dissolves in over the current one. The next picture is decoded before its turn,
+    so a change never shows a half-loaded picture (if it isn't ready yet, the current
+    one stays a beat longer). Pauses while the home sheet is away. Reduced motion:
+    the first one, still. */
+function slideshow(imgs, frames, ms, sizes, fade = 0) {
+  const show = (img, q) => {
     img.src = q.sm;
     img.srcset = srcset(q);
     img.sizes = sizes;
     img.width = q.w;
     img.height = q.h;
+    // crops (object-fit: cover) centre on the picture's detail, from the build
+    img.style.objectPosition = q.focus ? `${q.focus[0] * 100}% ${q.focus[1] * 100}%` : "";
   };
-  show(frames[0]);
-  img.hidden = false;
+  const cross = fade > 0 && imgs.length > 1;
+  let cur = 0;
+  show(imgs[0], frames[0]);
+  for (const img of imgs) img.hidden = false;
+  if (cross) gsap.set(imgs[1], { autoAlpha: 0 });
   if (frames.length < 2 || reducedMotion) return;
   let i = 0, ready = null;
   const preload = () => {
@@ -148,12 +162,23 @@ function slideshow(img, frames, ms, sizes) {
   setInterval(() => {
     if (!home.open || document.hidden || !ready) return;   // nobody looking / not loaded
     i = (i + 1) % frames.length;
-    show(ready);
+    if (!cross) {
+      show(imgs[0], ready);
+    } else {
+      const from = imgs[cur], to = imgs[1 - cur];
+      cur = 1 - cur;
+      show(to, ready);
+      to.decode().catch(() => {}).then(() => {
+        gsap.to(to, { autoAlpha: 1, duration: fade, ease: "sine.inOut", overwrite: true });
+        gsap.to(from, { autoAlpha: 0, duration: fade, ease: "sine.inOut", overwrite: true });
+      });
+    }
     preload();
   }, ms);
 }
 
-/** Left half: the random portfolio pictures, shuffled on every visit. */
+/** Left half: the random portfolio pictures, shuffled on every visit, filling it edge
+    to edge (cropped around each one's focus point). */
 function setupSlides() {
   const frames = [...(DATA.slides || [])];
   if (!frames.length) return;
@@ -161,13 +186,14 @@ function setupSlides() {
     const j = Math.floor(Math.random() * (i + 1));
     [frames[i], frames[j]] = [frames[j], frames[i]];
   }
-  slideshow($("home-slide"), frames, CONFIG.slideFrame, "(max-width: 600px) 100vw, 50vw");
+  slideshow([...document.querySelectorAll(".home__slide")], frames, CONFIG.slideFrame,
+    "(max-width: 600px) 100vw, max(50vw, 150vh)", CONFIG.slideFade);
 }
 
 /** Right half: the intro_pic/ portrait, in folder order. */
 function setupHomePic() {
   const frames = DATA.introPics || [];
-  if (frames.length) slideshow($("home-pic"), frames, CONFIG.introFrame, "(max-width: 600px) 50vw, 460px");
+  if (frames.length) slideshow([$("home-pic")], frames, CONFIG.introFrame, "(max-width: 600px) 50vw, 460px");
 }
 
 /** Slide the sheet away and show the index (push: add a history entry). */
@@ -178,7 +204,7 @@ function leaveHome(push = true, fast = false) {
   const dur = reducedMotion || fast ? 0.4 : 1.2;
   gsap.to(home, {
     v: 1, duration: dur, ease: "power4.inOut", overwrite: true, onUpdate: applyHome,
-    onComplete: () => { home.root.style.visibility = "hidden"; }
+    onComplete: () => { home.root.style.visibility = "hidden"; home.away = true; }
   });
   home.root.inert = true;
   index.root.inert = !!state.open;
@@ -186,16 +212,17 @@ function leaveHome(push = true, fast = false) {
   introIndex(dur * 0.45);
 }
 
-/** The sheet slides back down over the index (header name, browser Back). */
+/** The sheet slides back down over the index (scroll / swipe down, header name, Back). */
 function returnHome() {
   closeView(true);
   if (home.open) return;
   home.open = true;
+  home.away = false;
   home.root.style.visibility = "";
   home.root.inert = false;
   index.root.inert = true;
   gsap.to(bar, { autoAlpha: 0, duration: 0.4, overwrite: true });
-  gsap.to(home, { v: 0, duration: reducedMotion ? 0.4 : 1.1, ease: "power4.inOut", overwrite: true, onUpdate: applyHome });
+  home.coming = gsap.to(home, { v: 0, duration: reducedMotion ? 0.4 : 1.1, ease: "power4.inOut", overwrite: true, onUpdate: applyHome });
 }
 
 const springHomeBack = () => {
@@ -206,7 +233,8 @@ const springHomeBack = () => {
    threshold, and springs back after a short pause otherwise */
 let wheelTarget = 0, wheelTimer = 0;
 window.addEventListener("wheel", (e) => {
-  if (!home.open) return;
+  if (!home.open) return wheelOnIndex(e);
+  if (home.coming?.isActive()) return;    // still sliding in: the tail of the scroll that called it
   const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);   // Firefox: lines/pages
   if (!wheelTimer) wheelTarget = home.v;
   wheelTarget = clamp(wheelTarget + clamp(px, -120, 120) / (H * 0.9), 0, 1);
@@ -243,6 +271,81 @@ home.root.addEventListener("pointerup", endDrag);
 home.root.addEventListener("pointercancel", endDrag);
 $("home-cue").addEventListener("click", () => leaveHome());
 
+/* …and back: on the index, scrolling up or pulling down (finger or mouse) brings the
+   sheet back from the top. The same thresholds as leaving, mirrored. */
+const canPull = () => home.away && !state.open;
+
+function pullTo(v, dur = 0) {
+  home.root.style.visibility = "";
+  gsap.killTweensOf(home);
+  if (dur) gsap.to(home, { v, duration: dur, ease: "power3.out", onUpdate: applyHome });
+  else { home.v = v; applyHome(); }      // follows the finger exactly
+}
+function pullDone() {
+  home.away = false;                    // one gesture, one return
+  goHome();
+}
+const springHomeAway = () => {
+  if (!canPull()) return;
+  gsap.to(home, {
+    v: 1, duration: 0.5, ease: "power3.out", onUpdate: applyHome, overwrite: true,
+    onComplete: () => { home.root.style.visibility = "hidden"; }
+  });
+};
+
+let backTarget = 1, backTimer = 0;
+function wheelOnIndex(e) {
+  if (!canPull() || pull || e.ctrlKey) return;         // ctrl + wheel = zoom
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
+  if (!backTimer) {
+    if (px >= 0) return;
+    backTarget = home.v;
+  }
+  backTarget = clamp(backTarget + clamp(px, -120, 120) / (H * 0.9), 0, 1);
+  clearTimeout(backTimer);
+  backTimer = 0;
+  if (backTarget <= 1 - CONFIG.homeBackAt) return pullDone();
+  pullTo(backTarget, 0.45);
+  backTimer = setTimeout(() => { backTimer = 0; springHomeAway(); }, 400);   // slow two-finger scrolls have gaps
+}
+
+let pull = null, pulled = false;        // pulled: the click that ends a drag must not open a project
+for (const el of [index.root, bar]) {
+  el.addEventListener("pointerdown", (e) => {
+    pulled = false;
+    if (!canPull() || !e.isPrimary || e.button) return;
+    pull = { y: e.clientY, on: false, lastY: e.clientY, lastT: e.timeStamp, vel: 0 };
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!pull || !e.isPrimary) return;
+    const dy = e.clientY - pull.y;
+    if (!pull.on) {
+      if (Math.abs(dy) < 8) return;                    // still a tap
+      pull.on = pulled = true;
+      el.setPointerCapture(e.pointerId);
+    }
+    const dt = e.timeStamp - pull.lastT;
+    if (dt > 0) pull.vel = pull.vel * 0.6 + ((e.clientY - pull.lastY) / dt) * 0.4;   // px/ms, down = positive
+    pull.lastY = e.clientY;
+    pull.lastT = e.timeStamp;
+    pullTo(clamp(1 - dy / (H * 0.6), 0, 1));
+  });
+  const end = (e) => {
+    if (!pull || !e.isPrimary) return;
+    const p = pull;
+    pull = null;
+    if (!p.on) return;
+    const flick = e.type === "pointerup" && p.vel > 0.5;
+    if (canPull() && (home.v <= 1 - CONFIG.homeLeaveAt || flick)) pullDone(); else springHomeAway();
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("click", (e) => {
+    if (pulled) { e.stopPropagation(); e.preventDefault(); }
+    pulled = false;
+  }, true);
+}
+
 /* ---------------------------------------------------------------------------
    6. DETAIL VIEW — fill, open, close
    --------------------------------------------------------------------------- */
@@ -255,9 +358,13 @@ function fillDetail(item) {
 
   const magazine = !item.about && isMagazine(item);
   const strip = !item.about && !magazine && CONFIG.polaroids.includes(item.id);
+  const split = !item.about && !magazine && !strip && CONFIG.split.includes(item.id);
   stripState.on = false;                          // the polaroid drift must not outlive its project
   detail.root.classList.toggle("is-magazine", magazine);
   detail.root.classList.toggle("is-strip", strip);
+  detail.root.classList.toggle("is-split", split);
+  detail.text.hidden = !split;
+  if (split) fillSplitText(item);
   detail.gallery.classList.toggle("gallery--polaroid", strip);
   detail.about.hidden = !item.about;
   detail.gallery.hidden = item.about || magazine;
@@ -279,7 +386,9 @@ function fillDetail(item) {
     const img = document.createElement("img");
     img.src = im.lg;
     img.srcset = srcset(im);
-    img.sizes = strip ? "(max-width: 600px) 62vw, 26vw" : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
+    img.sizes = strip ? "(max-width: 600px) 62vw, 26vw"
+      : split ? "(max-width: 600px) 92vw, 30vw"
+      : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
     img.width = im.w;
     img.height = im.h;
     img.alt = `${item.title}, image ${k + 1} of ${item.images.length}`;
@@ -304,6 +413,19 @@ function fillDetail(item) {
   }
 }
 
+/** Left column of a split project: its text.txt paragraphs, or a placeholder. */
+function fillSplitText(item) {
+  const paras = item.text?.length ? item.text : [
+    "Explanatory text about the project — placeholder.",
+    "Write it in projects/" + item.id + "/text.txt (a blank line starts a new paragraph) and run python tools/build_media.py."
+  ];
+  detail.text.replaceChildren(...paras.map((t) => {
+    const p = document.createElement("p");
+    p.textContent = t;
+    return p;
+  }));
+}
+
 function openView(item, push = true) {
   if (!item || state.open === item) return;
   if (state.open) closeView(true);
@@ -320,7 +442,7 @@ function openView(item, push = true) {
 
   // header first, then the body rises
   const body = item.about ? detail.about : isMagazine(item) ? mag.root : detail.gallery;
-  const parts = [...detail.head.children, body];
+  const parts = [...detail.head.children, ...(detail.text.hidden ? [] : [detail.text]), body];
   gsap.killTweensOf(parts);
   gsap.fromTo(parts,
     { autoAlpha: 0, y: reducedMotion ? 0 : 18 },
@@ -797,7 +919,10 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft")  { e.preventDefault(); showLightbox(lb.i - 1); }
     return;
   }
-  if (!state.open) return;
+  if (!state.open) {                                 // index: ↑ / Page Up bring the sheet back
+    if (["ArrowUp", "PageUp"].includes(e.key) && canPull()) { e.preventDefault(); pullDone(); }
+    return;
+  }
   if (e.key === "Escape") return closeFromUI();
   if (mag.root.hidden) return;
   if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); }
