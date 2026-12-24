@@ -413,6 +413,27 @@ function fillDetail(item) {
   }
 }
 
+/** The About collage: the wide picture, and a tall one for phones. Loaded once the home
+    pictures are in, so it is there when the page opens. */
+function setupAbout() {
+  const art = DATA.about;
+  if (!art) return;
+  const fill = () => {
+    const img = $("about-art"), phone = $("about-phone");
+    phone.sizes = "100vw";
+    phone.srcset = srcset(art.phone);
+    phone.width = art.phone.w;
+    phone.height = art.phone.h;
+    img.width = art.wide.w;
+    img.height = art.wide.h;
+    img.sizes = "max(680px, min(96vw, 145vh))";   // also its natural size: not below the CSS minimum height
+    img.srcset = srcset(art.wide);
+    img.src = art.wide.lg;
+  };
+  if (document.readyState === "complete" || location.hash === "#about") fill();
+  else window.addEventListener("load", fill, { once: true });
+}
+
 /** Left column of a split project: its text.txt paragraphs, or a placeholder. */
 function fillSplitText(item) {
   const paras = item.text?.length ? item.text : [
@@ -940,6 +961,7 @@ window.addEventListener("resize", () => {
    11. START
    --------------------------------------------------------------------------- */
 buildIndex();
+setupAbout();
 setupSlides();
 setupHomePic();
 gsap.set(index.rows, { autoAlpha: 0 });      // they rise in when the home sheet leaves

@@ -218,21 +218,23 @@ html, body {
 .index__row:focus-visible .index__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .index__row:focus-visible { outline: none; }
 
-/* ---------- About ((00), shown in the detail view) ---------- */
+/* ---------- About ((00), shown in the detail view) ----------
+   The artist's collage, as large as fits under the header (never below a readable
+   height: then the view scrolls). Phones get the tall version, full width.       */
 .about {
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(24px, 5vw, 72px);
-  padding: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0 24px 24px;
 }
 .about[hidden] { display: none; }
-.about__text {
-  max-width: 38ch;
-  font-size: 15px;
-  line-height: 1.7;
-  font-weight: 300;
+.about picture { display: contents; }
+.about__art {
+  display: block;
+  width: auto;
+  height: auto;                   /* width/height attributes keep its ratio */
+  max-width: 100%;
+  max-height: max(440px, calc(100vh - var(--bar-h) - 100px));
 }
-.about__text p { margin: 0 0 1em; }
 
 /* ---------- Detail view (an item's page, below the header) ---------- */
 .detail {
@@ -493,7 +495,8 @@ html, body {
   .bar { padding: 16px var(--pad); }
   .index__list { --step: 0.7em; }
   .index__row { gap: 1em; }
-  .about { flex-direction: column; padding: 16px; }
+  .about { padding: 4px 10px 24px; }
+  .about__art { width: 100%; max-height: none; }
   .detail__head { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px 12px; }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }

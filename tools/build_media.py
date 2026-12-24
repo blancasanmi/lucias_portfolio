@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INTRO_DIR = ROOT / "intro_pic"
 SLIDES_DIR = INTRO_DIR / "random portfolio"   # the left half of the home page, one per second
 PROJECTS_DIR = ROOT / "projects"
+ABOUT_DIR = PROJECTS_DIR / "about"    # the About collage: about.png + about-phone.png
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
 ROTATIONS_JSON = ROOT / "tools" / "rotations.json"   # manual fixes for sideways pixels
@@ -214,9 +215,45 @@ def export(src: Path, dest_dir: Path, stem: str, written: set, trim=False):
     }
 
 
+def export_about(src: Path, widths, written: set):
+    """The About collage, its white margins cropped, at two widths (sharper than the
+    photos: it contains handwriting). None if the file is missing."""
+    if not src.is_file():
+        return None
+    outs = {k: MEDIA_DIR / "about" / f"{slugify(src.stem)}-{k}.webp" for k in widths}
+    written.update(outs.values())
+    if not all(p.exists() and p.stat().st_mtime >= src.stat().st_mtime for p in outs.values()):
+        with Image.open(src) as im:
+            im = im.convert("RGBA")
+            flat = Image.new("RGBA", im.size, "white")
+            flat.alpha_composite(im)
+            im = flat.convert("RGB")
+        ink = ImageChops.invert(im.convert("L")).point(lambda v: 255 if v > 12 else 0)
+        x0, y0, x1, y1 = ink.getbbox() or (0, 0, *im.size)
+        m = 16
+        im = im.crop((max(0, x0 - m), max(0, y0 - m), min(im.width, x1 + m), min(im.height, y1 + m)))
+        outs["lg"].parent.mkdir(parents=True, exist_ok=True)
+        for k, w in widths.items():
+            w = min(w, im.width)
+            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(outs[k], "WEBP", quality=88, method=6)
+    size = {}
+    for k, p in outs.items():
+        with Image.open(p) as im:
+            size[k] = im.size
+    rel = lambda p: p.relative_to(ROOT).as_posix()
+    return {"sm": rel(outs["sm"]), "smW": size["sm"][0], "lg": rel(outs["lg"]), "lgW": size["lg"][0],
+            "w": size["lg"][0], "h": size["lg"][1], "source": rel(src)}
+
+
 def main():
     written = set()
-    data = {"introPics": [], "slides": [], "projects": []}
+    data = {"about": None, "introPics": [], "slides": [], "projects": []}
+
+    # projects/about/ is not a project: the artist's collage for the (00) page
+    wide = export_about(ABOUT_DIR / "about.png", {"sm": 1200, "lg": 2200}, written)
+    if wide:
+        phone = export_about(ABOUT_DIR / "about-phone.png", {"sm": 800, "lg": 1600}, written)
+        data["about"] = {"wide": wide, "phone": phone or wide}
 
     if INTRO_DIR.is_dir():
         # the home picture loops through all of them (black frame trimmed off)
@@ -234,7 +271,7 @@ def main():
 
     if PROJECTS_DIR.is_dir():
         rank = {n: i for i, n in enumerate(PROJECT_ORDER)}
-        folders = sorted((d for d in PROJECTS_DIR.iterdir() if d.is_dir()),
+        folders = sorted((d for d in PROJECTS_DIR.iterdir() if d.is_dir() and d != ABOUT_DIR),
                          key=lambda d: (rank.get(key(d.name), len(rank)), natural_key(d.name)))
         for folder in folders:
             slug = slugify(folder.name)
