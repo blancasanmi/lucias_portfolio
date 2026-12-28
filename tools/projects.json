@@ -1,7 +1,7 @@
 {
   "_help": "Order of the projects in the index ((01), (02), ...): folder names inside projects/. Folders not listed come after, alphabetically. (00) is always About.",
   "order": [
-    "barcelona",
+    "fluctus vitae",
     "some friends clouds",
     "fotografía",
     "banquete",

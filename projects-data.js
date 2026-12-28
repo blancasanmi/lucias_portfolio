@@ -590,14 +590,14 @@ window.PORTFOLIO = {
  ],
  "projects": [
   {
-   "id": "barcelona",
-   "title": "Barcelona",
-   "cover": 3,
+   "id": "fluctus-vitae",
+   "title": "Fluctus Vitae",
+   "cover": 1,
    "images": [
     {
-     "sm": "media/barcelona/054-img-3802-sm.webp",
+     "sm": "media/fluctus-vitae/013-img-3802-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/054-img-3802-lg.webp",
+     "lg": "media/fluctus-vitae/013-img-3802-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
@@ -607,477 +607,42 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3802.JPG"
+     "source": "projects/fluctus vitae/IMG_3802.JPG"
     },
     {
-     "sm": "media/barcelona/055-readymag-cake-sm.webp",
+     "sm": "media/fluctus-vitae/001-captura-de-pantalla-2026-12-27-a-las-17-25-02-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/055-readymag-cake-lg.webp",
+     "lg": "media/fluctus-vitae/001-captura-de-pantalla-2026-12-27-a-las-17-25-02-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1103,
+     "h": 1057,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/readymag-cake.png"
+     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.25.02.png"
     },
     {
-     "sm": "media/barcelona/056-readymag-office-sm.webp",
+     "sm": "media/fluctus-vitae/002-captura-de-pantalla-2026-12-27-a-las-17-26-35-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/056-readymag-office-lg.webp",
+     "lg": "media/fluctus-vitae/002-captura-de-pantalla-2026-12-27-a-las-17-26-35-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1102,
+     "h": 1060,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/readymag-office.png"
+     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.26.35.png"
     },
     {
-     "sm": "media/barcelona/001-cover-sm.webp",
+     "sm": "media/fluctus-vitae/012-img-3801-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/001-cover-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 898,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/COVER.JPG"
-    },
-    {
-     "sm": "media/barcelona/050-img-3437-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/050-img-3437-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3437.jpeg"
-    },
-    {
-     "sm": "media/barcelona/057-readymag-postits-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/057-readymag-postits-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1067,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/readymag-postits.png"
-    },
-    {
-     "sm": "media/barcelona/058-readymag-window-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/058-readymag-window-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1198,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/readymag-window.png"
-    },
-    {
-     "sm": "media/barcelona/009-img-3308-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/009-img-3308-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3308.jpeg"
-    },
-    {
-     "sm": "media/barcelona/010-img-3309-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/010-img-3309-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3309.jpeg"
-    },
-    {
-     "sm": "media/barcelona/011-img-3310-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/011-img-3310-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3310.jpeg"
-    },
-    {
-     "sm": "media/barcelona/012-img-3311-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/012-img-3311-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3311.jpeg"
-    },
-    {
-     "sm": "media/barcelona/013-img-3312-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/013-img-3312-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3312.jpeg"
-    },
-    {
-     "sm": "media/barcelona/014-img-3313-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/014-img-3313-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3313.jpeg"
-    },
-    {
-     "sm": "media/barcelona/016-img-3316-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/016-img-3316-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3316.jpeg"
-    },
-    {
-     "sm": "media/barcelona/003-img-3302-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/003-img-3302-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3302.jpeg"
-    },
-    {
-     "sm": "media/barcelona/005-img-3304-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/005-img-3304-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3304.jpeg"
-    },
-    {
-     "sm": "media/barcelona/006-img-3305-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/006-img-3305-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3305.jpeg"
-    },
-    {
-     "sm": "media/barcelona/025-img-3337-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/025-img-3337-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3337.jpeg"
-    },
-    {
-     "sm": "media/barcelona/026-img-3338-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/026-img-3338-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3338.jpeg"
-    },
-    {
-     "sm": "media/barcelona/027-img-3339-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/027-img-3339-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3339.jpeg"
-    },
-    {
-     "sm": "media/barcelona/028-img-3340-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/028-img-3340-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3340.jpeg"
-    },
-    {
-     "sm": "media/barcelona/029-img-3341-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/029-img-3341-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3341.jpeg"
-    },
-    {
-     "sm": "media/barcelona/030-img-3342-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/030-img-3342-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3342.jpeg"
-    },
-    {
-     "sm": "media/barcelona/031-img-3343-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/031-img-3343-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3343.jpeg"
-    },
-    {
-     "sm": "media/barcelona/032-img-3344-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/032-img-3344-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3344.jpeg"
-    },
-    {
-     "sm": "media/barcelona/033-img-3345-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/033-img-3345-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3345.jpeg"
-    },
-    {
-     "sm": "media/barcelona/034-img-3346-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/034-img-3346-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3346.jpeg"
-    },
-    {
-     "sm": "media/barcelona/035-img-3347-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/035-img-3347-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3347.jpeg"
-    },
-    {
-     "sm": "media/barcelona/036-img-3348-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/036-img-3348-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3348.jpeg"
-    },
-    {
-     "sm": "media/barcelona/007-img-3306-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/007-img-3306-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3306.jpeg"
-    },
-    {
-     "sm": "media/barcelona/008-img-3307-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/008-img-3307-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3307.jpeg"
-    },
-    {
-     "sm": "media/barcelona/019-img-3319-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/019-img-3319-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3319.jpeg"
-    },
-    {
-     "sm": "media/barcelona/052-img-3799-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/052-img-3799-lg.webp",
+     "lg": "media/fluctus-vitae/012-img-3801-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
@@ -1087,12 +652,12 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3799.JPG"
+     "source": "projects/fluctus vitae/IMG_3801.JPG"
     },
     {
-     "sm": "media/barcelona/020-img-3320-sm.webp",
+     "sm": "media/fluctus-vitae/009-img-3437-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/020-img-3320-lg.webp",
+     "lg": "media/fluctus-vitae/009-img-3437-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -1102,267 +667,72 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3320.jpeg"
+     "source": "projects/fluctus vitae/IMG_3437.jpeg"
     },
     {
-     "sm": "media/barcelona/021-img-3321-sm.webp",
+     "sm": "media/fluctus-vitae/003-captura-de-pantalla-2026-12-27-a-las-17-27-28-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/021-img-3321-lg.webp",
+     "lg": "media/fluctus-vitae/003-captura-de-pantalla-2026-12-27-a-las-17-27-28-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 1377,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3321.jpeg"
+     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.27.28.png"
     },
     {
-     "sm": "media/barcelona/022-img-3322-sm.webp",
+     "sm": "media/fluctus-vitae/004-captura-de-pantalla-2026-12-27-a-las-17-28-14-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/022-img-3322-lg.webp",
+     "lg": "media/fluctus-vitae/004-captura-de-pantalla-2026-12-27-a-las-17-28-14-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 1039,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3322.jpeg"
+     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.28.14.png"
     },
     {
-     "sm": "media/barcelona/023-img-3323-sm.webp",
+     "sm": "media/fluctus-vitae/005-captura-de-pantalla-2026-12-27-a-las-17-28-54-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/023-img-3323-lg.webp",
+     "lg": "media/fluctus-vitae/005-captura-de-pantalla-2026-12-27-a-las-17-28-54-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 1057,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3323.jpeg"
+     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.28.54.png"
     },
     {
-     "sm": "media/barcelona/015-img-3315-sm.webp",
+     "sm": "media/fluctus-vitae/010-img-3799-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/015-img-3315-lg.webp",
+     "lg": "media/fluctus-vitae/010-img-3799-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 898,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3315.jpeg"
+     "source": "projects/fluctus vitae/IMG_3799.JPG"
     },
     {
-     "sm": "media/barcelona/024-img-3324-sm.webp",
+     "sm": "media/fluctus-vitae/011-img-3800-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/024-img-3324-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3324.jpeg"
-    },
-    {
-     "sm": "media/barcelona/017-img-3317-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/017-img-3317-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3317.jpeg"
-    },
-    {
-     "sm": "media/barcelona/002-2fd20417-421c-4498-8319-4021c1cf3753-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/002-2fd20417-421c-4498-8319-4021c1cf3753-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 900,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/2FD20417-421C-4498-8319-4021C1CF3753.jpg"
-    },
-    {
-     "sm": "media/barcelona/004-img-3303-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/004-img-3303-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3303.jpeg"
-    },
-    {
-     "sm": "media/barcelona/051-img-3439-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/051-img-3439-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3439.jpeg"
-    },
-    {
-     "sm": "media/barcelona/048-img-3387-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/048-img-3387-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3387.jpeg"
-    },
-    {
-     "sm": "media/barcelona/049-img-3408-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/049-img-3408-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3408.jpeg"
-    },
-    {
-     "sm": "media/barcelona/043-img-3356-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/043-img-3356-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3356.jpeg"
-    },
-    {
-     "sm": "media/barcelona/044-img-3357-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/044-img-3357-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3357.jpeg"
-    },
-    {
-     "sm": "media/barcelona/045-img-3358-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/045-img-3358-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3358.jpeg"
-    },
-    {
-     "sm": "media/barcelona/046-img-3359-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/046-img-3359-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3359.jpeg"
-    },
-    {
-     "sm": "media/barcelona/047-img-3360-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/047-img-3360-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3360.jpeg"
-    },
-    {
-     "sm": "media/barcelona/018-img-3318-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/018-img-3318-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3318.jpeg"
-    },
-    {
-     "sm": "media/barcelona/053-img-3800-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/053-img-3800-lg.webp",
+     "lg": "media/fluctus-vitae/011-img-3800-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
@@ -1372,12 +742,12 @@ window.PORTFOLIO = {
       0.9947,
       1
      ],
-     "source": "projects/barcelona/IMG_3800.JPG"
+     "source": "projects/fluctus vitae/IMG_3800.JPG"
     },
     {
-     "sm": "media/barcelona/038-img-3351-sm.webp",
+     "sm": "media/fluctus-vitae/007-img-3316-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/038-img-3351-lg.webp",
+     "lg": "media/fluctus-vitae/007-img-3316-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -1387,12 +757,12 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3351.jpeg"
+     "source": "projects/fluctus vitae/IMG_3316.jpeg"
     },
     {
-     "sm": "media/barcelona/039-img-3352-sm.webp",
+     "sm": "media/fluctus-vitae/006-img-3309-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/039-img-3352-lg.webp",
+     "lg": "media/fluctus-vitae/006-img-3309-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -1402,12 +772,12 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3352.jpeg"
+     "source": "projects/fluctus vitae/IMG_3309.jpeg"
     },
     {
-     "sm": "media/barcelona/040-img-3353-sm.webp",
+     "sm": "media/fluctus-vitae/008-img-3387-sm.webp",
      "smW": 640,
-     "lg": "media/barcelona/040-img-3353-lg.webp",
+     "lg": "media/fluctus-vitae/008-img-3387-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -1417,52 +787,7 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/barcelona/IMG_3353.jpeg"
-    },
-    {
-     "sm": "media/barcelona/041-img-3354-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/041-img-3354-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3354.jpeg"
-    },
-    {
-     "sm": "media/barcelona/037-img-3349-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/037-img-3349-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3349.jpeg"
-    },
-    {
-     "sm": "media/barcelona/042-img-3355-sm.webp",
-     "smW": 640,
-     "lg": "media/barcelona/042-img-3355-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1200,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/barcelona/IMG_3355.jpeg"
+     "source": "projects/fluctus vitae/IMG_3387.jpeg"
     }
    ],
    "page": {
@@ -1501,6 +826,12 @@ window.PORTFOLIO = {
        161,
        238,
        164
+      ],
+      "crop": [
+       0.0207,
+       0,
+       0.9582,
+       1
       ]
      },
      {
@@ -1510,6 +841,12 @@ window.PORTFOLIO = {
        356,
        238,
        164
+      ],
+      "crop": [
+       0.0195,
+       0,
+       0.9611,
+       1
       ]
      },
      {
@@ -1557,6 +894,12 @@ window.PORTFOLIO = {
        797,
        243,
        162
+      ],
+      "crop": [
+       0,
+       0.1128,
+       1,
+       0.7744
       ]
      },
      {
@@ -1574,281 +917,80 @@ window.PORTFOLIO = {
        1106,
        529,
        396
+      ],
+      "crop": [
+       0.0669,
+       0.0006,
+       0.8661,
+       0.9988
       ]
      }
     ],
     "tiles": [
      {
       "frames": [
-       7,
-       8,
-       9,
-       10,
-       11,
+       7
+      ],
+      "box": [
+       0,
+       0,
+       220
+      ]
+     },
+     {
+      "frames": [
+       8
+      ],
+      "box": [
+       390,
+       175,
+       220
+      ]
+     },
+     {
+      "frames": [
+       9
+      ],
+      "box": [
+       390,
+       316,
+       220
+      ]
+     },
+     {
+      "frames": [
+       10
+      ],
+      "box": [
+       740,
+       480,
+       220
+      ]
+     },
+     {
+      "frames": [
+       11
+      ],
+      "box": [
+       0,
+       660,
+       562
+      ]
+     },
+     {
+      "frames": [
        12
       ],
       "box": [
-       0,
-       0,
-       560
-      ]
-     },
-     {
-      "frames": [
-       13
-      ],
-      "box": [
-       690,
-       60,
-       200
-      ]
-     },
-     {
-      "frames": [
-       14
-      ],
-      "box": [
-       781,
-       250,
-       243
-      ]
-     },
-     {
-      "frames": [
-       15,
-       16
-      ],
-      "box": [
-       48,
-       500,
-       238
-      ]
-     },
-     {
-      "frames": [
-       17,
-       18,
-       19,
-       20,
-       21,
-       22,
-       23,
-       24,
-       25,
-       26,
-       27,
-       28
-      ],
-      "box": [
-       400,
-       500,
-       624
-      ]
-     },
-     {
-      "frames": [
-       29,
-       30
-      ],
-      "box": [
-       48,
-       702,
-       238
-      ]
-     },
-     {
-      "frames": [
-       31
-      ],
-      "box": [
-       100,
-       1040,
-       345
-      ]
-     },
-     {
-      "frames": [
-       32
-      ],
-      "box": [
-       600,
-       1100,
-       376
-      ]
-     },
-     {
-      "frames": [
-       33,
-       34,
-       35,
-       36
-      ],
-      "box": [
-       0,
-       1370,
-       626
-      ]
-     },
-     {
-      "frames": [
-       37
-      ],
-      "box": [
-       781,
-       1420,
-       243
-      ]
-     },
-     {
-      "frames": [
-       38
-      ],
-      "box": [
-       781,
-       1626,
-       243
-      ]
-     },
-     {
-      "frames": [
-       39
-      ],
-      "box": [
-       48,
-       1960,
-       200
-      ]
-     },
-     {
-      "frames": [
-       40
-      ],
-      "box": [
-       300,
-       1910,
-       424
-      ]
-     },
-     {
-      "frames": [
-       41
-      ],
-      "box": [
-       776,
-       1960,
-       200
-      ]
-     },
-     {
-      "frames": [
-       42
-      ],
-      "box": [
-       160,
-       2260,
-       257
-      ]
-     },
-     {
-      "frames": [
-       43
-      ],
-      "box": [
-       495,
-       2220,
-       529
-      ]
-     },
-     {
-      "frames": [
-       44
-      ],
-      "box": [
-       48,
-       2480,
-       180
-      ]
-     },
-     {
-      "frames": [
-       45,
-       46,
-       47,
-       48,
-       49
-      ],
-      "box": [
-       0,
-       2690,
-       580
-      ]
-     },
-     {
-      "frames": [
-       50
-      ],
-      "box": [
-       660,
-       2740,
-       316
-      ]
-     },
-     {
-      "frames": [
-       51
-      ],
-      "box": [
-       640,
-       3040,
-       384
-      ]
-     },
-     {
-      "frames": [
-       52,
-       53
-      ],
-      "box": [
-       48,
-       3190,
-       238
-      ]
-     },
-     {
-      "frames": [
-       54,
-       55
-      ],
-      "box": [
-       310,
-       3190,
-       238
-      ]
-     },
-     {
-      "frames": [
-       56
-      ],
-      "box": [
-       781,
-       3320,
-       243
-      ]
-     },
-     {
-      "frames": [
-       57
-      ],
-      "box": [
-       300,
-       3440,
-       400
+       804,
+       916,
+       220
       ]
      }
     ],
-    "tilesH": 3740
+    "tilesH": 1082
    },
-   "heading": "Fluctus Vitae",
+   "heading": null,
    "text": {
     "es": [
      "Fluctus Vitae es una exposición e instalación artística inmersiva creada en el marco del Barcelona Arts Summer School (BASS). Esta obra multidisciplinar se diseñó como un recorrido interactivo en el que los visitantes experimentan performances e instalaciones inspiradas en los momentos emocionalmente más intensos de la vida.",

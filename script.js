@@ -1031,6 +1031,10 @@ function openPage(item) {
     if (frames.length > 1) bursts.add(fig, [...fig.children]);
   }
 
+  // phones: a small picture without a partner takes the whole width
+  const small = catalogue.querySelectorAll(".board__pic--half");
+  if (small.length % 2) small[small.length - 1].classList.remove("board__pic--half");
+
   detail.gallery.replaceChildren(top, catalogue);
   fillPageText(item);
 }

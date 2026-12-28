@@ -374,10 +374,14 @@ html, body {
 /* ---------- Page (projects in tools/pages.json) ----------
    A board where pictures and texts sit at fixed places (script.js sets --x --y --w in
    % of the board), and the other pictures scattered the same way below it. */
-.detail.is-page { --edge: 4.6875vw; }                 /* the left margin of the board's texts */
+.detail.is-page {
+  --board-w: 82%;                 /* centred, with white at both sides */
+  --catalogue-w: 66%;
+  --edge: 12.8vw;                 /* the title lines up with the board's texts: 9% + 48/1024 of 82% */
+}
 .detail.is-page .detail__head { top: -1px; padding-left: var(--edge); }   /* -1px: no hairline of a photo above it */
 .gallery.gallery--page { columns: auto; padding: 0; }
-.board { position: relative; }
+.board { position: relative; width: var(--board-w); margin: 0 auto; }
 .board__pic,
 .board__text {
   position: absolute;
@@ -389,13 +393,13 @@ html, body {
 .board__pic { overflow: hidden; }
 .board__pic img { position: absolute; max-width: none; cursor: zoom-in; }
 .board__text {
-  font-size: clamp(13px, 1.25vw, 26px);
+  font-size: clamp(12px, 1.1vw, 24px);
   font-weight: 300;
   line-height: 1.55;
 }
 /* a burst: its photos lie on top of each other, one visible at a time */
 .board__pic img:not(.is-on) { visibility: hidden; }
-.board--catalogue { margin: 7vw 0; }
+.board--catalogue { width: var(--catalogue-w); margin: 8vw auto; }
 
 /* ---------- Text + pictures (projects listed in CONFIG.split) ----------
    Two columns under the header: the explanatory text on the left stays put
@@ -602,7 +606,7 @@ html, body {
   .gallery__item { margin-bottom: 16px; }
   .detail.is-split { grid-template-columns: 1fr; }        /* text above the pictures */
   /* the board becomes a column: large pictures edge to edge, small ones two by two */
-  .detail.is-page { --edge: 16px; }
+  .detail.is-page { --edge: 16px; --board-w: 100%; --catalogue-w: 100%; }
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: auto !important; }
   .board__pic, .board__text { position: relative; left: 0; top: 0; width: 100%; grid-column: 1 / -1; }
   .board__pic--half { grid-column: auto; }
