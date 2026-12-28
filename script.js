@@ -43,6 +43,7 @@ const CONFIG = {
   doorFrame: 250,     // ms per drawing of the close door (as in the artist's video)
   penAt: 0.75,         // About: where on the screen (0–1) the pen draws
   penSpeed: 1900,      // About: how fast it draws, in sheet units per second (a drawing is 3508 wide)
+  nudgeAfter: [2, 5],  // About: seconds of calm before the page slides on by itself, once and once more
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
   homeBackAt: 0.07,    // the same for a scroll up on the index: a gentle two-finger swipe is enough
 };
@@ -95,6 +96,7 @@ const srcset = (im) => `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
 const TEXTS = {
   es: {
     catalogue: "Catálogo",
+    keepOn: "sigue deslizando",          // handwritten on the About page: only letters that PEN has
     intro: "Artista multidisciplinar que trabaja con la imagen, el objeto y el espacio. Esta es una selección de proyectos recientes.",
     projects: "Proyectos", about: "Sobre mí", language: "Idioma", home: "Volver al inicio",
     open: (title) => `Abrir ${title}`, close: "Cerrar y volver a los proyectos", closePhoto: "Cerrar la foto",
@@ -104,6 +106,7 @@ const TEXTS = {
   },
   en: {
     catalogue: "Catalogue",
+    keepOn: "keep scrolling",          // handwritten on the About page: only letters that PEN has
     intro: "Multidisciplinary artist working across image, object and space. This is a selection of recent projects.",
     projects: "Projects", about: "About", language: "Language", home: "Back to the start",
     open: (title) => `Open ${title}`, close: "Close, back to the projects", closePhoto: "Close the photo",
@@ -113,6 +116,7 @@ const TEXTS = {
   },
   ca: {
     catalogue: "Catàleg",
+    keepOn: "segueix lliscant",          // handwritten on the About page: only letters that PEN has
     intro: "Artista multidisciplinar que treballa amb la imatge, l'objecte i l'espai. Aquesta és una selecció de projectes recents.",
     projects: "Projectes", about: "Sobre mi", language: "Idioma", home: "Tornar a l'inici",
     open: (title) => `Obrir ${title}`, close: "Tancar i tornar als projectes", closePhoto: "Tancar la foto",
@@ -135,9 +139,7 @@ const store = {                        // private windows may refuse storage
 /* the visitor's last choice, else the first browser language we have, else English */
 let lang = [store.get(), ...(navigator.languages || []).map((l) => l.slice(0, 2).toLowerCase())].find((l) => Object.hasOwn(TEXTS, l)) || "en";
 const t = (k, ...args) => typeof TEXTS[lang][k] === "function" ? TEXTS[lang][k](...args) : TEXTS[lang][k];
-/* the title on the project's own page: the work's name, when it differs from the index */
-const headingOf = (item) => item.heading || titleOf(item);
-const titleOf = (item) => item.about ? t("about") : TITLES[item.id]?.[lang] || item.title;
+const titleOf = (item) => item.about ? t("about") : item.heading || TITLES[item.id]?.[lang] || item.title;
 
 function buildLangSwitch() {
   for (const box of document.querySelectorAll(".lang")) {
@@ -170,13 +172,14 @@ function setLang(l) {
     row.lastElementChild.textContent = titleOf(ITEMS[i]);
     row.setAttribute("aria-label", ITEMS[i].about ? t("about") : t("open", titleOf(ITEMS[i])));
   });
+  about.language();
   const item = state.open;
   if (!item) return;
-  detail.title.textContent = headingOf(item);
+  detail.title.textContent = titleOf(item);
   if (!detail.text.hidden) fillSplitText(item);
   if (item.page) fillPageText(item);
   for (const img of detail.gallery.querySelectorAll("img[data-i]")) {
-    img.alt = t("photo", headingOf(item), +img.dataset.i + 1, item.images.length);
+    img.alt = t("photo", titleOf(item), +img.dataset.i + 1, item.images.length);
   }
 }
 
@@ -428,7 +431,7 @@ for (const el of [index.root, bar]) {
    --------------------------------------------------------------------------- */
 /** Header + body for an item: the about text, a magazine, a polaroid strip or a gallery. */
 function fillDetail(item) {
-  detail.title.textContent = headingOf(item);
+  detail.title.textContent = titleOf(item);
   detail.root.classList.toggle("is-about", !!item.about);
 
   const magazine = !item.about && isMagazine(item);
@@ -616,18 +619,59 @@ detail.gallery.addEventListener("wheel", (e) => {
    6c. ABOUT — three drawings side by side on one long sheet, joined by a red line.
        Scrolling (wheel, swipe, drag, arrow keys) moves the sheet sideways; the pen
        draws the line up to CONFIG.penAt of the screen, and each piece fades in once
-       the pen gets to it. Scrolling back undraws it. DATA.about comes from
+       the pen gets to it. Scrolling back undraws it. If nobody scrolls, the page nudges
+       itself on (twice at most) to show that there is more. DATA.about comes from
        tools/about.json (pieces) and tools/about-line.json (the line).
    --------------------------------------------------------------------------- */
+/* Handwriting for the note next to the line: each letter as pen strokes (baseline y = 0,
+   small letters 10 high) and the room it takes. "→" is the arrow after the words. */
+const PEN = {
+  a: [11, "M8-8.5C6-10.8 .5-10 .4-4.6C.3 .8 6 1 8-4L8.2-9C8-5 7.8-.5 10.5-.2"],
+  c: [9.5, "M8-8C6-11 .5-9.8 .4-4.6C.3 .8 6 1 8.6-2"],
+  d: [11.5, "M8-8C6-10.8 .5-10 .4-4.6C.3 .8 6.2 1 8-4L8.8-18C8.2-10 7.8-.8 10.6-.2"],
+  e: [9.5, "M.8-4.8C4-4.6 8-5.6 7.6-8C7.2-10.8 .6-10.6 .5-4.6C.4 .9 6 .8 8.8-2"],
+  g: [11, "M8-8.5C6-10.8 .5-10 .4-4.8C.3 .2 6 .6 8-4L8.3-9C8.4-2 8.6 4 7 6.4C5 9 .5 8 .6 5.4C1 3 6 2 10.4-.6"],
+  i: [4.6, "M1-9.2C.8-5 .4-.4 3.4-.2", "M1.4-13.6L1.7-13.2"],
+  k: [9.4, "M1.4-18C1-11 .7-5 .6 0", "M7.4-9.6C5-7.4 3-6 .9-4.8C3.6-4.2 5.4-.6 8.6-.2"],
+  l: [5, "M1.6-18C1.1-11 0-.4 3.6-.2"],
+  n: [10.6, "M.6-9.4C.9-6 .8-3 .7 0C1-6 3.6-10 6-9.4C9-8.4 6.6-.4 9.8-.2"],
+  o: [10, "M5-9.4C1.6-10 .3-7 .4-4.4C.6 1.2 8.4 1.2 8.6-4.8C8.7-8.6 6.4-10 4-9.2"],
+  p: [10.4, "M.8-9.4C1.2-3 .9 3 .7 8", "M1-6C2.6-10.6 8.8-11 8.9-5.4C9 .4 3 1.2 1-2"],
+  r: [7, "M.6-9.4C1-6 .8-3 .7 0C.8-5.6 3-9.8 6.4-9"],
+  s: [8.2, "M6.6-8.6C4.6-10.6 .8-9.6 1-7.2C1.2-4.8 7-5.4 6.9-2.4C6.8 .6 2 .8 .2-1.4"],
+  t: [6.6, "M2.6-15C2.2-9 1-.4 5.2-.6", "M-.4-9.6C2-9.8 4-9.8 6-10.2"],
+  u: [10.8, "M.7-9.4C.4-5 .2 0 3.6-.1C6.4-.2 7.4-5 7.6-9.4C7.4-5 7.4-.4 10-.2"],
+  x: [9, "M.4-9.4C3-6.6 5-2.6 8-.1", "M7.6-9.6C5-6.6 2.6-3 .2 0"],
+  z: [9.2, "M.6-9C3-9.4 5.4-9.4 7.4-9.2C5-6 2.6-3 .5-.4C3-.8 5.6-.6 8-.4"],
+  " ": [7],
+  "→": [23, "M0-4.6C6-6.2 14-6 22-5", "M16.4-10C18.4-8 20.4-6.2 22-5C20-3.4 18-1.6 16.6 .6"]
+};
+
 const about = (() => {
   const box = detail.about, sheet = $("about-sheet"), art = DATA.about;
   const SVG = "http://www.w3.org/2000/svg";
   const paths = [];                 // { el, from, len }: from = length of the line before it
-  const pieces = [];                // { el, at }: shows once the pen is at x = at
+  const pieces = [];                // { el, x, w }: see showsAt
   const track = [];                 // the whole line as { s, x }: x = furthest right after length s
   let on = false, drawn = 0, total = 0, x = 0, to = 0, gliding = false;
 
   const max = () => Math.max(0, box.scrollWidth - box.clientWidth);
+  const view = () => (box.clientWidth / box.clientHeight) * art.h;       // width of the screen, in sheet units
+  const penStart = () => Math.min(view() * CONFIG.penAt, art.w);         // where the pen waits before any scroll
+  /** The pen's x at which a piece fades in: a third into it, sooner on narrow screens. */
+  const showsAt = ({ x: left, w }) => left + Math.min(w * 0.35, view() * 0.12);
+
+  // the still page (reduced motion) has no nudge: a small arrow says there is more
+  let hint = null;
+  if (art && reducedMotion) {
+    hint = document.createElement("span");
+    hint.className = "about__hint";
+    hint.textContent = "→";
+    hint.setAttribute("aria-hidden", "true");
+    hint.hidden = true;
+    detail.root.append(hint);
+    box.addEventListener("scroll", () => { if (box.scrollLeft > 20) hint.hidden = true; });
+  }
 
   /** Value of `out` where `by` reaches v, along the track (both only ever grow). */
   function look(v, by, out) {
@@ -679,7 +723,7 @@ const about = (() => {
         el.decoding = "async";
         imgs.push([el, p]);
       }
-      pieces.push({ el, at: p.x + p.w * 0.35 });
+      pieces.push({ el, x: p.x, w: p.w });
       sheet.append(el);
     }
     sheet.append(svgs.under, svgs.over);
@@ -702,15 +746,94 @@ const about = (() => {
       el.style.strokeDashoffset = len - part;
     }
     const pen = look(s, "s", "x");
-    for (const { el, at } of pieces) el.classList.toggle("is-in", pen >= at);
+    for (const p of pieces) p.el.classList.toggle("is-in", pen >= showsAt(p));
   }
 
   /** How much of the line belongs on screen at this scroll position: all of it at the end. */
   function wanted() {
-    const m = max(), view = (box.clientWidth / box.clientHeight) * art.h;
+    const m = max(), start = penStart();
     const p = m ? clamp(box.scrollLeft / m, 0, 1) : 1;
-    const start = Math.min(view * CONFIG.penAt, art.w);
     return look(start + (art.w - start) * p, "x", "s");
+  }
+
+  /* the nudge: once the pen rests and nobody has touched anything, the page slides on
+     slowly until the next piece shows; then a second, smaller push. Any input ends it. */
+  const nudge = { done: 0, wait: null, tween: null };
+  function stopNudge() {
+    nudge.done = CONFIG.nudgeAfter.length;
+    nudge.wait?.kill();
+    nudge.tween?.kill();
+    nudge.wait = nudge.tween = null;
+    if (note.on) clearNote(0.6);                       // understood: the drawing is clean again
+  }
+  function push() {
+    nudge.wait = null;
+    const px = box.clientHeight / art.h, start = penStart(), pen = look(drawn, "s", "x");
+    let by = view() * 0.15;                            // the second push
+    if (nudge.done++ === 0) {                          // the first: as far as the next piece needs
+      const next = Math.min(...pieces.map(showsAt).filter((at) => at > pen));
+      const need = Number.isFinite(next) ? ((next + 60 - start) / (art.w - start)) * (max() / px) : 0;
+      by = clamp(need, view() * 0.12, view() * 0.6);
+    }
+    const slide = { x: box.scrollLeft };
+    nudge.tween = gsap.to(slide, {
+      x: Math.min(slide.x + by * px, max()), duration: 2.6, ease: "sine.inOut",
+      onUpdate: () => { box.scrollLeft = slide.x; },
+      onComplete: () => { nudge.tween = null; if (nudge.done === 1) writeNote(); }
+    });
+  }
+
+  /* "keep scrolling", written by the pen next to the line after the first nudge. Two empty
+     places on the first drawing: over the dip of the line, or under the girl's photo (narrow
+     screens). x, y = where the words begin (their baseline), w = room for them. */
+  const SPOTS = [{ x: 2570, y: 1600, w: 1000 }, { x: 930, y: 1745, w: 880 }];
+  const note = { svg: null, tl: null, on: false };
+  function clearNote(fade = 0) {
+    note.on = false;
+    note.tl?.kill();
+    note.tl = null;
+    if (!note.svg) return;
+    const old = note.svg;
+    note.svg = null;
+    gsap.to(old, { autoAlpha: 0, duration: fade, onComplete: () => old.remove() });
+  }
+  function writeNote(instant = false) {
+    clearNote();
+    const left = (box.scrollLeft / box.clientHeight) * art.h;
+    const spot = SPOTS.find((p) => p.x > left && p.x + p.w < left + view());
+    if (!spot) return;
+    const strokes = [];
+    let at = 0;
+    [...`${t("keepOn")} →`].forEach((ch, i) => {
+      const [room, ...ds] = PEN[ch] || PEN[" "];
+      const up = (((i * 7) % 5) - 2) * 0.3, turn = ((i * 3) % 5) - 2;     // not perfectly even: a hand
+      for (const d of ds) strokes.push({ d, where: `translate(${at.toFixed(1)} ${up}) rotate(${turn})` });
+      at += room + 1;
+    });
+    const size = Math.min(3.6, spot.w / at);
+    const svg = document.createElementNS(SVG, "svg"), g = document.createElementNS(SVG, "g");
+    svg.setAttribute("viewBox", `0 0 ${art.w} ${art.h}`);
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("about__line", "about__line--note");
+    g.setAttribute("transform", `translate(${spot.x} ${spot.y}) rotate(-2) scale(${size})`);
+    g.setAttribute("stroke-width", (art.line.width * 0.7) / size);       // thinner than the line: close together, thick strokes look darker
+    svg.append(g);
+    sheet.append(svg);
+    note.svg = svg;
+    note.on = true;
+    if (!instant) note.tl = gsap.timeline();
+    for (const { d, where } of strokes) {
+      const el = document.createElementNS(SVG, "path");
+      el.setAttribute("d", d);
+      el.setAttribute("transform", where);
+      g.append(el);
+      if (instant) continue;
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = `${len} ${len}`;
+      el.style.visibility = "hidden";                                    // round ends would leave a dot
+      note.tl.set(el, { visibility: "visible" })
+        .fromTo(el, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.012 + len / 800, ease: "sine.inOut" });
+    }
   }
 
   gsap.ticker.add((time, dt) => {
@@ -722,13 +845,17 @@ const about = (() => {
       box.scrollLeft = x;
     }
     const gap = wanted() - drawn, far = Math.abs(gap);
-    if (far < 0.5) return;
+    if (far < 0.5) {
+      if (!nudge.wait && !nudge.tween && nudge.done < CONFIG.nudgeAfter.length) nudge.wait = gsap.delayedCall(CONFIG.nudgeAfter[nudge.done], push);
+      return;
+    }
     // a steady hand: constant speed, quicker when far behind, slowing down to stop
     const speed = Math.min(Math.max(CONFIG.penSpeed, far * 2.5), far * 7 + 40);
     render(drawn + Math.sign(gap) * Math.min(far, speed * dt));
   });
 
   function glide(by) {
+    stopNudge();
     if (!gliding) x = to = box.scrollLeft;
     to = clamp(to + by, 0, max());
     if (reducedMotion) { box.scrollLeft = to; return; }
@@ -746,6 +873,7 @@ const about = (() => {
   const drag = { id: null, last: 0, t: 0, vel: 0 };
   const along = (e) => e.pointerType === "mouse" ? e.clientX : e.clientY;
   box.addEventListener("pointerdown", (e) => {
+    stopNudge();
     if (e.button > 0 || drag.id !== null) return;
     gliding = false;
     Object.assign(drag, { id: e.pointerId, last: along(e), t: e.timeStamp, vel: 0 });
@@ -774,12 +902,17 @@ const about = (() => {
     open() {
       if (!art) return;
       gliding = false;
+      stopNudge();
+      clearNote();
+      nudge.done = 0;
+      if (hint) hint.hidden = false;
       box.scrollLeft = 0;
       render(reducedMotion ? total : 0);
       gsap.delayedCall(0.6, () => { on = !!state.open?.about && !reducedMotion; });
     },
-    close() { on = gliding = false; },
-    resize() { gliding = false; },                   // the pen catches up by itself
+    close() { on = gliding = false; stopNudge(); if (hint) hint.hidden = true; },
+    resize() { gliding = false; if (note.on) writeNote(true); },   // the pen catches up by itself
+    language() { if (note.on) writeNote(true); },
     key(e) {
       const step = { ArrowRight: 0.3, ArrowDown: 0.3, ArrowLeft: -0.3, ArrowUp: -0.3, PageDown: 0.8, PageUp: -0.8, " ": 0.8, Home: -1e4, End: 1e4 }[e.key];
       if (!step || e.ctrlKey || e.altKey || e.metaKey || (e.key === " " && e.target.closest("button"))) return;
@@ -868,7 +1001,7 @@ function openPage(item) {
       img.src = im.lg;
       img.width = im.w;
       img.height = im.h;
-      img.alt = t("photo", headingOf(item), i + 1, item.images.length);
+      img.alt = t("photo", titleOf(item), i + 1, item.images.length);
       img.dataset.i = i;
       img.classList.toggle("is-on", k === 0);
       Object.assign(img.style, {                       // a crop: the photo is larger than its frame

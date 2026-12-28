@@ -281,6 +281,7 @@ html, body {
 }
 .about__line--under { z-index: 1; }   /* passes behind the photos */
 .about__line--over  { z-index: 3; }
+.about__line--note  { z-index: 4; }   /* the handwritten "keep scrolling" */
 .about__piece {
   position: absolute;
   z-index: 2;
@@ -291,6 +292,18 @@ html, body {
 .about__piece.is-in { opacity: 1; }
 .about__piece--empty { background: #ececec; outline: 1px solid #fff; }                       /* its file has not arrived yet */
 .about__piece--empty.about__piece--top { background: rgba(0, 0, 0, 0.1); }
+/* reduced motion only: the page does not nudge itself, so an arrow points on */
+.about__hint {
+  position: absolute;
+  right: var(--pad);
+  bottom: 24px;
+  z-index: 1;
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1;
+  pointer-events: none;
+}
+.about__hint[hidden] { display: none; }
 /* no title on this page: only the door, floating over the top right corner */
 .detail.is-about .detail__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .detail.is-about .detail__head { height: 0; padding-top: 0; padding-bottom: 0; align-items: flex-start; }

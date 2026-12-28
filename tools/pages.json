@@ -1,7 +1,7 @@
 {
   "_help": [
     "Projects with their own page: a composition of pictures and texts, then a catalogue with all the other pictures.",
-    "Key: folder name inside projects/. heading = title at the top of the page (the index keeps the folder name).",
+    "Key: folder name inside projects/. heading = its title, in the index and on the page (instead of the folder name).",
     "board = the composition: size [width, height] and its items in reading order (also the order on phones).",
     "Pictures: file (name without extension), box [x, y, width, height]; crop [x, y, width, height] in fractions of the picture.",
     "Texts: text = paragraph number (from 0) of text.es.txt / text.en.txt / text.ca.txt, box [x, y, width].",
