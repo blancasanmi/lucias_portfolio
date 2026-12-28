@@ -475,23 +475,26 @@ function fillDetail(item) {
     img.height = im.h;
     img.alt = t("photo", titleOf(item), k + 1, item.images.length);
     img.dataset.i = k;                    // lightbox: which photo this is (clones keep it)
-    img.loading = k < 6 ? "eager" : "lazy";
+    img.loading = strip || k < 6 ? "eager" : "lazy";   // the strip moves: no empty cards sliding in
     img.decoding = "async";
     fig.appendChild(img);
     return fig;
   }));
   detail.gallery.scrollLeft = 0;
-  stripState.x = 0;
+  stripState.period = 0;                            // the ticker places it at the first card
+  stripState.touching = false;
+  stripState.pauseUntil = 0;
   stripState.on = strip && !reducedMotion;
-  // endless strip: a second copy follows the first, and the scroll wraps by one copy
+  // endless strip, both ways: a copy before and a copy after, and the scroll stays around the middle one
   if (stripState.on) {
-    const copies = [...detail.gallery.children].map((f) => {
+    const cards = [...detail.gallery.children];
+    const copy = () => cards.map((f) => {
       const c = f.cloneNode(true);
       c.setAttribute("aria-hidden", "true");
-      c.querySelector("img").loading = "lazy";
       return c;
     });
-    detail.gallery.append(...copies);
+    detail.gallery.prepend(...copy());
+    detail.gallery.append(...copy());
   }
 }
 
@@ -588,23 +591,59 @@ function setupDoor(button) {
 }
 const detailDoor = setupDoor(detail.close);
 
-/* polaroid strip drift: moves on its own, pauses briefly while the user scrolls */
-const stripState = { on: false, x: 0, pauseUntil: 0 };
+/* a photo that failed to load (a dropped connection) tries again, up to three times */
+detail.gallery.addEventListener("error", (e) => {
+  const img = e.target;
+  const tries = Number(img.dataset.tries || 0);
+  if (img.tagName !== "IMG" || tries >= 3) return;
+  img.dataset.tries = tries + 1;
+  setTimeout(() => { if (img.isConnected) img.src = img.src; }, 600 * (tries + 1));
+}, true);
+
+/* polaroid strip drift: moves on its own and waits while the visitor scrolls, for as long as
+   the strip keeps moving (a finger down, a swipe still gliding) and 1.6 s more.
+   x = position, seen = where the strip was left: if it is elsewhere, the visitor moved it. */
+const stripState = { on: false, x: 0, seen: 0, period: 0, movedAt: 0, touching: false, pauseUntil: 0 };
 gsap.ticker.add((time, dt) => {
   if (!stripState.on || !state.open || lb.open) return;
-  const g = detail.gallery;
-  const n = g.children.length / 2;
+  const s = stripState, g = detail.gallery, now = performance.now();
+  const n = g.children.length / 3;
   if (!n) return;
-  const period = g.children[n].offsetLeft - g.children[0].offsetLeft;   // width of one copy
+  const period = g.children[n].getBoundingClientRect().left - g.children[0].getBoundingClientRect().left;
   if (period <= 0) return;
-  if (performance.now() < stripState.pauseUntil) stripState.x = g.scrollLeft;
-  else stripState.x += (CONFIG.stripSpeed * Math.min(dt, 50)) / 1000;
-  if (stripState.x >= period) stripState.x -= period;
-  if (stripState.x < 0) stripState.x += period;
-  if (Math.abs(g.scrollLeft - stripState.x) > 0.5) g.scrollLeft = stripState.x;
+  const put = (x) => { s.x = x; g.scrollLeft = x; s.seen = g.scrollLeft; };
+  if (Math.abs(period - s.period) > 2) {            // just opened, or the window changed size
+    put(s.period ? (s.x / s.period) * period : period);
+    s.period = period;
+    return;
+  }
+  const at = g.scrollLeft;
+  if (Math.abs(at - s.seen) > 1) {
+    s.x = s.seen = at;
+    s.movedAt = now;
+    pauseStrip();
+  }
+  // back to the middle copy: it looks the same there. Not during a swipe (it would stop the
+  // glide), unless the strip is about to run out.
+  const still = !s.touching && now - s.movedAt > 120;
+  const end = at < 2 || at > g.scrollWidth - g.clientWidth - 2;
+  if (still || end) {
+    if (s.x < period * 0.5) put(s.x + period);
+    else if (s.x >= period * 1.5) put(s.x - period);
+  }
+  if (s.touching || now < s.pauseUntil) return;
+  s.x += (CONFIG.stripSpeed * Math.min(dt, 50)) / 1000;
+  if (Math.abs(g.scrollLeft - s.x) > 0.5) put(s.x);
 });
 const pauseStrip = () => { stripState.pauseUntil = performance.now() + 1600; };
-["pointerdown", "touchstart"].forEach((t) => detail.gallery.addEventListener(t, pauseStrip, { passive: true }));
+detail.gallery.addEventListener("pointerdown", pauseStrip, { passive: true });
+detail.gallery.addEventListener("touchstart", () => { stripState.touching = true; }, { passive: true });
+["touchend", "touchcancel"].forEach((type) => window.addEventListener(type, (e) => {
+  if (!stripState.touching || e.touches.length) return;
+  stripState.touching = false;
+  stripState.movedAt = performance.now();           // it may go on gliding
+  pauseStrip();
+}, { passive: true }));
 
 /* polaroid strip: the wheel (and trackpad's vertical swipe) scrolls it sideways */
 detail.gallery.addEventListener("wheel", (e) => {
@@ -612,7 +651,12 @@ detail.gallery.addEventListener("wheel", (e) => {
   pauseStrip();
   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;   // already horizontal
   e.preventDefault();
-  detail.gallery.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1);
+  const by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1);
+  const p = stripState.on ? stripState.period : 0;
+  let x = detail.gallery.scrollLeft + by;
+  if (p && x < p * 0.5) x += p;                     // the wheel has no glide to lose: hop at once
+  else if (p && x >= p * 1.5) x -= p;
+  detail.gallery.scrollLeft = x;
 }, { passive: false });
 
 /* ---------------------------------------------------------------------------

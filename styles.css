@@ -10,6 +10,13 @@
   --rose: #f495c7;                /* the home sheet only (pink, asked for) */
   --line: 1px solid var(--ink);
   --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+  /* the voice of the home sentence, shared by every title and text */
+  --voice-size: clamp(20px, 2.1vw, 32px);
+  --voice-weight: 300;
+  --voice-track: -0.01em;
+  /* its small labels (home footer), shared by the counters */
+  --label-size: 10px;
+  --label-track: 0.14em;
   --bar-h: 60px;                  /* the detail view starts below the header */
   --door-h: 72px;                 /* the close button (a door) */
   --door-x: 72px;                 /* its distance from the right edge of the screen */
@@ -126,17 +133,17 @@ html, body {
 .home__about {
   max-width: 30ch;
   margin: 0 0 clamp(16px, 3vh, 32px);
-  font-size: clamp(20px, 2.1vw, 32px);
-  font-weight: 300;
+  font-size: var(--voice-size);
+  font-weight: var(--voice-weight);
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--voice-track);
 }
 .home__foot {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
   text-transform: uppercase;
 }
 .home__foot > span { opacity: 0.55; }
@@ -333,7 +340,7 @@ html, body {
   padding: 10px 24px;
   background: var(--paper);
 }
-.detail__title { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
+.detail__title { margin: 0; font-size: var(--voice-size); font-weight: var(--voice-weight); letter-spacing: var(--voice-track); line-height: 1.25; }
 
 /* the way out: the artist's door animation, 7 drawings side by side (tools/door.py);
    script.js (section 6b) picks the drawing with --f. */
@@ -394,8 +401,9 @@ html, body {
 .board__pic img { position: absolute; max-width: none; cursor: zoom-in; }
 .board__text {
   font-size: clamp(12px, 1.1vw, 24px);
-  font-weight: 300;
-  line-height: 1.55;
+  font-weight: var(--voice-weight);
+  letter-spacing: var(--voice-track);
+  line-height: 1.5;
 }
 /* a burst: its photos lie on top of each other, one visible at a time */
 .board__pic img:not(.is-on) { visibility: hidden; }
@@ -418,8 +426,9 @@ html, body {
   max-width: 40ch;
   padding: 24px 24px 24px 24px;
   font-size: 15px;
-  line-height: 1.7;
-  font-weight: 300;
+  line-height: 1.5;
+  font-weight: var(--voice-weight);
+  letter-spacing: var(--voice-track);
 }
 .split__text p { margin: 0 0 1em; }
 .detail.is-split .gallery { columns: 2 220px; }
@@ -523,8 +532,8 @@ html, body {
   justify-content: center;
   gap: 28px;
   padding: 0 24px 18px;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
   text-transform: uppercase;
 }
 .magazine__count { min-width: 64px; text-align: center; opacity: 0.55; font-variant-numeric: tabular-nums; }
@@ -578,8 +587,8 @@ html, body {
   right: 0;
   bottom: 14px;
   text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
   opacity: 0.55;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -596,7 +605,7 @@ html, body {
   .home__slides { border-right: 0; border-bottom: var(--line); }
   .home__info { padding: 14px var(--pad) 16px; }
   .home__pic { max-height: 28vh; }
-  .home__about { font-size: 18px; }
+  :root { --voice-size: 18px; }
   .bar { padding: 16px var(--pad); }
   .index__list { --step: 0.7em; }
   .index__row { gap: 1em; }
