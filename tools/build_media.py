@@ -14,16 +14,20 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 INTRO_DIR = ROOT / "intro_pic"
 SLIDES_DIR = INTRO_DIR / "random portfolio"   # the left half of the home page, one per second
 PROJECTS_DIR = ROOT / "projects"
-ABOUT_DIR = PROJECTS_DIR / "about"    # the About collage: about.png + about-phone.png
+ABOUT_DIR = PROJECTS_DIR / "about"    # the pieces of the About page (placed by tools/about.json)
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
 ROTATIONS_JSON = ROOT / "tools" / "rotations.json"   # manual fixes for sideways pixels
+PAGES_JSON = ROOT / "tools" / "pages.json"           # projects with their own page: composition + catalogue
+ABOUT_JSON = ROOT / "tools" / "about.json"           # About page: which piece goes where
+ABOUT_LINE_JSON = ROOT / "tools" / "about-line.json" # About page: the red line (tools/about_line.py)
+INK = (167, 0, 24)                                   # the red of her drawings
 PROJECTS_JSON = ROOT / "tools" / "projects.json"     # order of the projects in the index
 
 
@@ -48,6 +52,7 @@ ORDER_JSON = ROOT / "tools" / "order.json"
 ORDER = {key(k): v for k, v in json.loads(ORDER_JSON.read_text(encoding="utf-8")).items()} if ORDER_JSON.exists() else {}
 # order of the projects in the index: a list of folder names; folders not listed follow
 PROJECT_ORDER = [key(n) for n in json.loads(PROJECTS_JSON.read_text(encoding="utf-8")).get("order", [])] if PROJECTS_JSON.exists() else []
+PAGES = {key(k): v for k, v in json.loads(PAGES_JSON.read_text(encoding="utf-8")).items() if not k.startswith("_")} if PAGES_JSON.exists() else {}
 # exact quarter turns, no resampling (PIL's ROTATE_90 is counter-clockwise)
 TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
 
@@ -215,45 +220,107 @@ def export(src: Path, dest_dir: Path, stem: str, written: set, trim=False):
     }
 
 
-def export_about(src: Path, widths, written: set):
-    """The About collage, its white margins cropped, at two widths (sharper than the
-    photos: it contains handwriting). None if the file is missing."""
-    if not src.is_file():
+def export_about(written: set):
+    """The About page (tools/about.json): its pieces as web images, plus the red line as vector
+    paths (tools/about-line.json). A piece whose file is missing keeps its place, without images."""
+    if not (ABOUT_JSON.exists() and ABOUT_LINE_JSON.exists()):
         return None
-    outs = {k: MEDIA_DIR / "about" / f"{slugify(src.stem)}-{k}.webp" for k in widths}
-    written.update(outs.values())
-    if not all(p.exists() and p.stat().st_mtime >= src.stat().st_mtime for p in outs.values()):
-        with Image.open(src) as im:
-            im = im.convert("RGBA")
-            flat = Image.new("RGBA", im.size, "white")
-            flat.alpha_composite(im)
-            im = flat.convert("RGB")
-        ink = ImageChops.invert(im.convert("L")).point(lambda v: 255 if v > 12 else 0)
-        x0, y0, x1, y1 = ink.getbbox() or (0, 0, *im.size)
-        m = 16
-        im = im.crop((max(0, x0 - m), max(0, y0 - m), min(im.width, x1 + m), min(im.height, y1 + m)))
-        outs["lg"].parent.mkdir(parents=True, exist_ok=True)
-        for k, w in widths.items():
-            w = min(w, im.width)
-            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(outs[k], "WEBP", quality=88, method=6)
-    size = {}
-    for k, p in outs.items():
-        with Image.open(p) as im:
-            size[k] = im.size
+    conf = json.loads(ABOUT_JSON.read_text(encoding="utf-8"))
+    line = json.loads(ABOUT_LINE_JSON.read_text(encoding="utf-8"))
+    files = [f for f in ABOUT_DIR.iterdir() if f.suffix.lower() in IMAGE_EXT] if ABOUT_DIR.is_dir() else []
+    sheet_w, sheet_h = conf["sheet"]
     rel = lambda p: p.relative_to(ROOT).as_posix()
-    return {"sm": rel(outs["sm"]), "smW": size["sm"][0], "lg": rel(outs["lg"]), "lgW": size["lg"][0],
-            "w": size["lg"][0], "h": size["lg"][1], "source": rel(src)}
+    pieces = []
+    for piece in conf["pieces"]:
+        x, y, w, h = piece["box"]
+        rec = {"id": piece["id"], "layer": piece["layer"], "ink": bool(piece.get("ink")),
+               "x": x + piece["sheet"] * sheet_w, "y": y, "w": w, "h": h}
+        pieces.append(rec)
+        src = next((f for f in files if key(piece["file"]) in (key(f.name), key(f.stem))), None)
+        if not src:
+            print(f"  about: no file for '{piece['id']}' yet ({piece['file']}), left as an empty box")
+            continue
+        outs = {k: MEDIA_DIR / "about" / f"{piece['id']}-{k}.webp" for k in ("sm", "lg")}
+        written.update(outs.values())
+        newest = max(p.stat().st_mtime for p in (src, ABOUT_JSON, ABOUT_LINE_JSON))
+        if not all(p.exists() and p.stat().st_mtime >= newest for p in outs.values()):
+            with Image.open(src) as im:
+                im = ImageOps.exif_transpose(im).convert("RGBA")
+            if "crop" in piece:
+                im = im.crop(piece["crop"])
+            if piece.get("without_line"):      # the page draws the long line itself
+                cx, cy = piece["crop"][:2]
+                ImageDraw.Draw(im).line([(px - cx, py - cy) for px, py in line["cathedral"]],
+                                        fill="white", width=10, joint="curve")
+            if piece.get("ink"):               # red on white -> red on transparent
+                alpha = im.getchannel("A")
+                shade = ImageChops.invert(im.getchannel("G"))
+                im = Image.new("RGBA", im.size, INK)
+                im.putalpha(ImageChops.multiply(shade, alpha))
+            elif im.getchannel("A").getextrema()[0] == 255:
+                im = im.convert("RGB")
+            outs["lg"].parent.mkdir(parents=True, exist_ok=True)
+            for k, width in {"sm": w // 2, "lg": w}.items():   # the box at 1240 px tall sheets, x1 and x2
+                width = min(width, im.width)
+                im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(
+                    outs[k], "WEBP", quality=86, method=6)
+        for k, p in outs.items():
+            with Image.open(p) as im:
+                rec[k], rec[k + "W"] = rel(p), im.width
+    return {"w": sheet_w * 3, "h": sheet_h, "pieces": pieces, "line": {"width": line["width"], "paths": line["paths"]}}
+
+
+def layout_page(conf, images):
+    """A project with its own page (tools/pages.json). Returns its images in page order
+    (composition, then catalogue: the order of the lightbox) and the layout, which points at
+    them by number: board = pictures and texts with their boxes, tiles = the catalogue (frames: more than one = a burst)."""
+    by_name = {key(Path(im["source"]).stem): im for im in images}
+    ordered, items = [], []
+
+    def take(name):
+        im = by_name.pop(key(name), None)
+        if im is None:
+            print(f"  page: no picture called '{name}', left out")
+            return None
+        ordered.append(im)
+        return len(ordered) - 1
+
+    for it in conf["board"]["items"]:
+        if "text" in it:
+            items.append(it)
+            continue
+        i = take(it["file"])
+        if i is not None:
+            items.append({"i": i, **{k: it[k] for k in ("box", "crop") if k in it}})
+    burst_of = {key(n): b for b in conf.get("bursts", []) for n in b}
+    width, tiles, bottom = conf["board"]["size"][0], [], 0
+
+    def add(name, box):
+        nonlocal bottom
+        frames = [i for i in (take(n) for n in burst_of.get(key(name), [name])) if i is not None]
+        if frames:
+            first = ordered[frames[0]]
+            tiles.append({"frames": frames, "box": box})
+            bottom = max(bottom, box[1] + round(box[2] * first["h"] / first["w"]))
+
+    for it in conf.get("catalogue", []):
+        add(it["file"], it["box"])
+    row_y, n = bottom + 40, 0
+    for name in list(by_name):                # pictures without a place yet: three per row at the end
+        if name in by_name:                   # not used by an earlier burst
+            if n and n % 3 == 0:
+                row_y = bottom + 24
+            add(name, [48 + n % 3 * 317, row_y, 293])
+            n += 1
+    return ordered, {"size": conf["board"]["size"], "items": items, "tiles": tiles, "tilesH": bottom}
 
 
 def main():
     written = set()
     data = {"about": None, "introPics": [], "slides": [], "projects": []}
 
-    # projects/about/ is not a project: the artist's collage for the (00) page
-    wide = export_about(ABOUT_DIR / "about.png", {"sm": 1200, "lg": 2200}, written)
-    if wide:
-        phone = export_about(ABOUT_DIR / "about-phone.png", {"sm": 800, "lg": 1600}, written)
-        data["about"] = {"wide": wide, "phone": phone or wide}
+    # projects/about/ is not a project: the pieces of the (00) page
+    data["about"] = export_about(written)
 
     if INTRO_DIR.is_dir():
         # the home picture loops through all of them (black frame trimmed off)
@@ -287,6 +354,12 @@ def main():
             # card cover: the COVER file, wherever order.json puts it
             cover = next((i for i, im in enumerate(images) if Path(im["source"]).stem.lower() == "cover"), 0)
             project = {"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images}
+            conf = PAGES.get(key(folder.name))
+            if conf:
+                cover_im = images[cover]
+                project["images"], project["page"] = layout_page(conf, images)
+                project["cover"] = project["images"].index(cover_im)
+                project["heading"] = conf.get("heading")
             # optional explanatory text (text + pictures projects), UTF-8, a blank line starts a
             # new paragraph: text.es.txt / text.en.txt / text.ca.txt, and text.txt (or texto.txt)
             # for the languages without their own

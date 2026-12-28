@@ -1,0 +1,26 @@
+{
+  "_help": [
+    "The About page: three sheets of 3508 x 2480 px side by side (girl, landscape, cathedral).",
+    "pieces: file = name inside projects/about/ (any case; with or without extension); sheet = 0, 1 or 2;",
+    "box = [x, y, width, height] on its sheet. A piece whose file is missing shows as an empty grey box:",
+    "add the file with that name and run python tools/build_media.py.",
+    "crop = [x0, y0, x1, y1], the part of the file to use, in its own px. ink: true = red line drawing on white,",
+    "exported with a transparent background. without_line: true = the long red line crosses it, so it is wiped out here",
+    "(the page draws it). layer: 'under' = below the red line, 'photo' = covers the part of the line",
+    "that passes behind it, 'top' = above everything. Same layer: the later piece is on top."
+  ],
+  "sheet": [3508, 2480],
+  "pieces": [
+    { "id": "map", "file": "Captura de Pantalla 2026-12-27 a las 12.56.10.PNG", "sheet": 0, "layer": "photo", "box": [1396, 377, 1251, 899] },
+    { "id": "girl", "file": "IMG_0647.jpg", "sheet": 0, "layer": "photo", "box": [465, 161, 1025, 1392] },
+    { "id": "bear", "file": "Ilustración_sin_título (6).png", "sheet": 0, "layer": "top", "ink": true, "crop": [2522, 124, 2942, 678], "box": [2522, 124, 420, 554] },
+
+    { "id": "sea", "file": "Ilustración_sin_título (3).png", "sheet": 1, "layer": "photo", "crop": [876, 934, 3033, 1858], "box": [876, 934, 2157, 924] },
+    { "id": "heads", "file": "Ilustración_sin_título (2).png", "sheet": 1, "layer": "photo", "crop": [653, 263, 1169, 1619], "box": [653, 263, 516, 1356] },
+    { "id": "city", "file": "Untitled-5 01 Artboard 1.png", "sheet": 1, "layer": "photo", "crop": [17, 309, 515, 646], "box": [1456, 149, 1759, 1190] },
+    { "id": "chair", "file": "Ilustración_sin_título (7).png", "sheet": 1, "layer": "top", "ink": true, "crop": [2790, 752, 3336, 1524], "box": [2790, 752, 546, 772] },
+
+    { "id": "cathedral", "file": "Ilustración_sin_título (5).png", "sheet": 2, "layer": "photo", "crop": [1026, 1088, 2080, 1563], "box": [1026, 1088, 1054, 475] },
+    { "id": "arches", "file": "Ilustración_sin_título (4).png", "sheet": 2, "layer": "top", "ink": true, "without_line": true, "crop": [390, 490, 1380, 1230], "box": [390, 490, 990, 740] }
+  ]
+}

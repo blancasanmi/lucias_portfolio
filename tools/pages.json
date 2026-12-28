@@ -1,0 +1,66 @@
+{
+  "_help": [
+    "Projects with their own page: a composition of pictures and texts, then a catalogue with all the other pictures.",
+    "Key: folder name inside projects/. heading = title at the top of the page (the index keeps the folder name).",
+    "board = the composition: size [width, height] and its items in reading order (also the order on phones).",
+    "Pictures: file (name without extension), box [x, y, width, height]; crop [x, y, width, height] in fractions of the picture.",
+    "Texts: text = paragraph number (from 0) of text.es.txt / text.en.txt / text.ca.txt, box [x, y, width].",
+    "bursts: photos taken in a row, shown as one picture that plays them.",
+    "catalogue = the other pictures, scattered below the board on the same width: file (for a burst, its first photo),",
+    "box [x, y, width] (the height follows the photo). Pictures not listed here are added below, three per row."
+  ],
+  "barcelona": {
+    "heading": "Fluctus Vitae",
+    "board": {
+      "size": [1024, 1502],
+      "items": [
+        { "file": "IMG_3802", "box": [624, 0, 400, 262], "crop": [0.1278, 0.0659, 0.7442, 0.8685] },
+        { "text": 0, "box": [48, 44, 257] },
+        { "file": "readymag-cake", "box": [349, 161, 238, 164] },
+        { "file": "readymag-office", "box": [349, 356, 238, 164] },
+        { "text": 1, "box": [626, 277, 350] },
+        { "file": "COVER", "box": [0, 577, 626, 410], "crop": [0.0715, 0, 0.8572, 1] },
+        { "file": "IMG_3437", "box": [781, 605, 243, 162], "crop": [0, 0.0556, 1, 0.8889] },
+        { "file": "readymag-postits", "box": [781, 797, 243, 162] },
+        { "text": 2, "box": [48, 1027, 374] },
+        { "file": "readymag-window", "box": [495, 1106, 529, 396] }
+      ]
+    },
+    "bursts": [
+      ["IMG_3304", "IMG_3305"],
+      ["IMG_3306", "IMG_3307"],
+      ["IMG_3308", "IMG_3309", "IMG_3310", "IMG_3311", "IMG_3312", "IMG_3313"],
+      ["IMG_3320", "IMG_3321", "IMG_3322", "IMG_3323"],
+      ["IMG_3337", "IMG_3338", "IMG_3339", "IMG_3340", "IMG_3341", "IMG_3342", "IMG_3343", "IMG_3344", "IMG_3345", "IMG_3346", "IMG_3347", "IMG_3348"],
+      ["IMG_3351", "IMG_3352"],
+      ["IMG_3353", "IMG_3354"],
+      ["IMG_3356", "IMG_3357", "IMG_3358", "IMG_3359", "IMG_3360"]
+    ],
+    "catalogue": [
+      { "file": "IMG_3308", "box": [0, 0, 560] },
+      { "file": "IMG_3316", "box": [690, 60, 200] },
+      { "file": "IMG_3302", "box": [781, 250, 243] },
+      { "file": "IMG_3304", "box": [48, 500, 238] },
+      { "file": "IMG_3337", "box": [400, 500, 624] },
+      { "file": "IMG_3306", "box": [48, 702, 238] },
+      { "file": "IMG_3319", "box": [100, 1040, 345] },
+      { "file": "IMG_3799", "box": [600, 1100, 376] },
+      { "file": "IMG_3320", "box": [0, 1370, 626] },
+      { "file": "IMG_3315", "box": [781, 1420, 243] },
+      { "file": "IMG_3324", "box": [781, 1626, 243] },
+      { "file": "IMG_3317", "box": [48, 1960, 200] },
+      { "file": "2FD20417-421C-4498-8319-4021C1CF3753", "box": [300, 1910, 424] },
+      { "file": "IMG_3303", "box": [776, 1960, 200] },
+      { "file": "IMG_3439", "box": [160, 2260, 257] },
+      { "file": "IMG_3387", "box": [495, 2220, 529] },
+      { "file": "IMG_3408", "box": [48, 2480, 180] },
+      { "file": "IMG_3356", "box": [0, 2690, 580] },
+      { "file": "IMG_3318", "box": [660, 2740, 316] },
+      { "file": "IMG_3800", "box": [640, 3040, 384] },
+      { "file": "IMG_3351", "box": [48, 3190, 238] },
+      { "file": "IMG_3353", "box": [310, 3190, 238] },
+      { "file": "IMG_3349", "box": [781, 3320, 243] },
+      { "file": "IMG_3355", "box": [300, 3440, 400] }
+    ]
+  }
+}

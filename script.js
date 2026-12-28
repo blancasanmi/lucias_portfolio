@@ -10,6 +10,8 @@
      a project is opened.
    • Open: the list fades away and the detail view rises in: a gallery, a
      polaroid strip or a flipbook magazine, depending on the project.
+   • About: one long sheet; scrolling moves a pen along the red line and
+     the pieces fade in as it reaches them.
    • Lightbox: click a gallery photo to see it as large as the screen allows.
    • History: each opened view is a #hash entry, so Back closes it.
    ========================================================================== */
@@ -34,10 +36,13 @@ const CONFIG = {
   // text + pictures: an explanatory text on the left, the pictures on the right
   // (text from projects/<folder>/text.txt, a placeholder until there is one)
   split: ["objetos"],
+  burstFrame: 500,     // ms per photo in the moving tiles of a catalogue (tools/pages.json)
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   slideFrame: 2500,   // ms between pictures in the home's left half
   introFrame: 500,    // ms each home picture stays (intro_pic/ loop)
   doorFrame: 250,     // ms per drawing of the close door (as in the artist's video)
+  penAt: 0.75,         // About: where on the screen (0–1) the pen draws
+  penSpeed: 1900,      // About: how fast it draws, in sheet units per second (a drawing is 3508 wide)
   homeLeaveAt: 0.18,   // how far (0–1) a scroll / drag must lift the home sheet before it goes
   homeBackAt: 0.07,    // the same for a scroll up on the index: a gentle two-finger swipe is enough
 };
@@ -89,28 +94,31 @@ const srcset = (im) => `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
    --------------------------------------------------------------------------- */
 const TEXTS = {
   es: {
+    catalogue: "Catálogo",
     intro: "Artista multidisciplinar que trabaja con la imagen, el objeto y el espacio. Esta es una selección de proyectos recientes.",
     projects: "Proyectos", about: "Sobre mí", language: "Idioma", home: "Volver al inicio",
     open: (title) => `Abrir ${title}`, close: "Cerrar y volver a los proyectos", closePhoto: "Cerrar la foto",
     prev: "Foto anterior", next: "Foto siguiente", photo: (title, k, n) => `${title}, imagen ${k} de ${n}`,
     placeholder: "Aquí irá el texto explicativo del proyecto.",
-    note: "Psst… por aquí. Sí, tú. Te doy la bienvenida a mi portfolio, una mezcla de proyectos de todos estos años. Encontrarás de todo, desde piezas de diseño gráfico hasta ilustración y fotografía. Espero que los disfrutes tanto como yo. ¡Hasta luego, caribú! Lucía"
+    aboutArt: "Collage que se recorre de lado, cosido por una línea roja: una criatura con una mochila enorme, un mapa antiguo de Castelldefels y un oso de peluche; cabezas de escayola, el mar, un plano de calles y una silla de plástico; un patio con arcos y una catedral."
   },
   en: {
+    catalogue: "Catalogue",
     intro: "Multidisciplinary artist working across image, object and space. This is a selection of recent projects.",
     projects: "Projects", about: "About", language: "Language", home: "Back to the start",
     open: (title) => `Open ${title}`, close: "Close, back to the projects", closePhoto: "Close the photo",
     prev: "Previous photo", next: "Next photo", photo: (title, k, n) => `${title}, image ${k} of ${n}`,
     placeholder: "The text explaining the project will go here.",
-    note: "Psst… over here. Yes, you. Welcome to my portfolio, a mix of projects from over the years. You'll find everything from graphic design pieces to illustration and photography. I hope you enjoy them as much as I do. Toodle-oo, caribou! Lucía"
+    aboutArt: "A collage that runs sideways, joined by one red line: a small child with a huge backpack, an old map of Castelldefels and a teddy bear; plaster heads, the sea, a street map and a plastic chair; a courtyard with arches and a cathedral."
   },
   ca: {
+    catalogue: "Catàleg",
     intro: "Artista multidisciplinar que treballa amb la imatge, l'objecte i l'espai. Aquesta és una selecció de projectes recents.",
     projects: "Projectes", about: "Sobre mi", language: "Idioma", home: "Tornar a l'inici",
     open: (title) => `Obrir ${title}`, close: "Tancar i tornar als projectes", closePhoto: "Tancar la foto",
     prev: "Foto anterior", next: "Foto següent", photo: (title, k, n) => `${title}, imatge ${k} de ${n}`,
     placeholder: "Aquí anirà el text explicatiu del projecte.",
-    note: "Psst… per aquí. Sí, tu. Et dono la benvinguda al meu portfolio, una barreja de projectes de tots aquests anys. Hi trobaràs de tot, des de peces de disseny gràfic fins a il·lustració i fotografia. Espero que en gaudeixis tant com jo. A reveure, caribú! Lucía"
+    aboutArt: "Collage que es recorre de costat, cosit per una línia vermella: una criatura amb una motxilla enorme, un mapa antic de Castelldefels i un ós de peluix; caps de guix, el mar, un plànol de carrers i una cadira de plàstic; un pati amb arcs i una catedral."
   }
 };
 /* Project titles that are plain words; the others are names of works and stay as they are. */
@@ -127,6 +135,8 @@ const store = {                        // private windows may refuse storage
 /* the visitor's last choice, else the first browser language we have, else English */
 let lang = [store.get(), ...(navigator.languages || []).map((l) => l.slice(0, 2).toLowerCase())].find((l) => Object.hasOwn(TEXTS, l)) || "en";
 const t = (k, ...args) => typeof TEXTS[lang][k] === "function" ? TEXTS[lang][k](...args) : TEXTS[lang][k];
+/* the title on the project's own page: the work's name, when it differs from the index */
+const headingOf = (item) => item.heading || titleOf(item);
 const titleOf = (item) => item.about ? t("about") : TITLES[item.id]?.[lang] || item.title;
 
 function buildLangSwitch() {
@@ -160,15 +170,13 @@ function setLang(l) {
     row.lastElementChild.textContent = titleOf(ITEMS[i]);
     row.setAttribute("aria-label", ITEMS[i].about ? t("about") : t("open", titleOf(ITEMS[i])));
   });
-  $("about-art").alt = TEXTS.en.note;                  // what the picture says
-  $("about-note").textContent = t("note");
-  $("about-note").hidden = l === "en";
   const item = state.open;
   if (!item) return;
-  detail.title.textContent = titleOf(item);
+  detail.title.textContent = headingOf(item);
   if (!detail.text.hidden) fillSplitText(item);
+  if (item.page) fillPageText(item);
   for (const img of detail.gallery.querySelectorAll("img[data-i]")) {
-    img.alt = t("photo", titleOf(item), +img.dataset.i + 1, item.images.length);
+    img.alt = t("photo", headingOf(item), +img.dataset.i + 1, item.images.length);
   }
 }
 
@@ -420,7 +428,7 @@ for (const el of [index.root, bar]) {
    --------------------------------------------------------------------------- */
 /** Header + body for an item: the about text, a magazine, a polaroid strip or a gallery. */
 function fillDetail(item) {
-  detail.title.textContent = titleOf(item);
+  detail.title.textContent = headingOf(item);
   detail.root.classList.toggle("is-about", !!item.about);
 
   const magazine = !item.about && isMagazine(item);
@@ -433,14 +441,18 @@ function fillDetail(item) {
   detail.text.hidden = !split;
   if (split) fillSplitText(item);
   detail.gallery.classList.toggle("gallery--polaroid", strip);
+  detail.gallery.classList.toggle("gallery--page", !!item.page);
+  detail.root.classList.toggle("is-page", !!item.page);
+  bursts.clear();
   detail.about.hidden = !item.about;
   detail.gallery.hidden = item.about || magazine;
   mag.root.hidden = !magazine;
   detail.gallery.replaceChildren();
   detail.root.scrollTop = 0;
 
-  if (item.about) return;
+  if (item.about) return about.open();
   if (magazine) return openMagazine(item);
+  if (item.page) return openPage(item);
 
   detail.gallery.replaceChildren(...item.images.map((im, k) => {
     const fig = document.createElement("figure");
@@ -478,27 +490,6 @@ function fillDetail(item) {
     });
     detail.gallery.append(...copies);
   }
-}
-
-/** The About collage: the wide picture, and a tall one for phones. Loaded once the home
-    pictures are in, so it is there when the page opens. */
-function setupAbout() {
-  const art = DATA.about;
-  if (!art) return;
-  const fill = () => {
-    const img = $("about-art"), phone = $("about-phone");
-    phone.sizes = "100vw";
-    phone.srcset = srcset(art.phone);
-    phone.width = art.phone.w;
-    phone.height = art.phone.h;
-    img.width = art.wide.w;
-    img.height = art.wide.h;
-    img.sizes = "max(680px, min(96vw, 145vh))";   // also its natural size: not below the CSS minimum height
-    img.srcset = srcset(art.wide);
-    img.src = art.wide.lg;
-  };
-  if (document.readyState === "complete" || location.hash === "#about") fill();
-  else window.addEventListener("load", fill, { once: true });
 }
 
 /** Left column of a split project: its text (text.<lang>.txt, else text.txt), or a placeholder. */
@@ -545,6 +536,8 @@ function closeView(instant = false) {
   if (!item) return;
   state.open = null;
   stripState.on = false;
+  about.close();
+  bursts.clear();
   if (mag.pf) { mag.pf.destroy(); mag.pf = null; }
   closeLightbox(true);
 
@@ -618,6 +611,303 @@ detail.gallery.addEventListener("wheel", (e) => {
   e.preventDefault();
   detail.gallery.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1);
 }, { passive: false });
+
+/* ---------------------------------------------------------------------------
+   6c. ABOUT — three drawings side by side on one long sheet, joined by a red line.
+       Scrolling (wheel, swipe, drag, arrow keys) moves the sheet sideways; the pen
+       draws the line up to CONFIG.penAt of the screen, and each piece fades in once
+       the pen gets to it. Scrolling back undraws it. DATA.about comes from
+       tools/about.json (pieces) and tools/about-line.json (the line).
+   --------------------------------------------------------------------------- */
+const about = (() => {
+  const box = detail.about, sheet = $("about-sheet"), art = DATA.about;
+  const SVG = "http://www.w3.org/2000/svg";
+  const paths = [];                 // { el, from, len }: from = length of the line before it
+  const pieces = [];                // { el, at }: shows once the pen is at x = at
+  const track = [];                 // the whole line as { s, x }: x = furthest right after length s
+  let on = false, drawn = 0, total = 0, x = 0, to = 0, gliding = false;
+
+  const max = () => Math.max(0, box.scrollWidth - box.clientWidth);
+
+  /** Value of `out` where `by` reaches v, along the track (both only ever grow). */
+  function look(v, by, out) {
+    let a = 0, b = track.length - 1;
+    if (v <= track[0][by]) return track[0][out];
+    if (v >= track[b][by]) return track[b][out];
+    while (b - a > 1) { const m = (a + b) >> 1; if (track[m][by] <= v) a = m; else b = m; }
+    const p = track[a], q = track[b];
+    return p[out] + (q[out] - p[out]) * (q[by] > p[by] ? (v - p[by]) / (q[by] - p[by]) : 0);
+  }
+
+  function setup() {
+    if (!art) return;
+    sheet.style.aspectRatio = `${art.w} / ${art.h}`;
+    const svgs = {};
+    for (const layer of ["under", "over"]) {
+      const svg = svgs[layer] = document.createElementNS(SVG, "svg");
+      svg.setAttribute("viewBox", `0 0 ${art.w} ${art.h}`);
+      svg.setAttribute("stroke-width", art.line.width);
+      svg.classList.add("about__line", `about__line--${layer}`);
+    }
+    let furthest = -Infinity;
+    for (const { d, layer } of art.line.paths) {
+      const el = document.createElementNS(SVG, "path");
+      el.setAttribute("d", d);
+      svgs[layer].append(el);
+      const len = el.getTotalLength(), n = Math.ceil(len / 25);
+      for (let i = 0; i <= n; i++) {
+        furthest = Math.max(furthest, el.getPointAtLength((len * i) / n).x);
+        track.push({ s: total + (len * i) / n, x: furthest });
+      }
+      el.style.strokeDasharray = `${len} ${len}`;
+      paths.push({ el, from: total, len });
+      total += len;
+    }
+    const imgs = [];
+    for (const p of art.pieces) {
+      const el = document.createElement(p.lg ? "img" : "div");
+      el.className = "about__piece";
+      el.classList.toggle("about__piece--top", p.layer === "top");
+      el.classList.toggle("about__piece--empty", !p.lg);
+      Object.assign(el.style, {
+        left: `${(p.x / art.w) * 100}%`, top: `${(p.y / art.h) * 100}%`,
+        width: `${(p.w / art.w) * 100}%`, height: `${(p.h / art.h) * 100}%`
+      });
+      if (p.lg) {
+        el.alt = "";                                 // the sheet's label describes them all
+        el.draggable = false;
+        el.decoding = "async";
+        imgs.push([el, p]);
+      }
+      pieces.push({ el, at: p.x + p.w * 0.35 });
+      sheet.append(el);
+    }
+    sheet.append(svgs.under, svgs.over);
+    // loaded once the home pictures are in, so they are there when the page opens
+    const fill = () => imgs.forEach(([el, p]) => {
+      el.sizes = `${Math.ceil((p.w / art.h) * 100)}vh`;
+      if (p.smW < p.lgW) el.srcset = srcset(p);
+      el.src = p.lg;
+    });
+    if (document.readyState === "complete" || location.hash === "#about") fill();
+    else window.addEventListener("load", fill, { once: true });
+  }
+
+  /** Show the first s units of the line, and the pieces the pen has reached. */
+  function render(s) {
+    drawn = s;
+    for (const { el, from, len } of paths) {
+      const part = clamp(s - from, 0, len);
+      el.style.visibility = part > 0 ? "visible" : "hidden";   // round ends would leave a dot
+      el.style.strokeDashoffset = len - part;
+    }
+    const pen = look(s, "s", "x");
+    for (const { el, at } of pieces) el.classList.toggle("is-in", pen >= at);
+  }
+
+  /** How much of the line belongs on screen at this scroll position: all of it at the end. */
+  function wanted() {
+    const m = max(), view = (box.clientWidth / box.clientHeight) * art.h;
+    const p = m ? clamp(box.scrollLeft / m, 0, 1) : 1;
+    const start = Math.min(view * CONFIG.penAt, art.w);
+    return look(start + (art.w - start) * p, "x", "s");
+  }
+
+  gsap.ticker.add((time, dt) => {
+    if (!on) return;
+    dt = Math.min(dt, 50) / 1000;
+    if (gliding) {                                   // ease towards where the wheel / keys asked
+      x += (to - x) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(to - x) < 0.5) { x = to; gliding = false; }
+      box.scrollLeft = x;
+    }
+    const gap = wanted() - drawn, far = Math.abs(gap);
+    if (far < 0.5) return;
+    // a steady hand: constant speed, quicker when far behind, slowing down to stop
+    const speed = Math.min(Math.max(CONFIG.penSpeed, far * 2.5), far * 7 + 40);
+    render(drawn + Math.sign(gap) * Math.min(far, speed * dt));
+  });
+
+  function glide(by) {
+    if (!gliding) x = to = box.scrollLeft;
+    to = clamp(to + by, 0, max());
+    if (reducedMotion) { box.scrollLeft = to; return; }
+    gliding = true;
+  }
+
+  box.addEventListener("wheel", (e) => {
+    if (e.ctrlKey) return;                           // pinch zoom
+    e.preventDefault();
+    const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    glide(d * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1));
+  }, { passive: false });
+
+  // mouse: drag the sheet. Finger: sideways is the browser's own scroll; up / down moves it too
+  const drag = { id: null, last: 0, t: 0, vel: 0 };
+  const along = (e) => e.pointerType === "mouse" ? e.clientX : e.clientY;
+  box.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || drag.id !== null) return;
+    gliding = false;
+    Object.assign(drag, { id: e.pointerId, last: along(e), t: e.timeStamp, vel: 0 });
+    if (e.pointerType === "mouse") { box.setPointerCapture(e.pointerId); box.classList.add("is-dragging"); }
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== drag.id) return;
+    const by = (drag.last - along(e)) * (e.pointerType === "mouse" ? 1 : 1.5);
+    const dt = e.timeStamp - drag.t;
+    if (dt > 0) drag.vel = drag.vel * 0.6 + (by / dt) * 0.4;     // px/ms
+    Object.assign(drag, { last: along(e), t: e.timeStamp });
+    box.scrollLeft += by;
+  });
+  const drop = (e) => {
+    if (e.pointerId !== drag.id) return;
+    drag.id = null;
+    box.classList.remove("is-dragging");
+    // let go while moving: it glides on
+    if (e.type === "pointerup" && e.timeStamp - drag.t < 80 && Math.abs(drag.vel) > 0.1 && !reducedMotion) glide(clamp(drag.vel, -2, 2) * 260);
+  };
+  box.addEventListener("pointerup", drop);
+  box.addEventListener("pointercancel", drop);       // the browser took over: a sideways swipe
+
+  return {
+    setup,
+    open() {
+      if (!art) return;
+      gliding = false;
+      box.scrollLeft = 0;
+      render(reducedMotion ? total : 0);
+      gsap.delayedCall(0.6, () => { on = !!state.open?.about && !reducedMotion; });
+    },
+    close() { on = gliding = false; },
+    resize() { gliding = false; },                   // the pen catches up by itself
+    key(e) {
+      const step = { ArrowRight: 0.3, ArrowDown: 0.3, ArrowLeft: -0.3, ArrowUp: -0.3, PageDown: 0.8, PageUp: -0.8, " ": 0.8, Home: -1e4, End: 1e4 }[e.key];
+      if (!step || e.ctrlKey || e.altKey || e.metaKey || (e.key === " " && e.target.closest("button"))) return;
+      e.preventDefault();
+      glide(step * box.clientWidth);
+    }
+  };
+})();
+
+/* ---------------------------------------------------------------------------
+   6d. PAGE — a project with its own composition (tools/pages.json): pictures and
+       texts placed on a board, then all the other pictures scattered below. Photos
+       taken in a row share one frame, which plays them like the home's stop-motion.
+   --------------------------------------------------------------------------- */
+const bursts = (() => {
+  let tiles = [];                                      // { el, frames, k, next, seen }
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const tile = tiles.find((x) => x.el === e.target);
+      if (tile) tile.seen = e.isIntersecting;
+    }
+  }, { root: detail.root });
+  const put = (tile, k) => {
+    tile.frames[tile.k].classList.remove("is-on");
+    tile.frames[k].classList.add("is-on");
+    tile.k = k;
+  };
+  gsap.ticker.add(() => {
+    if (!tiles.length || lb.open || reducedMotion) return;
+    const now = performance.now();
+    for (const tile of tiles) {
+      if (!tile.seen || now < tile.next) continue;
+      const k = (tile.k + 1) % tile.frames.length, img = tile.frames[k];
+      if (!img.complete || !img.naturalWidth) continue;   // not loaded yet: stay a little longer
+      put(tile, k);
+      tile.next = now + tile.ms;
+    }
+  });
+  return {
+    add(el, frames) {
+      // two photos alone would flicker: half the pace. Each tile starts at its own moment
+      const ms = CONFIG.burstFrame * (frames.length < 3 ? 2 : 1);
+      tiles.push({ el, frames, k: 0, ms, next: performance.now() + 1200 + tiles.length * 130, seen: false });
+      watch.observe(el);
+    },
+    show(i) {
+      for (const tile of tiles) {
+        const k = tile.frames.findIndex((f) => +f.dataset.i === i);
+        if (k >= 0) { put(tile, k); tile.next = performance.now() + 1500; }
+      }
+    },
+    clear() { watch.disconnect(); tiles = []; }
+  };
+})();
+
+function openPage(item) {
+  const { size: [bw, bh], items, tiles, tilesH } = item.page;
+
+  const board = (h) => {
+    const b = document.createElement("div");
+    b.className = "board";
+    b.style.aspectRatio = `${bw} / ${h}`;
+    return b;
+  };
+  const place = (tag, cls, [x, y, w], h) => {          // at its spot, in % of the board
+    const box = document.createElement(tag);
+    box.className = cls;
+    box.style.setProperty("--x", `${(x / bw) * 100}%`);
+    box.style.setProperty("--y", `${(y / h) * 100}%`);
+    box.style.setProperty("--w", `${(w / bw) * 100}%`);
+    return box;
+  };
+  /** A frame with one photo, or with the photos of a burst on top of each other. */
+  const picture = (frames, [x, y, w, h], boardH, [cx, cy, cw, ch], lazy) => {
+    const box = place("figure", "board__pic", [x, y, w], boardH);
+    const half = w < bw / 3;                           // phones: small pictures go two by two
+    const first = item.images[frames[0]];
+    box.classList.toggle("board__pic--half", half);
+    box.style.aspectRatio = h ? `${w} / ${h}` : `${first.w} / ${first.h}`;
+    box.append(...frames.map((i, k) => {
+      const im = item.images[i], img = document.createElement("img");
+      img.loading = lazy ? "lazy" : "eager";           // before src, or it loads at once
+      img.decoding = "async";
+      img.sizes = `(max-width: 600px) ${Math.ceil((half ? 50 : 100) / cw)}vw, ${Math.ceil(((w / bw) * 100) / cw)}vw`;
+      img.srcset = srcset(im);
+      img.src = im.lg;
+      img.width = im.w;
+      img.height = im.h;
+      img.alt = t("photo", headingOf(item), i + 1, item.images.length);
+      img.dataset.i = i;
+      img.classList.toggle("is-on", k === 0);
+      Object.assign(img.style, {                       // a crop: the photo is larger than its frame
+        width: `${100 / cw}%`, height: `${100 / ch}%`, left: `${(-cx / cw) * 100}%`, top: `${(-cy / ch) * 100}%`
+      });
+      return img;
+    }));
+    return box;
+  };
+
+  const top = board(bh);
+  items.forEach((it, n) => {
+    if (it.i === undefined) {
+      const p = place("p", "board__text", it.box, bh);
+      p.dataset.text = it.text;
+      top.append(p);
+    } else top.append(picture([it.i], it.box, bh, it.crop || [0, 0, 1, 1], n > 5));
+  });
+
+  const catalogue = board(tilesH);
+  catalogue.id = "catalogue";
+  catalogue.classList.add("board--catalogue");
+  catalogue.setAttribute("role", "group");
+  for (const { frames, box } of tiles) {
+    const fig = picture(frames, box, tilesH, [0, 0, 1, 1], true);
+    catalogue.append(fig);
+    if (frames.length > 1) bursts.add(fig, [...fig.children]);
+  }
+
+  detail.gallery.replaceChildren(top, catalogue);
+  fillPageText(item);
+}
+
+/** The words of a page, in the current language. */
+function fillPageText(item) {
+  const paras = item.text?.[lang] || item.text?.any || item.text?.es || [];
+  for (const p of detail.gallery.querySelectorAll("[data-text]")) p.textContent = paras[p.dataset.text] || "";
+  $("catalogue").setAttribute("aria-label", t("catalogue"));
+}
 
 /* ---------------------------------------------------------------------------
    7. MAGAZINE — one image = one open spread, cut at the spine into a left
@@ -781,8 +1071,8 @@ mag.stage.addEventListener("pointerleave", () => {
    8. LIGHTBOX — click a gallery photo (or a polaroid): it grows from where it
       sits to the largest uncropped size the screen allows. A slice of the
       previous and next photos shows at the screen edges, so it's clear there
-      is more; clicking a slice (or ← →) slides the row along. The middle or
-      Esc closes it, and the photo shrinks back to its spot.
+      is more; clicking a slice (or ← →) slides the row along, in an endless loop
+      (after the last photo comes the first). The middle or Esc closes it, and the photo shrinks back to its spot.
    --------------------------------------------------------------------------- */
 const lb = {
   root:  $("lightbox"),
@@ -793,6 +1083,9 @@ const lb = {
   close: $("lightbox-close"),
   images: [], i: 0, open: false, tl: null
 };
+
+/** Photo number i of the loop: past the last comes the first, before the first the last. */
+const lbWrap = (i) => (i + lb.images.length) % lb.images.length;
 
 /** How much of a neighbour shows at the edge, and the gap to the main photo. */
 const lbSlice = () => (W < 600 ? 26 : clamp(W * 0.05, 40, 90));
@@ -832,14 +1125,13 @@ function placeImg(el, im, slot) {
 /** Lay out photo i in the centre with its neighbours at the edges. */
 function setLightboxImage(i) {
   lb.i = i;
-  [-1, 0, 1].forEach((s, k) => placeImg(lb.imgs[k], lb.images[i + s], s));
+  [-1, 0, 1].forEach((s, k) => placeImg(lb.imgs[k], s && lb.images.length < 2 ? null : lb.images[lbWrap(i + s)], s));
   gsap.set(lb.imgs, { clearProps: "transform,opacity" });
   lb.count.textContent = `${pad2(i + 1)} / ${pad2(lb.images.length)}`;
   // the side zones cover exactly the margins beside the centre photo
   const c = lbRect(lb.images[i], 0);
   lb.prev.style.width = lb.next.style.width = `${Math.max(c.x, lbSlice() + lbGap())}px`;
-  lb.prev.classList.toggle("is-off", i === 0);
-  lb.next.classList.toggle("is-off", i === lb.images.length - 1);
+  for (const zone of [lb.prev, lb.next]) zone.classList.toggle("is-off", lb.images.length < 2);
   return c;
 }
 
@@ -876,12 +1168,12 @@ function openLightbox(i, thumb) {
   }
 }
 
-/** Go to photo i: next/previous slide the row along; anything else jumps. */
-function showLightbox(i) {
+/** Slide the row along to the next (dir 1) or previous (-1) photo, round and round. */
+function stepLightbox(dir) {
   if (lb.tl) lb.tl.progress(1);                        // a quick second click: finish this slide first
-  if (!lb.open || i < 0 || i >= lb.images.length || i === lb.i) return;
-  const dir = i > lb.i ? 1 : -1;
-  if (reducedMotion || Math.abs(i - lb.i) > 1) {
+  if (!lb.open || lb.images.length < 2) return;
+  const i = lbWrap(lb.i + dir);
+  if (reducedMotion) {
     setLightboxImage(i);
     gsap.fromTo(lb.imgs[1], { opacity: 0 }, { opacity: 1, duration: 0.3 });
     return;
@@ -914,6 +1206,7 @@ function closeLightbox(instant = false) {
   const done = () => { lb.root.hidden = true; gsap.set(lb.imgs, { clearProps: "transform,opacity" }); };
   gsap.killTweensOf([lb.root, ...lb.imgs]);
   if (instant) return done();
+  bursts.show(lb.i);                                   // a moving tile stops at the photo that shrinks into it
   const thumb = thumbFor(lb.i);
   const [pv, cur, nx] = lb.imgs;
   gsap.to(lb.root, { backgroundColor: "rgba(255,255,255,0)", duration: 0.45, ease: "power2.in" });
@@ -930,8 +1223,7 @@ detail.gallery.addEventListener("click", (e) => {
 const lbStep = (dir) => (e) => {
   e.stopPropagation();
   if (lbDrag.moved) return;                          // the end of a swipe, not a click
-  const i = lb.i + dir;
-  if (i < 0 || i >= lb.images.length) closeLightbox(); else showLightbox(i);
+  if (lb.images.length < 2) closeLightbox(); else stepLightbox(dir);
 };
 lb.prev.addEventListener("click", lbStep(-1));
 lb.next.addEventListener("click", lbStep(1));
@@ -940,7 +1232,7 @@ lb.root.addEventListener("click", () => { if (!lbDrag.moved) closeLightbox(); })
 /* swipe (finger, or drag with the mouse): the row of photos follows the pointer
    sideways; let go past a quarter of the slice width, or with a quick flick,
    and it slides on to the next / previous photo, otherwise it springs back.
-   At the first and last photo it only gives a little (rubber band). */
+   A photo on its own only gives a little (rubber band). */
 const lbDrag = { on: false, moved: false, x: 0, dx: 0, lastX: 0, lastT: 0, vel: 0 };
 lb.root.addEventListener("pointerdown", (e) => {
   if (!lb.open || e.button > 0 || e.target === lb.close) return;
@@ -957,8 +1249,7 @@ window.addEventListener("pointermove", (e) => {
   if (dt > 0) lbDrag.vel = lbDrag.vel * 0.6 + ((e.clientX - lbDrag.lastX) / dt) * 0.4;   // px/ms
   lbDrag.lastX = e.clientX;
   lbDrag.lastT = e.timeStamp;
-  const edge = (dx > 0 && lb.i === 0) || (dx < 0 && lb.i === lb.images.length - 1);
-  if (edge) dx *= 0.3;
+  if (lb.images.length < 2) dx *= 0.3;
   lbDrag.dx = dx;
   gsap.set(lb.imgs, { x: dx });
 });
@@ -968,8 +1259,7 @@ const endLbDrag = () => {
   if (!lbDrag.moved) return;
   const dir = lbDrag.dx < 0 || (lbDrag.dx === 0 && lbDrag.vel < 0) ? 1 : -1;   // swipe left → next
   const far = Math.abs(lbDrag.dx) > Math.max(40, lbSlice() / 4) || Math.abs(lbDrag.vel) > 0.5;
-  const i = lb.i + dir;
-  if (far && i >= 0 && i < lb.images.length) showLightbox(i);
+  if (far && lb.images.length > 1) stepLightbox(dir);
   else gsap.to(lb.imgs, { x: 0, duration: 0.5, ease: "power3.out" });
   setTimeout(() => { lbDrag.moved = false; }, 0);    // after the click that ends the gesture
 };
@@ -987,7 +1277,7 @@ lb.root.addEventListener("wheel", (e) => {
   lbWheelX += e.deltaX;
   if (Math.abs(lbWheelX) > 40) {
     lbWheelLock = true;
-    showLightbox(lb.i + (lbWheelX > 0 ? 1 : -1));
+    stepLightbox(lbWheelX > 0 ? 1 : -1);
   }
 }, { passive: false });
 
@@ -1038,8 +1328,8 @@ window.addEventListener("keydown", (e) => {
   }
   if (lb.open) {                                     // the lightbox takes the keys while it's up
     if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowRight") { e.preventDefault(); showLightbox(lb.i + 1); }
-    if (e.key === "ArrowLeft")  { e.preventDefault(); showLightbox(lb.i - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); stepLightbox(1); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); stepLightbox(-1); }
     return;
   }
   if (!state.open) {                                 // index: ↑ / Page Up bring the sheet back
@@ -1047,6 +1337,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") return closeFromUI();
+  if (state.open.about) return about.key(e);
   if (mag.root.hidden) return;
   if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); }
   if (e.key === "ArrowLeft")  { e.preventDefault(); turnPage(-1); }
@@ -1057,6 +1348,7 @@ window.addEventListener("resize", () => {
   H = window.innerHeight;
   if (mag.pf && !mag.root.hidden) buildBook(mag.pf.getCurrentPageIndex());   // rebuild at the current page
   if (lb.open) setLightboxImage(lb.i);
+  about.resize();
 });
 
 /* ---------------------------------------------------------------------------
@@ -1065,7 +1357,7 @@ window.addEventListener("resize", () => {
 buildIndex();
 buildLangSwitch();
 setLang(lang);
-setupAbout();
+about.setup();
 setupSlides();
 setupHomePic();
 gsap.set(index.rows, { autoAlpha: 0 });      // they rise in when the home sheet leaves
