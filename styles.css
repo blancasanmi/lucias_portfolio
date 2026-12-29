@@ -383,7 +383,6 @@ html, body {
    % of the board), and the other pictures scattered the same way below it. */
 .detail.is-page {
   --board-w: 82%;                 /* centred, with white at both sides */
-  --catalogue-w: 66%;
   --edge: 12.8vw;                 /* the title lines up with the board's texts: 9% + 48/1024 of 82% */
 }
 .detail.is-page .detail__head { top: -1px; padding-left: var(--edge); }   /* -1px: no hairline of a photo above it */
@@ -405,9 +404,12 @@ html, body {
   letter-spacing: var(--voice-track);
   line-height: 1.5;
 }
-/* a burst: its photos lie on top of each other, one visible at a time */
-.board__pic img:not(.is-on) { visibility: hidden; }
-.board--catalogue { width: var(--catalogue-w); margin: 8vw auto; }
+/* the catalogue: three pictures at a time (see "Three pictures" below). The section is tall and
+   its stage sticks to the screen while the page scrolls through it (heights set by script.js).
+   Above the head, so the pictures pass between the title and the door; only they react. */
+.catalogue { position: relative; z-index: 2; margin-top: 8vw; pointer-events: none; }
+.catalogue__stage { position: sticky; top: 0; overflow: hidden; }
+.catalogue__stage .gallery__item { pointer-events: auto; }
 
 /* ---------- Text + pictures (projects listed in CONFIG.split) ----------
    The page stays still. Left: one column of uncropped pictures, as tall as the
@@ -456,7 +458,7 @@ html, body {
 .gallery--flow .gallery__item { margin: 0 0 12px; }
 .gallery--flow img { -webkit-user-drag: none; }
 
-/* ---------- Three pictures (projects listed in CONFIG.trio) ----------
+/* ---------- Three pictures (projects listed in CONFIG.trio, and the catalogue of a page) ----------
    Always three in view, centred on the screen, the middle one bigger; script.js sizes and
    moves them. The title sits at the left, level with the middle one. */
 .detail.is-trio { inset: 0; overflow: hidden; }
@@ -492,15 +494,15 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
 }
-.gallery--trio .gallery__item {
+.trio-stage .gallery__item {
   position: absolute;
   left: 50%;
   top: 50%;
   margin: 0;
   will-change: transform;
 }
-.gallery--trio .gallery__item img { height: 100%; cursor: pointer; -webkit-user-drag: none; }
-.gallery--trio .gallery__item.is-middle img { cursor: zoom-in; }
+.trio-stage .gallery__item img { height: 100%; cursor: pointer; -webkit-user-drag: none; }
+.trio-stage .gallery__item.is-middle img { cursor: zoom-in; }
 
 /* ---------- Polaroid strip (projects listed in CONFIG.polaroids) ----------
    A row of instant photos that drifts sideways on its own (script.js) and can
@@ -693,12 +695,11 @@ html, body {
   .detail.is-trio .detail__close { top: 8px; }
   .gallery.gallery--trio { top: calc(var(--door-h) + 16px); }
   /* the board becomes a column: large pictures edge to edge, small ones two by two */
-  .detail.is-page { --edge: 16px; --board-w: 100%; --catalogue-w: 100%; }
+  .detail.is-page { --edge: 16px; --board-w: 100%; }
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: auto !important; }
   .board__pic, .board__text { position: relative; left: 0; top: 0; width: 100%; grid-column: 1 / -1; }
   .board__pic--half { grid-column: auto; }
   .board__text { padding: 14px var(--edge) 18px; font-size: 16px; }
-  .board--catalogue { margin: 10px 0 40px; grid-auto-flow: dense; }   /* dense: no holes beside a small picture */
   .split__text { max-width: none; max-height: 32vh; padding: 8px 16px 0; margin-bottom: 14px; }
   .magazine__nav { padding: 0 16px 14px; gap: 20px; }
   .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }

@@ -39,7 +39,6 @@ const CONFIG = {
   // three pictures at a time, the middle one bigger
   trio: ["calcografia", "dibujos"],
   flowSpeed: 40,       // px per second those pictures move down by themselves
-  burstFrame: 500,     // ms per photo in the moving tiles of a catalogue (tools/pages.json)
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   slideFrame: 2500,   // ms between pictures in the home's left half
   introFrame: 500,    // ms each home picture stays (intro_pic/ loop)
@@ -453,9 +452,9 @@ function fillDetail(item) {
   detail.gallery.classList.toggle("gallery--flow", split);
   detail.root.classList.toggle("is-trio", three);
   detail.gallery.classList.toggle("gallery--trio", three);
+  detail.gallery.classList.toggle("trio-stage", three);
   detail.gallery.classList.toggle("gallery--page", !!item.page);
   detail.root.classList.toggle("is-page", !!item.page);
-  bursts.clear();
   detail.about.hidden = !item.about;
   detail.gallery.hidden = item.about || magazine;
   mag.root.hidden = !magazine;
@@ -540,7 +539,8 @@ function openView(item, push = true) {
   gsap.killTweensOf(parts);
   gsap.fromTo(parts,
     { autoAlpha: 0, y: reducedMotion ? 0 : 18 },
-    { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.25, ease: "power3.out", stagger: 0.06 }
+    // no transform left behind: the catalogue of a page must be able to pass over the head
+    { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.25, ease: "power3.out", stagger: 0.06, clearProps: "transform" }
   );
   if (body === mag.root) gsap.delayedCall(reducedMotion ? 0 : 1.4, () => { if (state.open === item) peekMagazine(); });
   detailDoor.reset();
@@ -557,7 +557,6 @@ function closeView(instant = false) {
   flow.on = false;
   closeTrio();
   about.close();
-  bursts.clear();
   if (mag.pf) { mag.pf.destroy(); mag.pf = null; }
   closeLightbox(true);
 
@@ -746,21 +745,35 @@ window.addEventListener("pointermove", (e) => {
 /* three pictures (CONFIG.trio): always three in view, the middle one bigger. Scrolling down
    brings the next one up, and it grows as it reaches the middle; at rest one picture is always
    exactly there. Endless loop. p = the picture in the middle (a fraction while moving, never
-   wrapped), to = where it is heading. */
-const trio = { on: false, figs: [], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, timer: 0, touch: null, dragged: false };
+   wrapped), to = where it is heading.
+   In a page (section set: the catalogue of Fluctus Vitae) the stage sticks to the screen while
+   the page scrolls on through the section, and that scroll says which picture is in the middle. */
+const trio = { on: false, stage: null, section: null, count: 0, at: -Infinity, top: 0, touching: false, figs: [], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, timer: 0, touch: null, dragged: false };
 const TRIO_SIDE = 0.64;                               // size of the upper and lower pictures
 const TRIO_GAP = 14;
+const TRIO_SCROLL = 300;                              // in a page: px of scroll from one picture to the next
 const mod = (a, n) => ((a % n) + n) % n;
-function openTrio() {
-  const own = [...detail.gallery.children];
-  while (detail.gallery.children.length < 6) {        // the loop needs six: few pictures come round again
-    detail.gallery.append(...own.map((f) => {
+function openTrio(stage = detail.gallery, section = null) {
+  const own = [...stage.children];
+  while (stage.children.length < 6) {                 // the loop needs six: few pictures come round again
+    stage.append(...own.map((f) => {
       const c = f.cloneNode(true);
       c.setAttribute("aria-hidden", "true");
       return c;
     }));
   }
-  Object.assign(trio, { on: true, figs: [...detail.gallery.children], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, touch: null, dragged: false });
+  Object.assign(trio, {
+    on: true, stage, section, count: own.length, at: -Infinity, top: 0, touching: false, figs: [...stage.children],
+    p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, touch: null, dragged: false
+  });
+}
+/** In a page: which picture the scroll is at (below 0: the catalogue has not arrived yet). */
+const trioScroll = () => (trio.top - trio.section.getBoundingClientRect().top + detail.root.getBoundingClientRect().top) / TRIO_SCROLL;
+function scrollTrioTo(j, smooth) {
+  detail.root.scrollTo({
+    top: detail.root.scrollTop + (j - trioScroll()) * TRIO_SCROLL,
+    behavior: smooth && !reducedMotion ? "smooth" : "instant"
+  });
 }
 function closeTrio() { trio.on = false; clearTimeout(trio.timer); }
 /** Full (middle) size of every picture, uncropped, so that three fit in the height. */
@@ -799,12 +812,24 @@ function drawTrio() {
 }
 gsap.ticker.add((time, delta) => {
   if (!trio.on || !state.open || lb.open) return;
-  const w = detail.gallery.clientWidth, h = detail.gallery.clientHeight;
+  if (trio.section) trio.top = W <= 600 ? detail.head.offsetHeight : 0;   // phones: below the title
+  const w = trio.stage.clientWidth, h = trio.section ? detail.root.clientHeight - trio.top : trio.stage.clientHeight;
   if (w !== trio.w || h !== trio.h) {                 // just opened, or the window changed size
     trio.w = w;
     trio.h = h;
+    if (trio.section) {
+      trio.stage.style.top = `${trio.top}px`;
+      trio.stage.style.height = `${h}px`;
+      trio.section.style.height = `${h + (trio.count - 1) * TRIO_SCROLL}px`;
+      if (trio.at > -0.2) scrollTrioTo(Math.round(trio.to), false);   // resized: stay on the same picture
+    }
     sizeTrio();
     trio.drawn = null;
+  }
+  if (trio.section) {
+    trio.at = trioScroll();
+    trio.to = clamp(trio.at, 0, trio.count - 1);
+    if (reducedMotion) trio.to = Math.round(trio.to);
   }
   if (!trio.touch && !(reducedMotion && trio.timer)) {
     trio.p += (trio.to - trio.p) * (reducedMotion ? 1 : 1 - Math.exp(-Math.min(delta, 50) / 150));
@@ -821,6 +846,11 @@ function settleTrio() {
   trio.dir = 0;
 }
 function stepTrio(dir) {
+  if (trio.section) {
+    const j = Math.round(trio.to) + dir, k = mod(j, trio.count);
+    trio.p += k - j;                                  // past an end: the same view, one lap away
+    return scrollTrioTo(k, k === j);
+  }
   clearTimeout(trio.timer);
   trio.timer = 0;
   trio.to = Math.round(trio.to) + dir;
@@ -832,12 +862,18 @@ function showInTrio(k) {
   for (let d = 0; d <= n; d++) {
     const j = [near + d, near - d].find((q) => +trio.figs[mod(q, n)].firstElementChild.dataset.i === k);
     if (j === undefined) continue;
+    if (trio.section) {
+      if (trioScroll() < -0.5) return;                // the visitor is up at the board: stay there
+      trio.p = trio.to = trio.drawn = mod(j, trio.count);
+      scrollTrioTo(trio.p, false);
+      return drawTrio();
+    }
     trio.p = trio.to = trio.drawn = j;
     return drawTrio();
   }
 }
 detail.root.addEventListener("wheel", (e) => {
-  if (!trio.on || e.ctrlKey || !e.deltaY) return;     // ctrl + wheel = zoom
+  if (!trio.on || trio.section || e.ctrlKey || !e.deltaY) return;     // ctrl + wheel = zoom
   const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
   trio.to += clamp(px, -240, 240) / 320;
   trio.dir = Math.sign(px);
@@ -846,7 +882,7 @@ detail.root.addEventListener("wheel", (e) => {
 }, { passive: true });
 detail.gallery.addEventListener("pointerdown", (e) => {
   trio.dragged = false;
-  if (!trio.on || e.pointerType === "mouse" || !e.isPrimary) return;
+  if (!trio.on || trio.section || e.pointerType === "mouse" || !e.isPrimary) return;
   clearTimeout(trio.timer);
   trio.timer = 0;
   trio.touch = { id: e.pointerId, y0: e.clientY, p0: trio.p };
@@ -865,6 +901,29 @@ window.addEventListener("pointermove", (e) => {
   trio.touch = null;
   settleTrio();
 }));
+
+/* in a page: once the scroll rests between two pictures, it goes on to the next one */
+let trioLast = 0;
+function restTrio() {
+  if (!trio.on || !trio.section || trio.touching || lb.open) return;
+  const at = trioScroll();
+  if (at <= 0 || at >= trio.count - 1) return;
+  const j = clamp(trio.dir > 0 ? Math.ceil(at - 0.12) : Math.floor(at + 0.12), 0, trio.count - 1);
+  if (Math.abs(j - at) * TRIO_SCROLL > 1) scrollTrioTo(j, true);
+}
+const waitTrio = () => { clearTimeout(trio.timer); trio.timer = setTimeout(() => { trio.timer = 0; restTrio(); }, 160); };
+detail.root.addEventListener("scroll", () => {
+  const y = detail.root.scrollTop;
+  if (y !== trioLast) trio.dir = Math.sign(y - trioLast);
+  trioLast = y;
+  if (trio.on && trio.section) waitTrio();
+}, { passive: true });
+detail.root.addEventListener("touchstart", () => { trio.touching = true; }, { passive: true });
+["touchend", "touchcancel"].forEach((type) => window.addEventListener(type, (e) => {
+  if (!trio.touching || e.touches.length) return;
+  trio.touching = false;
+  if (trio.on && trio.section) waitTrio();
+}, { passive: true }));
 
 /* ---------------------------------------------------------------------------
    6c. ABOUT — three drawings side by side on one long sheet, joined by a red line.
@@ -1175,118 +1234,71 @@ const about = (() => {
 
 /* ---------------------------------------------------------------------------
    6d. PAGE — a project with its own composition (tools/pages.json): pictures and
-       texts placed on a board, then all the other pictures scattered below. Photos
-       taken in a row share one frame, which plays them like the home's stop-motion.
+       texts placed on a board, then the catalogue: the other pictures, three at a time
+       with the middle one bigger (trio, section 6b), moved by the page's own scroll.
    --------------------------------------------------------------------------- */
-const bursts = (() => {
-  let tiles = [];                                      // { el, frames, k, next, seen }
-  const watch = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const tile = tiles.find((x) => x.el === e.target);
-      if (tile) tile.seen = e.isIntersecting;
-    }
-  }, { root: detail.root });
-  const put = (tile, k) => {
-    tile.frames[tile.k].classList.remove("is-on");
-    tile.frames[k].classList.add("is-on");
-    tile.k = k;
-  };
-  gsap.ticker.add(() => {
-    if (!tiles.length || lb.open || reducedMotion) return;
-    const now = performance.now();
-    for (const tile of tiles) {
-      if (!tile.seen || now < tile.next) continue;
-      const k = (tile.k + 1) % tile.frames.length, img = tile.frames[k];
-      if (!img.complete || !img.naturalWidth) continue;   // not loaded yet: stay a little longer
-      put(tile, k);
-      tile.next = now + tile.ms;
-    }
-  });
-  return {
-    add(el, frames) {
-      // two photos alone would flicker: half the pace. Each tile starts at its own moment
-      const ms = CONFIG.burstFrame * (frames.length < 3 ? 2 : 1);
-      tiles.push({ el, frames, k: 0, ms, next: performance.now() + 1200 + tiles.length * 130, seen: false });
-      watch.observe(el);
-    },
-    show(i) {
-      for (const tile of tiles) {
-        const k = tile.frames.findIndex((f) => +f.dataset.i === i);
-        if (k >= 0) { put(tile, k); tile.next = performance.now() + 1500; }
-      }
-    },
-    clear() { watch.disconnect(); tiles = []; }
-  };
-})();
-
 function openPage(item) {
-  const { size: [bw, bh], items, tiles, tilesH } = item.page;
+  const { size: [bw, bh], items, tiles } = item.page;
 
-  const board = (h) => {
-    const b = document.createElement("div");
-    b.className = "board";
-    b.style.aspectRatio = `${bw} / ${h}`;
-    return b;
-  };
-  const place = (tag, cls, [x, y, w], h) => {          // at its spot, in % of the board
+  const place = (tag, cls, [x, y, w]) => {          // at its spot, in % of the board
     const box = document.createElement(tag);
     box.className = cls;
     box.style.setProperty("--x", `${(x / bw) * 100}%`);
-    box.style.setProperty("--y", `${(y / h) * 100}%`);
+    box.style.setProperty("--y", `${(y / bh) * 100}%`);
     box.style.setProperty("--w", `${(w / bw) * 100}%`);
     return box;
   };
-  /** A frame with one photo, or with the photos of a burst on top of each other. */
-  const picture = (frames, [x, y, w, h], boardH, [cx, cy, cw, ch], lazy) => {
-    const box = place("figure", "board__pic", [x, y, w], boardH);
+  const photo = (i, sizes, lazy) => {
+    const im = item.images[i], img = document.createElement("img");
+    img.loading = lazy ? "lazy" : "eager";             // before src, or it loads at once
+    img.decoding = "async";
+    img.sizes = sizes;
+    img.srcset = srcset(im);
+    img.src = im.lg;
+    img.width = im.w;
+    img.height = im.h;
+    img.alt = t("photo", titleOf(item), i + 1, item.images.length);
+    img.dataset.i = i;
+    return img;
+  };
+  const picture = (i, [x, y, w, h], [cx, cy, cw, ch], lazy) => {
+    const box = place("figure", "board__pic", [x, y, w]);
     const half = w < bw / 3;                           // phones: small pictures go two by two
-    const first = item.images[frames[0]];
     box.classList.toggle("board__pic--half", half);
-    box.style.aspectRatio = h ? `${w} / ${h}` : `${first.w} / ${first.h}`;
-    box.append(...frames.map((i, k) => {
-      const im = item.images[i], img = document.createElement("img");
-      img.loading = lazy ? "lazy" : "eager";           // before src, or it loads at once
-      img.decoding = "async";
-      img.sizes = `(max-width: 600px) ${Math.ceil((half ? 50 : 100) / cw)}vw, ${Math.ceil(((w / bw) * 100) / cw)}vw`;
-      img.srcset = srcset(im);
-      img.src = im.lg;
-      img.width = im.w;
-      img.height = im.h;
-      img.alt = t("photo", titleOf(item), i + 1, item.images.length);
-      img.dataset.i = i;
-      img.classList.toggle("is-on", k === 0);
-      Object.assign(img.style, {                       // a crop: the photo is larger than its frame
-        width: `${100 / cw}%`, height: `${100 / ch}%`, left: `${(-cx / cw) * 100}%`, top: `${(-cy / ch) * 100}%`
-      });
-      return img;
-    }));
+    box.style.aspectRatio = `${w} / ${h}`;
+    const img = photo(i, `(max-width: 600px) ${Math.ceil((half ? 50 : 100) / cw)}vw, ${Math.ceil(((w / bw) * 100) / cw)}vw`, lazy);
+    Object.assign(img.style, {                         // a crop: the photo is larger than its frame
+      width: `${100 / cw}%`, height: `${100 / ch}%`, left: `${(-cx / cw) * 100}%`, top: `${(-cy / ch) * 100}%`
+    });
+    box.append(img);
     return box;
   };
 
-  const top = board(bh);
+  const top = document.createElement("div");
+  top.className = "board";
+  top.style.aspectRatio = `${bw} / ${bh}`;
   items.forEach((it, n) => {
     if (it.i === undefined) {
-      const p = place("p", "board__text", it.box, bh);
+      const p = place("p", "board__text", it.box);
       p.dataset.text = it.text;
       top.append(p);
-    } else top.append(picture([it.i], it.box, bh, it.crop || [0, 0, 1, 1], n > 5));
+    } else top.append(picture(it.i, it.box, it.crop || [0, 0, 1, 1], n > 5));
   });
 
-  const catalogue = board(tilesH);
+  const catalogue = document.createElement("section"), stage = document.createElement("div");
   catalogue.id = "catalogue";
-  catalogue.classList.add("board--catalogue");
-  catalogue.setAttribute("role", "group");
-  for (const { frames, box } of tiles) {
-    const fig = picture(frames, box, tilesH, [0, 0, 1, 1], true);
-    catalogue.append(fig);
-    if (frames.length > 1) bursts.add(fig, [...fig.children]);
-  }
-
-  // phones: a small picture without a partner takes the whole width
-  const small = catalogue.querySelectorAll(".board__pic--half");
-  if (small.length % 2) small[small.length - 1].classList.remove("board__pic--half");
+  catalogue.className = "catalogue";
+  stage.className = "catalogue__stage trio-stage";
+  stage.append(...tiles.flatMap((tile) => tile.frames).map((i) => {
+    const fig = document.createElement("figure");
+    fig.className = "gallery__item";
+    fig.append(photo(i, "(max-width: 600px) 92vw, 45vw", false));
+    return fig;
+  }));
+  catalogue.append(stage);
 
   detail.gallery.replaceChildren(top, catalogue);
+  if (stage.children.length) openTrio(stage, catalogue);
   fillPageText(item);
 }
 
@@ -1595,7 +1607,6 @@ function closeLightbox(instant = false) {
   gsap.killTweensOf([lb.root, ...lb.imgs]);
   if (instant) return done();
   showInTrio(lb.i);
-  bursts.show(lb.i);                                   // a moving tile stops at the photo that shrinks into it
   const thumb = thumbFor(lb.i);
   const [pv, cur, nx] = lb.imgs;
   gsap.to(lb.root, { backgroundColor: "rgba(255,255,255,0)", duration: 0.45, ease: "power2.in" });
@@ -1608,7 +1619,7 @@ detail.gallery.addEventListener("click", (e) => {
   const img = e.target.closest("img[data-i]");
   if (!img || lb.open || !state.open || flow.dragged || trio.dragged) return;
   const fig = img.parentElement;
-  if (trio.on && !fig.classList.contains("is-middle")) {   // the upper / lower one comes to the middle first
+  if (trio.on && trio.figs.includes(fig) && !fig.classList.contains("is-middle")) {   // the upper / lower one comes to the middle first
     return stepTrio(fig.trioAt - Math.round(trio.to));
   }
   openLightbox(Number(img.dataset.i), img);
@@ -1731,7 +1742,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") return closeFromUI();
   if (state.open.about) return about.key(e);
-  if (trio.on && ["ArrowDown", "ArrowRight", "PageDown", "ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
+  if (trio.on && !trio.section && ["ArrowDown", "ArrowRight", "PageDown", "ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
     e.preventDefault();
     return stepTrio(["ArrowDown", "ArrowRight", "PageDown"].includes(e.key) ? 1 : -1);
   }

@@ -5,9 +5,8 @@
     "board = the composition: size [width, height] and its items in reading order (also the order on phones).",
     "Pictures: file (name without extension), box [x, y, width, height]; crop [x, y, width, height] in fractions of the picture.",
     "Texts: text = paragraph number (from 0) of text.es.txt / text.en.txt / text.ca.txt, box [x, y, width].",
-    "bursts: photos taken in a row, shown as one picture that plays them.",
-    "catalogue = the other pictures, scattered below the board on the same width: file (for a burst, its first photo),",
-    "box [x, y, width] (the height follows the photo). Pictures not listed here are added below, three per row."
+    "catalogue = the other pictures, shown three at a time below the board, in this order. Pictures not listed here join the end.",
+    "Their box [x, y, width] is left from the earlier scattered layout: the build needs it, the page does not use it."
   ],
   "fluctus vitae": {
     "board": {
