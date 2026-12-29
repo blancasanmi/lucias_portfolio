@@ -33,9 +33,12 @@ const CONFIG = {
   pageTurn: 0.9,       // seconds for one page turn
   // projects shown as a horizontal strip of polaroids
   polaroids: ["fotografia"],
-  // text + pictures: an explanatory text on the left, the pictures on the right
+  // text + pictures: a column of pictures flowing down on the left, the text on the right
   // (text from projects/<folder>/text.txt, a placeholder until there is one)
   split: ["objetos"],
+  // three pictures at a time, the middle one bigger
+  trio: ["calcografia", "dibujos"],
+  flowSpeed: 40,       // px per second those pictures move down by themselves
   burstFrame: 500,     // ms per photo in the moving tiles of a catalogue (tools/pages.json)
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   slideFrame: 2500,   // ms between pictures in the home's left half
@@ -437,6 +440,9 @@ function fillDetail(item) {
   const magazine = !item.about && isMagazine(item);
   const strip = !item.about && !magazine && CONFIG.polaroids.includes(item.id);
   const split = !item.about && !magazine && !strip && CONFIG.split.includes(item.id);
+  const three = !item.about && CONFIG.trio.includes(item.id);
+  flow.on = false;
+  closeTrio();
   stripState.on = false;                          // the polaroid drift must not outlive its project
   detail.root.classList.toggle("is-magazine", magazine);
   detail.root.classList.toggle("is-strip", strip);
@@ -444,6 +450,9 @@ function fillDetail(item) {
   detail.text.hidden = !split;
   if (split) fillSplitText(item);
   detail.gallery.classList.toggle("gallery--polaroid", strip);
+  detail.gallery.classList.toggle("gallery--flow", split);
+  detail.root.classList.toggle("is-trio", three);
+  detail.gallery.classList.toggle("gallery--trio", three);
   detail.gallery.classList.toggle("gallery--page", !!item.page);
   detail.root.classList.toggle("is-page", !!item.page);
   bursts.clear();
@@ -469,17 +478,20 @@ function fillDetail(item) {
     img.src = im.lg;
     img.srcset = srcset(im);
     img.sizes = strip ? "(max-width: 600px) 62vw, 26vw"
-      : split ? "(max-width: 600px) 92vw, 30vw"
+      : split || three ? "(max-width: 600px) 92vw, 45vw"
       : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
     img.width = im.w;
     img.height = im.h;
     img.alt = t("photo", titleOf(item), k + 1, item.images.length);
     img.dataset.i = k;                    // lightbox: which photo this is (clones keep it)
-    img.loading = strip || k < 6 ? "eager" : "lazy";   // the strip moves: no empty cards sliding in
+    img.loading = strip || split || three || k < 6 ? "eager" : "lazy";   // these move: no empty pictures sliding in
+    if (split && (k < 3 || k > item.images.length - 3)) img.fetchPriority = "high";   // on screen first (the last ones come in from the top)
     img.decoding = "async";
     fig.appendChild(img);
     return fig;
   }));
+  if (split) openFlow();
+  if (three) openTrio();
   detail.gallery.scrollLeft = 0;
   stripState.period = 0;                            // the ticker places it at the first card
   stripState.touching = false;
@@ -498,7 +510,7 @@ function fillDetail(item) {
   }
 }
 
-/** Left column of a split project: its text (text.<lang>.txt, else text.txt), or a placeholder. */
+/** Right column of a split project: its text (text.<lang>.txt, else text.txt), or a placeholder. */
 function fillSplitText(item) {
   const paras = item.text?.[lang] || item.text?.any || [t("placeholder")];
   detail.text.replaceChildren(...paras.map((words) => {
@@ -542,6 +554,8 @@ function closeView(instant = false) {
   if (!item) return;
   state.open = null;
   stripState.on = false;
+  flow.on = false;
+  closeTrio();
   about.close();
   bursts.clear();
   if (mag.pf) { mag.pf.destroy(); mag.pf = null; }
@@ -658,6 +672,199 @@ detail.gallery.addEventListener("wheel", (e) => {
   else if (p && x >= p * 1.5) x -= p;
   detail.gallery.scrollLeft = x;
 }, { passive: false });
+
+/* picture flow (split projects): the column moves down on its own, for ever; the page never
+   moves. The wheel and the arrow keys push it their way (scroll down = pictures down, faster;
+   scroll up = pictures up), then it goes back to its calm flow down; a finger drags it, and a flick keeps gliding. y = how far it has moved, 0…period (one copy). */
+const flow = { on: false, track: null, y: 0, period: 0, push: 0, touch: null, dragged: false };
+const FLOW_MAX = 3000;                                // px per second, at the most
+function openFlow() {
+  const track = document.createElement("div");
+  track.className = "flow__track";
+  const figs = [...detail.gallery.children];
+  track.append(...figs, ...figs.map((f) => {          // a second copy closes the loop
+    const c = f.cloneNode(true);
+    c.setAttribute("aria-hidden", "true");
+    return c;
+  }));
+  detail.gallery.replaceChildren(track);
+  Object.assign(flow, { on: true, track, y: 0, period: 0, push: 0, touch: null, dragged: false });
+}
+gsap.ticker.add((time, delta) => {
+  if (!flow.on || !state.open || lb.open) return;
+  const kids = flow.track.children;
+  const period = kids[kids.length / 2].offsetTop - kids[0].offsetTop;
+  if (period <= 0) return;
+  if (period !== flow.period) {                       // just opened, or the window changed size
+    if (flow.period) flow.y *= period / flow.period;
+    flow.period = period;
+  }
+  const dt = Math.min(delta, 50) / 1000;
+  if (!flow.touch) {
+    flow.y += ((reducedMotion ? 0 : CONFIG.flowSpeed) + flow.push) * dt;
+    flow.push *= Math.exp(-dt / 0.5);
+    if (Math.abs(flow.push) < 1) flow.push = 0;
+  }
+  flow.y = ((flow.y % period) + period) % period;
+  gsap.set(flow.track, { y: flow.y - period, force3D: true });
+});
+const pushFlow = (px) => {
+  if (reducedMotion) { flow.y += px; return; }        // no gliding: a plain scroll
+  if (flow.push * px < 0) flow.push = 0;              // turned round: answer at once
+  flow.push = clamp(flow.push + px * 2.4, -FLOW_MAX, FLOW_MAX);
+};
+detail.root.addEventListener("wheel", (e) => {
+  if (!flow.on || e.ctrlKey) return;                  // ctrl + wheel = zoom
+  if (detail.text.contains(e.target) && detail.text.scrollHeight > detail.text.clientHeight + 1) return;   // a long text scrolls
+  pushFlow(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1));
+}, { passive: true });
+detail.gallery.addEventListener("pointerdown", (e) => {
+  flow.dragged = false;
+  if (!flow.on || e.pointerType === "mouse" || !e.isPrimary) return;
+  flow.touch = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, vel: 0 };
+  flow.push = 0;
+});
+window.addEventListener("pointermove", (e) => {
+  const f = flow.touch;
+  if (!f || e.pointerId !== f.id) return;
+  if (!flow.dragged && Math.abs(e.clientY - f.y0) < 6) return;   // still a tap
+  flow.dragged = true;
+  const dy = e.clientY - f.y, dt = e.timeStamp - f.t;
+  if (dt > 0) f.vel = f.vel * 0.6 + (dy / dt) * 0.4;  // px/ms, down = positive
+  f.y = e.clientY;
+  f.t = e.timeStamp;
+  flow.y += dy;
+});
+["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, (e) => {
+  const f = flow.touch;
+  if (!f || e.pointerId !== f.id) return;
+  flow.touch = null;
+  const resting = e.timeStamp - f.t > 100;            // the finger stopped before letting go
+  if (flow.dragged && !resting && !reducedMotion) flow.push = clamp(f.vel * 1000, -FLOW_MAX, FLOW_MAX);
+}));
+
+/* three pictures (CONFIG.trio): always three in view, the middle one bigger. Scrolling down
+   brings the next one up, and it grows as it reaches the middle; at rest one picture is always
+   exactly there. Endless loop. p = the picture in the middle (a fraction while moving, never
+   wrapped), to = where it is heading. */
+const trio = { on: false, figs: [], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, timer: 0, touch: null, dragged: false };
+const TRIO_SIDE = 0.64;                               // size of the upper and lower pictures
+const TRIO_GAP = 14;
+const mod = (a, n) => ((a % n) + n) % n;
+function openTrio() {
+  const own = [...detail.gallery.children];
+  while (detail.gallery.children.length < 6) {        // the loop needs six: few pictures come round again
+    detail.gallery.append(...own.map((f) => {
+      const c = f.cloneNode(true);
+      c.setAttribute("aria-hidden", "true");
+      return c;
+    }));
+  }
+  Object.assign(trio, { on: true, figs: [...detail.gallery.children], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, touch: null, dragged: false });
+}
+function closeTrio() { trio.on = false; clearTimeout(trio.timer); }
+/** Full (middle) size of every picture, uncropped, so that three fit in the height. */
+function sizeTrio() {
+  const maxH = (trio.h - 2 * TRIO_GAP - 24) / (1 + 2 * TRIO_SIDE);
+  const maxW = W <= 600 ? trio.w - 32 : trio.w * 0.5;   // the title sits at the left
+  for (const f of trio.figs) {
+    const im = state.open.images[+f.firstElementChild.dataset.i], ratio = im.w / im.h;
+    f.fullH = Math.min(maxH, maxW / ratio);
+    f.style.width = `${f.fullH * ratio}px`;
+    f.style.height = `${f.fullH}px`;
+  }
+}
+function drawTrio() {
+  const n = trio.figs.length, i = Math.floor(trio.p), part = trio.p - i;
+  const at = (j) => trio.figs[mod(j, n)];
+  const scale = (j) => {
+    const near = Math.max(0, 1 - Math.abs(j - trio.p));
+    return TRIO_SIDE + (1 - TRIO_SIDE) * near * near * (3 - 2 * near);
+  };
+  const step = (j) => (at(j).fullH * scale(j) + at(j + 1).fullH * scale(j + 1)) / 2 + TRIO_GAP;   // centre to centre
+  const y = { [i]: -part * step(i) };
+  for (let j = i + 1; j <= i + 3; j++) y[j] = y[j - 1] + step(j - 1);
+  for (let j = i - 1; j >= i - 2; j--) y[j] = y[j + 1] - step(j);
+  const middle = Math.round(trio.p);
+  for (let j = i - 2; j <= i + 3; j++) {
+    const f = at(j), away = Math.abs(j - trio.p);
+    const seen = clamp((1.6 - away) / 0.6, 0, 1);     // a fourth one never shows at rest
+    f.style.transform = `translate(-50%, -50%) translateY(${y[j]}px) scale(${scale(j)})`;
+    f.style.opacity = seen;
+    f.style.visibility = seen ? "" : "hidden";
+    f.classList.toggle("is-middle", j === middle);
+    f.trioAt = j;
+  }
+  for (let j = i + 4; j < i - 2 + n; j++) at(j).style.visibility = "hidden";
+}
+gsap.ticker.add((time, delta) => {
+  if (!trio.on || !state.open || lb.open) return;
+  const w = detail.gallery.clientWidth, h = detail.gallery.clientHeight;
+  if (w !== trio.w || h !== trio.h) {                 // just opened, or the window changed size
+    trio.w = w;
+    trio.h = h;
+    sizeTrio();
+    trio.drawn = null;
+  }
+  if (!trio.touch && !(reducedMotion && trio.timer)) {
+    trio.p += (trio.to - trio.p) * (reducedMotion ? 1 : 1 - Math.exp(-Math.min(delta, 50) / 150));
+    if (Math.abs(trio.to - trio.p) < 0.0005) trio.p = trio.to;
+  }
+  if (trio.p === trio.drawn) return;
+  trio.drawn = trio.p;
+  drawTrio();
+});
+/** Come to rest on a picture: a small scroll is enough to go on to the next one. */
+function settleTrio() {
+  trio.timer = 0;
+  trio.to = trio.dir > 0 ? Math.ceil(trio.to - 0.12) : trio.dir < 0 ? Math.floor(trio.to + 0.12) : Math.round(trio.to);
+  trio.dir = 0;
+}
+function stepTrio(dir) {
+  clearTimeout(trio.timer);
+  trio.timer = 0;
+  trio.to = Math.round(trio.to) + dir;
+}
+/** Put photo k in the middle at once (behind the lightbox, before it shrinks back). */
+function showInTrio(k) {
+  if (!trio.on) return;
+  const near = Math.round(trio.p), n = trio.figs.length;
+  for (let d = 0; d <= n; d++) {
+    const j = [near + d, near - d].find((q) => +trio.figs[mod(q, n)].firstElementChild.dataset.i === k);
+    if (j === undefined) continue;
+    trio.p = trio.to = trio.drawn = j;
+    return drawTrio();
+  }
+}
+detail.root.addEventListener("wheel", (e) => {
+  if (!trio.on || e.ctrlKey || !e.deltaY) return;     // ctrl + wheel = zoom
+  const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
+  trio.to += clamp(px, -240, 240) / 320;
+  trio.dir = Math.sign(px);
+  clearTimeout(trio.timer);
+  trio.timer = setTimeout(settleTrio, 160);
+}, { passive: true });
+detail.gallery.addEventListener("pointerdown", (e) => {
+  trio.dragged = false;
+  if (!trio.on || e.pointerType === "mouse" || !e.isPrimary) return;
+  clearTimeout(trio.timer);
+  trio.timer = 0;
+  trio.touch = { id: e.pointerId, y0: e.clientY, p0: trio.p };
+});
+window.addEventListener("pointermove", (e) => {
+  const f = trio.touch;
+  if (!f || e.pointerId !== f.id) return;
+  const dy = e.clientY - f.y0;
+  if (!trio.dragged && Math.abs(dy) < 6) return;      // still a tap
+  trio.dragged = true;
+  trio.p = trio.to = f.p0 - dy / (trio.h * 0.36);     // about one picture for the way between two
+  trio.dir = -Math.sign(dy);
+});
+["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, (e) => {
+  if (!trio.touch || e.pointerId !== trio.touch.id) return;
+  trio.touch = null;
+  settleTrio();
+}));
 
 /* ---------------------------------------------------------------------------
    6c. ABOUT — three drawings side by side on one long sheet, joined by a red line.
@@ -1387,6 +1594,7 @@ function closeLightbox(instant = false) {
   const done = () => { lb.root.hidden = true; gsap.set(lb.imgs, { clearProps: "transform,opacity" }); };
   gsap.killTweensOf([lb.root, ...lb.imgs]);
   if (instant) return done();
+  showInTrio(lb.i);
   bursts.show(lb.i);                                   // a moving tile stops at the photo that shrinks into it
   const thumb = thumbFor(lb.i);
   const [pv, cur, nx] = lb.imgs;
@@ -1398,7 +1606,11 @@ function closeLightbox(instant = false) {
 
 detail.gallery.addEventListener("click", (e) => {
   const img = e.target.closest("img[data-i]");
-  if (!img || lb.open || !state.open) return;
+  if (!img || lb.open || !state.open || flow.dragged || trio.dragged) return;
+  const fig = img.parentElement;
+  if (trio.on && !fig.classList.contains("is-middle")) {   // the upper / lower one comes to the middle first
+    return stepTrio(fig.trioAt - Math.round(trio.to));
+  }
   openLightbox(Number(img.dataset.i), img);
 });
 const lbStep = (dir) => (e) => {
@@ -1519,6 +1731,14 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") return closeFromUI();
   if (state.open.about) return about.key(e);
+  if (trio.on && ["ArrowDown", "ArrowRight", "PageDown", "ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
+    e.preventDefault();
+    return stepTrio(["ArrowDown", "ArrowRight", "PageDown"].includes(e.key) ? 1 : -1);
+  }
+  if (flow.on && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) {
+    e.preventDefault();
+    return pushFlow((e.key.startsWith("Page") ? 400 : 120) * (e.key.endsWith("Up") ? -1 : 1));
+  }
   if (mag.root.hidden) return;
   if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); }
   if (e.key === "ArrowLeft")  { e.preventDefault(); turnPage(-1); }

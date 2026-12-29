@@ -410,28 +410,97 @@ html, body {
 .board--catalogue { width: var(--catalogue-w); margin: 8vw auto; }
 
 /* ---------- Text + pictures (projects listed in CONFIG.split) ----------
-   Two columns under the header: the explanatory text on the left stays put
-   while the pictures (the usual uncropped masonry, two columns) scroll on the right. */
+   The page stays still. Left: one column of uncropped pictures, as tall as the
+   screen, that flows down by itself in an endless loop (script.js, "picture flow").
+   Right: the title, the door and the text. */
 .detail.is-split {
+  inset: 0;                       /* the pictures run the whole height, beside the header name */
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) 2fr;
-  align-content: start;
+  grid-template: "flow head" auto "flow text" minmax(0, 1fr) / 50% 1fr;
+  overflow: hidden;
 }
-.detail.is-split > .detail__head { grid-column: 1 / -1; }
 .detail.is-split > [hidden] { display: none; }
+.detail.is-split > .detail__head {
+  grid-area: head;
+  position: static;
+  padding: calc(var(--bar-h) + 10px) 24px 10px 5vw;
+}
 .split__text {
-  position: sticky;
-  top: calc(var(--door-h) + 20px);   /* just under the sticky header */
-  align-self: start;
-  max-width: 40ch;
-  padding: 24px 24px 24px 24px;
+  grid-area: text;
+  max-width: calc(44ch + 5vw);
+  padding: 14px 24px 24px 5vw;
+  overflow-y: auto;               /* only if the text is taller than the screen */
+  scrollbar-width: thin;
   font-size: 15px;
   line-height: 1.5;
   font-weight: var(--voice-weight);
   letter-spacing: var(--voice-track);
 }
 .split__text p { margin: 0 0 1em; }
-.detail.is-split .gallery { columns: 2 220px; }
+.gallery.gallery--flow {
+  grid-area: flow;
+  position: relative;
+  min-height: 0;
+  margin-left: 160px;             /* the header name sits in this margin, never over a photo */
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;             /* script.js follows the finger */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.flow__track {
+  position: absolute;
+  inset: 0 0 auto 0;
+  will-change: transform;
+}
+.gallery--flow .gallery__item { margin: 0 0 12px; }
+.gallery--flow img { -webkit-user-drag: none; }
+
+/* ---------- Three pictures (projects listed in CONFIG.trio) ----------
+   Always three in view, centred on the screen, the middle one bigger; script.js sizes and
+   moves them. The title sits at the left, level with the middle one. */
+.detail.is-trio { inset: 0; overflow: hidden; }
+.detail.is-trio .detail__head {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;           /* it covers the pictures: only the door reacts */
+}
+.detail.is-trio .detail__title {
+  position: absolute;
+  left: var(--pad);
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin: auto 0;                 /* not a transform: the entrance uses it */
+}
+.detail.is-trio .detail__close {
+  position: absolute;
+  top: calc(var(--bar-h) + 10px);
+  right: var(--door-x);
+  margin: 0;
+  pointer-events: auto;
+}
+.gallery.gallery--trio {
+  position: absolute;
+  inset: 0;
+  columns: auto;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;             /* script.js follows the finger */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gallery--trio .gallery__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  will-change: transform;
+}
+.gallery--trio .gallery__item img { height: 100%; cursor: pointer; -webkit-user-drag: none; }
+.gallery--trio .gallery__item.is-middle img { cursor: zoom-in; }
 
 /* ---------- Polaroid strip (projects listed in CONFIG.polaroids) ----------
    A row of instant photos that drifts sideways on its own (script.js) and can
@@ -613,7 +682,16 @@ html, body {
   .detail__close:not(.lightbox__close) { margin-right: calc(var(--door-x) - 16px); }
   .gallery { padding: 16px; column-gap: 16px; }
   .gallery__item { margin-bottom: 16px; }
-  .detail.is-split { grid-template-columns: 1fr; }        /* text above the pictures */
+  /* title and text above, the pictures flow in the rest of the screen */
+  .detail.is-split { inset: var(--bar-h) 0 0 0; grid-template: "head" auto "text" auto "flow" minmax(0, 1fr) / 100%; }
+  .detail.is-split > .detail__head { padding: 8px 16px; }
+  .gallery.gallery--flow { margin: 0 16px; }
+  /* three pictures: the title goes back beside the door, the pictures fill the rest */
+  .detail.is-trio { inset: var(--bar-h) 0 0 0; }
+  .detail.is-trio .detail__head { inset: 0 0 auto 0; height: calc(var(--door-h) + 16px); }
+  .detail.is-trio .detail__title { left: 16px; }
+  .detail.is-trio .detail__close { top: 8px; }
+  .gallery.gallery--trio { top: calc(var(--door-h) + 16px); }
   /* the board becomes a column: large pictures edge to edge, small ones two by two */
   .detail.is-page { --edge: 16px; --board-w: 100%; --catalogue-w: 100%; }
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: auto !important; }
@@ -621,7 +699,7 @@ html, body {
   .board__pic--half { grid-column: auto; }
   .board__text { padding: 14px var(--edge) 18px; font-size: 16px; }
   .board--catalogue { margin: 10px 0 40px; grid-auto-flow: dense; }   /* dense: no holes beside a small picture */
-  .split__text { position: static; padding: 16px 16px 0; }
+  .split__text { max-width: none; max-height: 32vh; padding: 8px 16px 0; margin-bottom: 14px; }
   .magazine__nav { padding: 0 16px 14px; gap: 20px; }
   .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }
   .polaroid { --pw: 62vw; }
