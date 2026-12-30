@@ -38,6 +38,8 @@ const CONFIG = {
   split: ["objetos"],
   // three pictures at a time, the middle one bigger
   trio: ["calcografia", "dibujos"],
+  // three columns: text, those three pictures, text
+  columns: ["fluctus-vitae"],
   flowSpeed: 40,       // px per second those pictures move down by themselves
   stripSpeed: 26,      // px per second the polaroid strip drifts by itself
   slideFrame: 2500,   // ms between pictures in the home's left half
@@ -97,7 +99,6 @@ const srcset = (im) => `${im.sm} ${im.smW}w, ${im.lg} ${im.lgW}w`;
    --------------------------------------------------------------------------- */
 const TEXTS = {
   es: {
-    catalogue: "Catálogo",
     keepOn: "sigue deslizando",          // handwritten on the About page: only letters that PEN has
     intro: "Artista multidisciplinar que trabaja con la imagen, el objeto y el espacio. Esta es una selección de proyectos recientes.",
     projects: "Proyectos", about: "Sobre mí", language: "Idioma", home: "Volver al inicio",
@@ -107,7 +108,6 @@ const TEXTS = {
     aboutArt: "Collage que se recorre de lado, cosido por una línea roja: una criatura con una mochila enorme, un mapa antiguo de Castelldefels y un oso de peluche; cabezas de escayola, el mar, un plano de calles y una silla de plástico; un patio con arcos y una catedral."
   },
   en: {
-    catalogue: "Catalogue",
     keepOn: "keep scrolling",          // handwritten on the About page: only letters that PEN has
     intro: "Multidisciplinary artist working across image, object and space. This is a selection of recent projects.",
     projects: "Projects", about: "About", language: "Language", home: "Back to the start",
@@ -117,7 +117,6 @@ const TEXTS = {
     aboutArt: "A collage that runs sideways, joined by one red line: a small child with a huge backpack, an old map of Castelldefels and a teddy bear; plaster heads, the sea, a street map and a plastic chair; a courtyard with arches and a cathedral."
   },
   ca: {
-    catalogue: "Catàleg",
     keepOn: "segueix lliscant",          // handwritten on the About page: only letters that PEN has
     intro: "Artista multidisciplinar que treballa amb la imatge, l'objecte i l'espai. Aquesta és una selecció de projectes recents.",
     projects: "Projectes", about: "Sobre mi", language: "Idioma", home: "Tornar a l'inici",
@@ -141,7 +140,7 @@ const store = {                        // private windows may refuse storage
 /* the visitor's last choice, else the first browser language we have, else English */
 let lang = [store.get(), ...(navigator.languages || []).map((l) => l.slice(0, 2).toLowerCase())].find((l) => Object.hasOwn(TEXTS, l)) || "en";
 const t = (k, ...args) => typeof TEXTS[lang][k] === "function" ? TEXTS[lang][k](...args) : TEXTS[lang][k];
-const titleOf = (item) => item.about ? t("about") : item.heading || TITLES[item.id]?.[lang] || item.title;
+const titleOf = (item) => item.about ? t("about") : TITLES[item.id]?.[lang] || item.title;
 
 function buildLangSwitch() {
   for (const box of document.querySelectorAll(".lang")) {
@@ -179,7 +178,7 @@ function setLang(l) {
   if (!item) return;
   detail.title.textContent = titleOf(item);
   if (!detail.text.hidden) fillSplitText(item);
-  if (item.page) fillPageText(item);
+  if (CONFIG.columns.includes(item.id)) fillColumns(item);
   for (const img of detail.gallery.querySelectorAll("img[data-i]")) {
     img.alt = t("photo", titleOf(item), +img.dataset.i + 1, item.images.length);
   }
@@ -440,6 +439,7 @@ function fillDetail(item) {
   const strip = !item.about && !magazine && CONFIG.polaroids.includes(item.id);
   const split = !item.about && !magazine && !strip && CONFIG.split.includes(item.id);
   const three = !item.about && CONFIG.trio.includes(item.id);
+  const columns = !item.about && CONFIG.columns.includes(item.id);
   flow.on = false;
   closeTrio();
   stripState.on = false;                          // the polaroid drift must not outlive its project
@@ -453,8 +453,8 @@ function fillDetail(item) {
   detail.root.classList.toggle("is-trio", three);
   detail.gallery.classList.toggle("gallery--trio", three);
   detail.gallery.classList.toggle("trio-stage", three);
-  detail.gallery.classList.toggle("gallery--page", !!item.page);
-  detail.root.classList.toggle("is-page", !!item.page);
+  detail.gallery.classList.toggle("gallery--columns", columns);
+  detail.root.classList.toggle("is-columns", columns);
   detail.about.hidden = !item.about;
   detail.gallery.hidden = item.about || magazine;
   mag.root.hidden = !magazine;
@@ -463,7 +463,6 @@ function fillDetail(item) {
 
   if (item.about) return about.open();
   if (magazine) return openMagazine(item);
-  if (item.page) return openPage(item);
 
   detail.gallery.replaceChildren(...item.images.map((im, k) => {
     const fig = document.createElement("figure");
@@ -477,13 +476,13 @@ function fillDetail(item) {
     img.src = im.lg;
     img.srcset = srcset(im);
     img.sizes = strip ? "(max-width: 600px) 62vw, 26vw"
-      : split || three ? "(max-width: 600px) 92vw, 45vw"
+      : split || three || columns ? "(max-width: 600px) 92vw, 45vw"
       : "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 30vw";
     img.width = im.w;
     img.height = im.h;
     img.alt = t("photo", titleOf(item), k + 1, item.images.length);
     img.dataset.i = k;                    // lightbox: which photo this is (clones keep it)
-    img.loading = strip || split || three || k < 6 ? "eager" : "lazy";   // these move: no empty pictures sliding in
+    img.loading = strip || split || three || columns || k < 6 ? "eager" : "lazy";   // these move: no empty pictures sliding in
     if (split && (k < 3 || k > item.images.length - 3)) img.fetchPriority = "high";   // on screen first (the last ones come in from the top)
     img.decoding = "async";
     fig.appendChild(img);
@@ -491,6 +490,7 @@ function fillDetail(item) {
   }));
   if (split) openFlow();
   if (three) openTrio();
+  if (columns) openColumns(item);
   detail.gallery.scrollLeft = 0;
   stripState.period = 0;                            // the ticker places it at the first card
   stripState.touching = false;
@@ -535,11 +535,11 @@ function openView(item, push = true) {
 
   // header first, then the body rises
   const body = item.about ? detail.about : isMagazine(item) ? mag.root : detail.gallery;
-  const parts = [...detail.head.children, ...(detail.text.hidden ? [] : [detail.text]), body];
+  const parts = [...detail.head.children, ...(detail.text.hidden ? [] : [detail.text]), body,
+    ...(CONFIG.columns.includes(item.id) ? body.children : [])];   // there the gallery has no box of its own to fade
   gsap.killTweensOf(parts);
   gsap.fromTo(parts,
     { autoAlpha: 0, y: reducedMotion ? 0 : 18 },
-    // no transform left behind: the catalogue of a page must be able to pass over the head
     { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.25, ease: "power3.out", stagger: 0.06, clearProps: "transform" }
   );
   if (body === mag.root) gsap.delayedCall(reducedMotion ? 0 : 1.4, () => { if (state.open === item) peekMagazine(); });
@@ -673,8 +673,8 @@ detail.gallery.addEventListener("wheel", (e) => {
 }, { passive: false });
 
 /* picture flow (split projects): the column moves down on its own, for ever; the page never
-   moves. The wheel and the arrow keys push it their way (scroll down = pictures down, faster;
-   scroll up = pictures up), then it goes back to its calm flow down; a finger drags it, and a flick keeps gliding. y = how far it has moved, 0…period (one copy). */
+   moves. The wheel and the arrow keys push it like a page (scroll down = pictures go up,
+   the next ones come from below; scroll up = pictures go down), then it goes back to its calm flow down; a finger drags it, and a flick keeps gliding. y = how far it has moved, 0…period (one copy). */
 const flow = { on: false, track: null, y: 0, period: 0, push: 0, touch: null, dragged: false };
 const FLOW_MAX = 3000;                                // px per second, at the most
 function openFlow() {
@@ -707,7 +707,9 @@ gsap.ticker.add((time, delta) => {
   flow.y = ((flow.y % period) + period) % period;
   gsap.set(flow.track, { y: flow.y - period, force3D: true });
 });
+/** px = scroll distance, down positive: the pictures go the other way, as on any page. */
 const pushFlow = (px) => {
+  px = -px;
   if (reducedMotion) { flow.y += px; return; }        // no gliding: a plain scroll
   if (flow.push * px < 0) flow.push = 0;              // turned round: answer at once
   flow.push = clamp(flow.push + px * 2.4, -FLOW_MAX, FLOW_MAX);
@@ -746,14 +748,16 @@ window.addEventListener("pointermove", (e) => {
    brings the next one up, and it grows as it reaches the middle; at rest one picture is always
    exactly there. Endless loop. p = the picture in the middle (a fraction while moving, never
    wrapped), to = where it is heading.
-   In a page (section set: the catalogue of Fluctus Vitae) the stage sticks to the screen while
-   the page scrolls on through the section, and that scroll says which picture is in the middle. */
-const trio = { on: false, stage: null, section: null, count: 0, at: -Infinity, top: 0, touching: false, figs: [], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, timer: 0, touch: null, dragged: false };
+   Three columns (Fluctus Vitae) on narrow screens: the columns stack, `section` is set and its
+   stage sticks to the screen while the page scrolls on through the section, and that scroll says
+   which picture is in the middle. `tall` = that section, also while the columns stand side by side. */
+const trio = { on: false, stage: null, section: null, tall: null, count: 0, at: -Infinity, top: 0, touching: false, figs: [], p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, timer: 0, touch: null, dragged: false };
 const TRIO_SIDE = 0.64;                               // size of the upper and lower pictures
 const TRIO_GAP = 14;
-const TRIO_SCROLL = 300;                              // in a page: px of scroll from one picture to the next
+const TRIO_SCROLL = 300;                              // stacked columns: px of scroll from one picture to the next
 const mod = (a, n) => ((a % n) + n) % n;
-function openTrio(stage = detail.gallery, section = null) {
+const stacked = window.matchMedia("(max-width: 900px)");   // same width as in styles.css
+function openTrio(stage = detail.gallery, tall = null) {
   const own = [...stage.children];
   while (stage.children.length < 6) {                 // the loop needs six: few pictures come round again
     stage.append(...own.map((f) => {
@@ -763,11 +767,11 @@ function openTrio(stage = detail.gallery, section = null) {
     }));
   }
   Object.assign(trio, {
-    on: true, stage, section, count: own.length, at: -Infinity, top: 0, touching: false, figs: [...stage.children],
+    on: true, stage, tall, section: stacked.matches ? tall : null, count: own.length, at: -Infinity, top: 0, touching: false, figs: [...stage.children],
     p: 0, to: 0, dir: 0, w: 0, h: 0, drawn: null, touch: null, dragged: false
   });
 }
-/** In a page: which picture the scroll is at (below 0: the catalogue has not arrived yet). */
+/** Stacked: which picture the scroll is at (below 0: still at the first text). */
 const trioScroll = () => (trio.top - trio.section.getBoundingClientRect().top + detail.root.getBoundingClientRect().top) / TRIO_SCROLL;
 function scrollTrioTo(j, smooth) {
   detail.root.scrollTo({
@@ -779,7 +783,8 @@ function closeTrio() { trio.on = false; clearTimeout(trio.timer); }
 /** Full (middle) size of every picture, uncropped, so that three fit in the height. */
 function sizeTrio() {
   const maxH = (trio.h - 2 * TRIO_GAP - 24) / (1 + 2 * TRIO_SIDE);
-  const maxW = W <= 600 ? trio.w - 32 : trio.w * 0.5;   // the title sits at the left
+  const maxW = trio.section || W <= 600 ? trio.w - 32
+    : trio.w * (trio.tall ? 0.4 : 0.5);               // room for the texts (the 40% of styles.css) or the title
   for (const f of trio.figs) {
     const im = state.open.images[+f.firstElementChild.dataset.i], ratio = im.w / im.h;
     f.fullH = Math.min(maxH, maxW / ratio);
@@ -812,7 +817,15 @@ function drawTrio() {
 }
 gsap.ticker.add((time, delta) => {
   if (!trio.on || !state.open || lb.open) return;
-  if (trio.section) trio.top = W <= 600 ? detail.head.offsetHeight : 0;   // phones: below the title
+  if (trio.tall && !!trio.section !== stacked.matches) {   // the window crossed the width where the columns stack
+    trio.section = stacked.matches ? trio.tall : null;
+    trio.tall.style.height = trio.stage.style.top = trio.stage.style.height = "";
+    trio.p = trio.to = mod(Math.round(trio.to), trio.count);
+    trio.at = trio.w = 0;                             // measure again, on the same picture
+    trio.touch = null;
+    detail.root.scrollTop = 0;
+  }
+  if (trio.section) trio.top = detail.head.offsetHeight;   // below the title
   const w = trio.stage.clientWidth, h = trio.section ? detail.root.clientHeight - trio.top : trio.stage.clientHeight;
   if (w !== trio.w || h !== trio.h) {                 // just opened, or the window changed size
     trio.w = w;
@@ -863,7 +876,8 @@ function showInTrio(k) {
     const j = [near + d, near - d].find((q) => +trio.figs[mod(q, n)].firstElementChild.dataset.i === k);
     if (j === undefined) continue;
     if (trio.section) {
-      if (trioScroll() < -0.5) return;                // the visitor is up at the board: stay there
+      const now = trioScroll();
+      if (now < -0.5 || now > trio.count - 0.5) return;   // the visitor is at one of the texts: stay there
       trio.p = trio.to = trio.drawn = mod(j, trio.count);
       scrollTrioTo(trio.p, false);
       return drawTrio();
@@ -874,6 +888,8 @@ function showInTrio(k) {
 }
 detail.root.addEventListener("wheel", (e) => {
   if (!trio.on || trio.section || e.ctrlKey || !e.deltaY) return;     // ctrl + wheel = zoom
+  const text = e.target.closest(".columns__text");
+  if (text && text.scrollHeight > text.clientHeight + 1) return;   // a text too long for the window scrolls itself
   const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
   trio.to += clamp(px, -240, 240) / 320;
   trio.dir = Math.sign(px);
@@ -882,7 +898,7 @@ detail.root.addEventListener("wheel", (e) => {
 }, { passive: true });
 detail.gallery.addEventListener("pointerdown", (e) => {
   trio.dragged = false;
-  if (!trio.on || trio.section || e.pointerType === "mouse" || !e.isPrimary) return;
+  if (!trio.on || trio.section || e.pointerType === "mouse" || !e.isPrimary || e.target.closest(".columns__text")) return;
   clearTimeout(trio.timer);
   trio.timer = 0;
   trio.touch = { id: e.pointerId, y0: e.clientY, p0: trio.p };
@@ -902,7 +918,7 @@ window.addEventListener("pointermove", (e) => {
   settleTrio();
 }));
 
-/* in a page: once the scroll rests between two pictures, it goes on to the next one */
+/* stacked columns: once the scroll rests between two pictures, it goes on to the next one */
 let trioLast = 0;
 function restTrio() {
   if (!trio.on || !trio.section || trio.touching || lb.open) return;
@@ -1233,80 +1249,40 @@ const about = (() => {
 })();
 
 /* ---------------------------------------------------------------------------
-   6d. PAGE — a project with its own composition (tools/pages.json): pictures and
-       texts placed on a board, then the catalogue: the other pictures, three at a time
-       with the middle one bigger (trio, section 6b), moved by the page's own scroll.
+   6d. COLUMNS — text, three pictures (trio, section 6b), text (CONFIG.columns). Side by
+       side the page stays still; on narrow screens they stack and the page scrolls.
    --------------------------------------------------------------------------- */
-function openPage(item) {
-  const { size: [bw, bh], items, tiles } = item.page;
-
-  const place = (tag, cls, [x, y, w]) => {          // at its spot, in % of the board
-    const box = document.createElement(tag);
-    box.className = cls;
-    box.style.setProperty("--x", `${(x / bw) * 100}%`);
-    box.style.setProperty("--y", `${(y / bh) * 100}%`);
-    box.style.setProperty("--w", `${(w / bw) * 100}%`);
+/** Wraps the figures fillDetail has just put in the gallery. */
+function openColumns(item) {
+  const [left, right] = ["left", "right"].map((side) => {
+    const box = document.createElement("section");
+    box.className = `columns__text columns__text--${side}`;
     return box;
-  };
-  const photo = (i, sizes, lazy) => {
-    const im = item.images[i], img = document.createElement("img");
-    img.loading = lazy ? "lazy" : "eager";             // before src, or it loads at once
-    img.decoding = "async";
-    img.sizes = sizes;
-    img.srcset = srcset(im);
-    img.src = im.lg;
-    img.width = im.w;
-    img.height = im.h;
-    img.alt = t("photo", titleOf(item), i + 1, item.images.length);
-    img.dataset.i = i;
-    return img;
-  };
-  const picture = (i, [x, y, w, h], [cx, cy, cw, ch], lazy) => {
-    const box = place("figure", "board__pic", [x, y, w]);
-    const half = w < bw / 3;                           // phones: small pictures go two by two
-    box.classList.toggle("board__pic--half", half);
-    box.style.aspectRatio = `${w} / ${h}`;
-    const img = photo(i, `(max-width: 600px) ${Math.ceil((half ? 50 : 100) / cw)}vw, ${Math.ceil(((w / bw) * 100) / cw)}vw`, lazy);
-    Object.assign(img.style, {                         // a crop: the photo is larger than its frame
-      width: `${100 / cw}%`, height: `${100 / ch}%`, left: `${(-cx / cw) * 100}%`, top: `${(-cy / ch) * 100}%`
-    });
-    box.append(img);
-    return box;
-  };
-
-  const top = document.createElement("div");
-  top.className = "board";
-  top.style.aspectRatio = `${bw} / ${bh}`;
-  items.forEach((it, n) => {
-    if (it.i === undefined) {
-      const p = place("p", "board__text", it.box);
-      p.dataset.text = it.text;
-      top.append(p);
-    } else top.append(picture(it.i, it.box, it.crop || [0, 0, 1, 1], n > 5));
   });
-
-  const catalogue = document.createElement("section"), stage = document.createElement("div");
-  catalogue.id = "catalogue";
-  catalogue.className = "catalogue";
-  stage.className = "catalogue__stage trio-stage";
-  stage.append(...tiles.flatMap((tile) => tile.frames).map((i) => {
-    const fig = document.createElement("figure");
-    fig.className = "gallery__item";
-    fig.append(photo(i, "(max-width: 600px) 92vw, 45vw", false));
-    return fig;
-  }));
-  catalogue.append(stage);
-
-  detail.gallery.replaceChildren(top, catalogue);
-  if (stage.children.length) openTrio(stage, catalogue);
-  fillPageText(item);
+  const pics = document.createElement("section"), stage = document.createElement("div");
+  pics.className = "columns__pics";
+  stage.className = "columns__stage trio-stage";
+  stage.append(...detail.gallery.children);
+  pics.append(stage);
+  detail.gallery.replaceChildren(left, pics, right);
+  fillColumns(item);
+  openTrio(stage, pics);
 }
 
-/** The words of a page, in the current language. */
-function fillPageText(item) {
-  const paras = item.text?.[lang] || item.text?.any || item.text?.es || [];
-  for (const p of detail.gallery.querySelectorAll("[data-text]")) p.textContent = paras[p.dataset.text] || "";
-  $("catalogue").setAttribute("aria-label", t("catalogue"));
+/** The text in the current language, cut between two paragraphs where both sides are most alike in length. */
+function fillColumns(item) {
+  const paras = item.text?.[lang] || item.text?.any || item.text?.es || [t("placeholder")];
+  const size = (list) => list.join("").length;
+  const uneven = (k) => Math.abs(size(paras.slice(0, k)) - size(paras.slice(k)));
+  let cut = 1;
+  for (let k = 2; k < paras.length; k++) if (uneven(k) < uneven(cut)) cut = k;
+  [paras.slice(0, cut), paras.slice(cut)].forEach((part, side) => {
+    detail.gallery.querySelectorAll(".columns__text")[side].replaceChildren(...part.map((words) => {
+      const p = document.createElement("p");
+      p.textContent = words;
+      return p;
+    }));
+  });
 }
 
 /* ---------------------------------------------------------------------------

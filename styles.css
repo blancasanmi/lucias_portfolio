@@ -312,7 +312,8 @@ html, body {
 }
 .about__hint[hidden] { display: none; }
 /* no title on this page: only the door, floating over the top right corner */
-.detail.is-about .detail__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.detail.is-about .detail__title,
+.detail.is-columns .detail__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .detail.is-about .detail__head { height: 0; padding-top: 0; padding-bottom: 0; align-items: flex-start; }
 .detail.is-about .detail__close { margin-top: 10px; }
 
@@ -378,38 +379,61 @@ html, body {
   background: rgba(0, 0, 0, 0.04);
 }
 
-/* ---------- Page (projects in tools/pages.json) ----------
-   A board where pictures and texts sit at fixed places (script.js sets --x --y --w in
-   % of the board), and the other pictures scattered the same way below it. */
-.detail.is-page {
-  --board-w: 82%;                 /* centred, with white at both sides */
-  --edge: 12.8vw;                 /* the title lines up with the board's texts: 9% + 48/1024 of 82% */
+/* ---------- Three columns (projects listed in CONFIG.columns) ----------
+   Text, three pictures (see "Three pictures" below), text. No title (asked for; hidden, but
+   still read by screen readers). The page stays still: both texts start at the same height, centred. */
+.detail.is-columns {
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40% minmax(0, 1fr);   /* 40%: also in sizeTrio() */
+  grid-template-rows: minmax(calc(var(--bar-h) + var(--door-h) + 26px), 1fr) minmax(0, auto) minmax(24px, 1fr);   /* first row: at least the door */
+  overflow: hidden;
 }
-.detail.is-page .detail__head { top: -1px; padding-left: var(--edge); }   /* -1px: no hairline of a photo above it */
-.gallery.gallery--page { columns: auto; padding: 0; }
-.board { position: relative; width: var(--board-w); margin: 0 auto; }
-.board__pic,
-.board__text {
+.detail.is-columns > [hidden] { display: none; }
+.detail.is-columns .detail__head,
+.gallery.gallery--columns { display: contents; }   /* their children are the cells */
+.detail.is-columns .detail__close {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
+  top: calc(var(--bar-h) + 10px);
+  right: var(--door-x);
+  z-index: 2;
   margin: 0;
 }
-.board__pic { overflow: hidden; }
-.board__pic img { position: absolute; max-width: none; cursor: zoom-in; }
-.board__text {
-  font-size: clamp(12px, 1.1vw, 24px);
+.columns__text {
+  z-index: 1;
+  overflow-y: auto;               /* only if the text is taller than the screen */
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+  font-size: clamp(13px, 0.5vw + 8px, 15px);
+  line-height: 1.5;
   font-weight: var(--voice-weight);
   letter-spacing: var(--voice-track);
-  line-height: 1.5;
 }
-/* the catalogue: three pictures at a time (see "Three pictures" below). The section is tall and
-   its stage sticks to the screen while the page scrolls through it (heights set by script.js).
-   Above the head, so the pictures pass between the title and the door; only they react. */
-.catalogue { position: relative; z-index: 2; margin-top: 8vw; pointer-events: none; }
-.catalogue__stage { position: sticky; top: 0; overflow: hidden; }
-.catalogue__stage .gallery__item { pointer-events: auto; }
+.columns__text--left  { grid-area: 2 / 1; padding: 0 32px 0 var(--pad); }
+.columns__text--right { grid-area: 2 / 3; padding: 0 var(--pad) 0 32px; }
+.columns__text p { max-width: 46ch; margin: 0 0 1em; }
+.columns__text p:last-child { margin-bottom: 0; }
+.columns__pics { position: absolute; inset: 0; }
+.columns__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;             /* script.js follows the finger */
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* narrow screens: one under the other. The section of the pictures is tall and its stage sticks
+   below the title while the page scrolls through it (heights set by script.js). */
+@media (max-width: 900px) {
+  .detail.is-columns { inset: var(--bar-h) 0 0 0; display: block; overflow-y: auto; }
+  .detail.is-columns .detail__head { display: flex; }
+  .detail.is-columns .detail__close { position: static; margin: 0 calc(var(--door-x) - 24px) 0 auto; }
+  .gallery.gallery--columns { display: block; columns: auto; padding: 0; }
+  .columns__text { padding: 14px 24px 32px; overflow: visible; font-size: 16px; }
+  .columns__text p { max-width: 60ch; }
+  .columns__pics { position: relative; inset: auto; }
+  .columns__stage { position: sticky; inset: auto; touch-action: auto; }
+}
 
 /* ---------- Text + pictures (projects listed in CONFIG.split) ----------
    The page stays still. Left: one column of uncropped pictures, as tall as the
@@ -458,7 +482,7 @@ html, body {
 .gallery--flow .gallery__item { margin: 0 0 12px; }
 .gallery--flow img { -webkit-user-drag: none; }
 
-/* ---------- Three pictures (projects listed in CONFIG.trio, and the catalogue of a page) ----------
+/* ---------- Three pictures (projects listed in CONFIG.trio, and the middle column of CONFIG.columns) ----------
    Always three in view, centred on the screen, the middle one bigger; script.js sizes and
    moves them. The title sits at the left, level with the middle one. */
 .detail.is-trio { inset: 0; overflow: hidden; }
@@ -694,12 +718,8 @@ html, body {
   .detail.is-trio .detail__title { left: 16px; }
   .detail.is-trio .detail__close { top: 8px; }
   .gallery.gallery--trio { top: calc(var(--door-h) + 16px); }
-  /* the board becomes a column: large pictures edge to edge, small ones two by two */
-  .detail.is-page { --edge: 16px; --board-w: 100%; }
-  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; aspect-ratio: auto !important; }
-  .board__pic, .board__text { position: relative; left: 0; top: 0; width: 100%; grid-column: 1 / -1; }
-  .board__pic--half { grid-column: auto; }
-  .board__text { padding: 14px var(--edge) 18px; font-size: 16px; }
+  .detail.is-columns .detail__close { margin-right: calc(var(--door-x) - 16px); }
+  .columns__text { padding: 14px 16px 28px; }
   .split__text { max-width: none; max-height: 32vh; padding: 8px 16px 0; margin-bottom: 14px; }
   .magazine__nav { padding: 0 16px 14px; gap: 20px; }
   .gallery--polaroid { padding: 16px 16px 28px; gap: 16px; }

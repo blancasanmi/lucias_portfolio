@@ -24,7 +24,6 @@ ABOUT_DIR = PROJECTS_DIR / "about"    # the pieces of the About page (placed by 
 MEDIA_DIR = ROOT / "media"
 OUT_JS = ROOT / "projects-data.js"
 ROTATIONS_JSON = ROOT / "tools" / "rotations.json"   # manual fixes for sideways pixels
-PAGES_JSON = ROOT / "tools" / "pages.json"           # projects with their own page: composition + catalogue
 ABOUT_JSON = ROOT / "tools" / "about.json"           # About page: which piece goes where
 ABOUT_LINE_JSON = ROOT / "tools" / "about-line.json" # About page: the red line (tools/about_line.py)
 INK = (167, 0, 24)                                   # the red of her drawings
@@ -52,7 +51,6 @@ ORDER_JSON = ROOT / "tools" / "order.json"
 ORDER = {key(k): v for k, v in json.loads(ORDER_JSON.read_text(encoding="utf-8")).items()} if ORDER_JSON.exists() else {}
 # order of the projects in the index: a list of folder names; folders not listed follow
 PROJECT_ORDER = [key(n) for n in json.loads(PROJECTS_JSON.read_text(encoding="utf-8")).get("order", [])] if PROJECTS_JSON.exists() else []
-PAGES = {key(k): v for k, v in json.loads(PAGES_JSON.read_text(encoding="utf-8")).items() if not k.startswith("_")} if PAGES_JSON.exists() else {}
 # exact quarter turns, no resampling (PIL's ROTATE_90 is counter-clockwise)
 TURN = {90: Image.ROTATE_270, 180: Image.ROTATE_180, 270: Image.ROTATE_90}
 
@@ -270,51 +268,6 @@ def export_about(written: set):
     return {"w": sheet_w * 3, "h": sheet_h, "pieces": pieces, "line": {"width": line["width"], "paths": line["paths"]}}
 
 
-def layout_page(conf, images):
-    """A project with its own page (tools/pages.json). Returns its images in page order
-    (composition, then catalogue: the order of the lightbox) and the layout, which points at
-    them by number: board = pictures and texts with their boxes, tiles = the catalogue (frames: more than one = a burst)."""
-    by_name = {key(Path(im["source"]).stem): im for im in images}
-    ordered, items = [], []
-
-    def take(name):
-        im = by_name.pop(key(name), None)
-        if im is None:
-            print(f"  page: no picture called '{name}', left out")
-            return None
-        ordered.append(im)
-        return len(ordered) - 1
-
-    for it in conf["board"]["items"]:
-        if "text" in it:
-            items.append(it)
-            continue
-        i = take(it["file"])
-        if i is not None:
-            items.append({"i": i, **{k: it[k] for k in ("box", "crop") if k in it}})
-    burst_of = {key(n): b for b in conf.get("bursts", []) for n in b}
-    width, tiles, bottom = conf["board"]["size"][0], [], 0
-
-    def add(name, box):
-        nonlocal bottom
-        frames = [i for i in (take(n) for n in burst_of.get(key(name), [name])) if i is not None]
-        if frames:
-            first = ordered[frames[0]]
-            tiles.append({"frames": frames, "box": box})
-            bottom = max(bottom, box[1] + round(box[2] * first["h"] / first["w"]))
-
-    for it in conf.get("catalogue", []):
-        add(it["file"], it["box"])
-    row_y, n = bottom + 40, 0
-    for name in list(by_name):                # pictures without a place yet: three per row at the end
-        if name in by_name:                   # not used by an earlier burst
-            if n and n % 3 == 0:
-                row_y = bottom + 24
-            add(name, [48 + n % 3 * 317, row_y, 293])
-            n += 1
-    return ordered, {"size": conf["board"]["size"], "items": items, "tiles": tiles, "tilesH": bottom}
-
-
 def main():
     written = set()
     data = {"about": None, "introPics": [], "slides": [], "projects": []}
@@ -354,12 +307,6 @@ def main():
             # card cover: the COVER file, wherever order.json puts it
             cover = next((i for i, im in enumerate(images) if Path(im["source"]).stem.lower() == "cover"), 0)
             project = {"id": slug, "title": pretty_name(folder.name), "cover": cover, "images": images}
-            conf = PAGES.get(key(folder.name))
-            if conf:
-                cover_im = images[cover]
-                project["images"], project["page"] = layout_page(conf, images)
-                project["cover"] = project["images"].index(cover_im)
-                project["heading"] = conf.get("heading")
             # optional explanatory text (text + pictures projects), UTF-8, a blank line starts a
             # new paragraph: text.es.txt / text.en.txt / text.ca.txt, and text.txt (or texto.txt)
             # for the languages without their own

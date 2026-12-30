@@ -592,12 +592,57 @@ window.PORTFOLIO = {
   {
    "id": "fluctus-vitae",
    "title": "Fluctus Vitae",
-   "cover": 1,
+   "cover": 0,
    "images": [
     {
-     "sm": "media/fluctus-vitae/013-img-3802-sm.webp",
+     "sm": "media/fluctus-vitae/001-1-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/013-img-3802-lg.webp",
+     "lg": "media/fluctus-vitae/001-1-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/fluctus vitae/1.jpg"
+    },
+    {
+     "sm": "media/fluctus-vitae/002-2-sm.webp",
+     "smW": 640,
+     "lg": "media/fluctus-vitae/002-2-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/fluctus vitae/2.jpeg"
+    },
+    {
+     "sm": "media/fluctus-vitae/003-3-sm.webp",
+     "smW": 640,
+     "lg": "media/fluctus-vitae/003-3-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 900,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/fluctus vitae/3.jpeg"
+    },
+    {
+     "sm": "media/fluctus-vitae/004-4-sm.webp",
+     "smW": 640,
+     "lg": "media/fluctus-vitae/004-4-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
@@ -607,42 +652,42 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3802.JPG"
+     "source": "projects/fluctus vitae/4.JPG"
     },
     {
-     "sm": "media/fluctus-vitae/001-captura-de-pantalla-2026-12-27-a-las-17-25-02-sm.webp",
+     "sm": "media/fluctus-vitae/005-5-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/001-captura-de-pantalla-2026-12-27-a-las-17-25-02-lg.webp",
+     "lg": "media/fluctus-vitae/005-5-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1057,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.25.02.png"
+     "source": "projects/fluctus vitae/5.jpeg"
     },
     {
-     "sm": "media/fluctus-vitae/002-captura-de-pantalla-2026-12-27-a-las-17-26-35-sm.webp",
+     "sm": "media/fluctus-vitae/006-7-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/002-captura-de-pantalla-2026-12-27-a-las-17-26-35-lg.webp",
+     "lg": "media/fluctus-vitae/006-7-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1060,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.26.35.png"
+     "source": "projects/fluctus vitae/7.jpeg"
     },
     {
-     "sm": "media/fluctus-vitae/012-img-3801-sm.webp",
+     "sm": "media/fluctus-vitae/007-8-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/012-img-3801-lg.webp",
+     "lg": "media/fluctus-vitae/007-8-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 898,
@@ -652,345 +697,99 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3801.JPG"
+     "source": "projects/fluctus vitae/8.JPG"
     },
     {
-     "sm": "media/fluctus-vitae/009-img-3437-sm.webp",
+     "sm": "media/fluctus-vitae/008-9-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/009-img-3437-lg.webp",
+     "lg": "media/fluctus-vitae/008-9-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3437.jpeg"
+     "source": "projects/fluctus vitae/9.jpeg"
     },
     {
-     "sm": "media/fluctus-vitae/003-captura-de-pantalla-2026-12-27-a-las-17-27-28-sm.webp",
+     "sm": "media/fluctus-vitae/009-10-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/003-captura-de-pantalla-2026-12-27-a-las-17-27-28-lg.webp",
+     "lg": "media/fluctus-vitae/009-10-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1377,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.27.28.png"
+     "source": "projects/fluctus vitae/10.jpeg"
     },
     {
-     "sm": "media/fluctus-vitae/004-captura-de-pantalla-2026-12-27-a-las-17-28-14-sm.webp",
+     "sm": "media/fluctus-vitae/010-11-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/004-captura-de-pantalla-2026-12-27-a-las-17-28-14-lg.webp",
+     "lg": "media/fluctus-vitae/010-11-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1039,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.28.14.png"
-    },
-    {
-     "sm": "media/fluctus-vitae/005-captura-de-pantalla-2026-12-27-a-las-17-28-54-sm.webp",
-     "smW": 640,
-     "lg": "media/fluctus-vitae/005-captura-de-pantalla-2026-12-27-a-las-17-28-54-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1057,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/fluctus vitae/Captura de Pantalla 2026-12-27 a las 17.28.54.png"
-    },
-    {
-     "sm": "media/fluctus-vitae/010-img-3799-sm.webp",
-     "smW": 640,
-     "lg": "media/fluctus-vitae/010-img-3799-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 898,
-     "box": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "source": "projects/fluctus vitae/IMG_3799.JPG"
-    },
-    {
-     "sm": "media/fluctus-vitae/011-img-3800-sm.webp",
-     "smW": 640,
-     "lg": "media/fluctus-vitae/011-img-3800-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 898,
+     "h": 900,
      "box": [
       0,
       0,
       0.9947,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3800.JPG"
+     "source": "projects/fluctus vitae/11.JPG"
     },
     {
-     "sm": "media/fluctus-vitae/007-img-3316-sm.webp",
+     "sm": "media/fluctus-vitae/011-12-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/007-img-3316-lg.webp",
+     "lg": "media/fluctus-vitae/011-12-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3316.jpeg"
+     "source": "projects/fluctus vitae/12.jpeg"
     },
     {
-     "sm": "media/fluctus-vitae/006-img-3309-sm.webp",
+     "sm": "media/fluctus-vitae/012-13-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/006-img-3309-lg.webp",
+     "lg": "media/fluctus-vitae/012-13-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 900,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3309.jpeg"
+     "source": "projects/fluctus vitae/13.jpg"
     },
     {
-     "sm": "media/fluctus-vitae/008-img-3387-sm.webp",
+     "sm": "media/fluctus-vitae/013-14-sm.webp",
      "smW": 640,
-     "lg": "media/fluctus-vitae/008-img-3387-lg.webp",
+     "lg": "media/fluctus-vitae/013-14-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1200,
+     "h": 898,
      "box": [
       0,
       0,
       1,
       1
      ],
-     "source": "projects/fluctus vitae/IMG_3387.jpeg"
+     "source": "projects/fluctus vitae/14.JPG"
     }
    ],
-   "page": {
-    "size": [
-     1024,
-     1502
-    ],
-    "items": [
-     {
-      "i": 0,
-      "box": [
-       624,
-       0,
-       400,
-       262
-      ],
-      "crop": [
-       0.1278,
-       0.0659,
-       0.7442,
-       0.8685
-      ]
-     },
-     {
-      "text": 0,
-      "box": [
-       48,
-       44,
-       257
-      ]
-     },
-     {
-      "i": 1,
-      "box": [
-       349,
-       161,
-       238,
-       164
-      ],
-      "crop": [
-       0.0207,
-       0,
-       0.9582,
-       1
-      ]
-     },
-     {
-      "i": 2,
-      "box": [
-       349,
-       356,
-       238,
-       164
-      ],
-      "crop": [
-       0.0195,
-       0,
-       0.9611,
-       1
-      ]
-     },
-     {
-      "text": 1,
-      "box": [
-       626,
-       277,
-       350
-      ]
-     },
-     {
-      "i": 3,
-      "box": [
-       0,
-       577,
-       626,
-       410
-      ],
-      "crop": [
-       0.0715,
-       0,
-       0.8572,
-       1
-      ]
-     },
-     {
-      "i": 4,
-      "box": [
-       781,
-       605,
-       243,
-       162
-      ],
-      "crop": [
-       0,
-       0.0556,
-       1,
-       0.8889
-      ]
-     },
-     {
-      "i": 5,
-      "box": [
-       781,
-       797,
-       243,
-       162
-      ],
-      "crop": [
-       0,
-       0.1128,
-       1,
-       0.7744
-      ]
-     },
-     {
-      "text": 2,
-      "box": [
-       48,
-       1027,
-       374
-      ]
-     },
-     {
-      "i": 6,
-      "box": [
-       495,
-       1106,
-       529,
-       396
-      ],
-      "crop": [
-       0.0669,
-       0.0006,
-       0.8661,
-       0.9988
-      ]
-     }
-    ],
-    "tiles": [
-     {
-      "frames": [
-       7
-      ],
-      "box": [
-       0,
-       0,
-       220
-      ]
-     },
-     {
-      "frames": [
-       8
-      ],
-      "box": [
-       390,
-       175,
-       220
-      ]
-     },
-     {
-      "frames": [
-       9
-      ],
-      "box": [
-       390,
-       316,
-       220
-      ]
-     },
-     {
-      "frames": [
-       10
-      ],
-      "box": [
-       740,
-       480,
-       220
-      ]
-     },
-     {
-      "frames": [
-       11
-      ],
-      "box": [
-       0,
-       660,
-       562
-      ]
-     },
-     {
-      "frames": [
-       12
-      ],
-      "box": [
-       804,
-       916,
-       220
-      ]
-     }
-    ],
-    "tilesH": 1082
-   },
-   "heading": null,
    "text": {
     "es": [
      "Fluctus Vitae es una exposición e instalación artística inmersiva creada en el marco del Barcelona Arts Summer School (BASS). Esta obra multidisciplinar se diseñó como un recorrido interactivo en el que los visitantes experimentan performances e instalaciones inspiradas en los momentos emocionalmente más intensos de la vida.",
@@ -2010,9 +1809,9 @@ window.PORTFOLIO = {
    "cover": 0,
    "images": [
     {
-     "sm": "media/objetos/001-cover-sm.webp",
+     "sm": "media/objetos/001-1-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/001-cover-lg.webp",
+     "lg": "media/objetos/001-1-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -2022,372 +1821,72 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/objetos/COVER.jpeg"
+     "source": "projects/objetos/1.jpeg"
     },
     {
-     "sm": "media/objetos/002-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-sm.webp",
+     "sm": "media/objetos/002-2-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/002-5d1c517e-9809-48e3-bd78-bb3fd8e6e14c-lg.webp",
+     "lg": "media/objetos/002-2-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1600,
+     "h": 1143,
      "box": [
-      0.0287,
-      0.0803,
-      0.9853,
-      0.815
+      0,
+      0,
+      1,
+      1
      ],
-     "source": "projects/objetos/5D1C517E-9809-48E3-BD78-BB3FD8E6E14C.jpg"
+     "source": "projects/objetos/2.jpeg"
     },
     {
-     "sm": "media/objetos/003-5db823b3-0f62-47b6-b863-582facfa71de-sm.webp",
+     "sm": "media/objetos/003-3-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/003-5db823b3-0f62-47b6-b863-582facfa71de-lg.webp",
+     "lg": "media/objetos/003-3-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1600,
+     "h": 1143,
      "box": [
-      0.0194,
-      0.0444,
-      0.9806,
-      0.9197
+      0,
+      0,
+      1,
+      1
      ],
-     "source": "projects/objetos/5DB823B3-0F62-47B6-B863-582FACFA71DE.jpg"
+     "source": "projects/objetos/3.jpeg"
     },
     {
-     "sm": "media/objetos/004-037a8bb3-54b4-4ff4-aba5-41fa389d677d-sm.webp",
+     "sm": "media/objetos/004-4-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/004-037a8bb3-54b4-4ff4-aba5-41fa389d677d-lg.webp",
+     "lg": "media/objetos/004-4-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1600,
+     "h": 1143,
      "box": [
-      0.0303,
-      0.1194,
-      0.9587,
-      0.9134
+      0,
+      0.0288,
+      1,
+      1
      ],
-     "source": "projects/objetos/037A8BB3-54B4-4FF4-ABA5-41FA389D677D.jpg"
+     "source": "projects/objetos/4.jpeg"
     },
     {
-     "sm": "media/objetos/005-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-sm.webp",
+     "sm": "media/objetos/005-5-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/005-73e4c266-c40d-4b37-9e8a-7d2ff8c33879-lg.webp",
+     "lg": "media/objetos/005-5-lg.webp",
      "lgW": 1600,
      "w": 1600,
-     "h": 1600,
+     "h": 1143,
      "box": [
-      0.0694,
-      0.0819,
-      0.9041,
-      0.9213
+      0,
+      0.0353,
+      1,
+      1
      ],
-     "source": "projects/objetos/73E4C266-C40D-4B37-9E8A-7D2FF8C33879.jpg"
+     "source": "projects/objetos/5.jpeg"
     },
     {
-     "sm": "media/objetos/006-646ecb02-eefd-4254-8ef1-d98893323215-sm.webp",
+     "sm": "media/objetos/006-6-sm.webp",
      "smW": 640,
-     "lg": "media/objetos/006-646ecb02-eefd-4254-8ef1-d98893323215-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0428,
-      0.1272,
-      0.9447,
-      0.9275
-     ],
-     "source": "projects/objetos/646ECB02-EEFD-4254-8EF1-D98893323215.jpg"
-    },
-    {
-     "sm": "media/objetos/007-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/007-0941dab7-eb5f-48ca-bed9-63ecd88f8ca7-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0678,
-      0.1459,
-      0.9822,
-      0.9197
-     ],
-     "source": "projects/objetos/0941DAB7-EB5F-48CA-BED9-63ECD88F8CA7.jpg"
-    },
-    {
-     "sm": "media/objetos/008-18157a95-3c9c-4ff9-a343-b8978a654fc5-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/008-18157a95-3c9c-4ff9-a343-b8978a654fc5-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0366,
-      0.0459,
-      0.9509,
-      0.9478
-     ],
-     "source": "projects/objetos/18157A95-3C9C-4FF9-A343-B8978A654FC5.jpg"
-    },
-    {
-     "sm": "media/objetos/009-c01b6850-407d-4b7c-8715-e5b71c40f000-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/009-c01b6850-407d-4b7c-8715-e5b71c40f000-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0287,
-      0.0569,
-      0.8447,
-      0.9478
-     ],
-     "source": "projects/objetos/C01B6850-407D-4B7C-8715-E5B71C40F000.jpg"
-    },
-    {
-     "sm": "media/objetos/010-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/010-c2f5b5c4-8172-464f-b9ff-79ab5f54975c-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.085,
-      0.11,
-      0.9353,
-      0.9228
-     ],
-     "source": "projects/objetos/C2F5B5C4-8172-464F-B9FF-79AB5F54975C.jpg"
-    },
-    {
-     "sm": "media/objetos/011-cef60f48-7659-4f33-b718-2071c6caa173-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/011-cef60f48-7659-4f33-b718-2071c6caa173-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0772,
-      0.0256,
-      0.9759,
-      0.9447
-     ],
-     "source": "projects/objetos/CEF60F48-7659-4F33-B718-2071C6CAA173.jpg"
-    },
-    {
-     "sm": "media/objetos/012-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/012-cfb541ae-3da4-4dbd-ba58-f080dd0feaed-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0975,
-      0.0991,
-      0.8478,
-      0.8744
-     ],
-     "source": "projects/objetos/CFB541AE-3DA4-4DBD-BA58-F080DD0FEAED.jpg"
-    },
-    {
-     "sm": "media/objetos/013-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/013-d2ffe2f9-6187-4e02-ab78-3753775ad2f5-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 1600,
-     "box": [
-      0.0303,
-      0.0991,
-      0.9509,
-      0.8931
-     ],
-     "source": "projects/objetos/D2FFE2F9-6187-4E02-AB78-3753775AD2F5.jpg"
-    },
-    {
-     "sm": "media/objetos/014-img-0480-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/014-img-0480-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2412,
-      0.1152,
-      0.7572,
-      0.8197
-     ],
-     "source": "projects/objetos/IMG_0480.jpeg"
-    },
-    {
-     "sm": "media/objetos/015-img-0481-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/015-img-0481-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 961,
-     "box": [
-      0.2866,
-      0.1907,
-      0.6713,
-      0.8327
-     ],
-     "source": "projects/objetos/IMG_0481.jpeg"
-    },
-    {
-     "sm": "media/objetos/016-img-0482-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/016-img-0482-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2819,
-      0.1204,
-      0.8041,
-      0.8509
-     ],
-     "source": "projects/objetos/IMG_0482.jpeg"
-    },
-    {
-     "sm": "media/objetos/017-img-0483-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/017-img-0483-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.1912,
-      0.11,
-      0.6837,
-      0.8978
-     ],
-     "source": "projects/objetos/IMG_0483.jpeg"
-    },
-    {
-     "sm": "media/objetos/018-img-0484-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/018-img-0484-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2444,
-      0.1647,
-      0.6869,
-      0.9421
-     ],
-     "source": "projects/objetos/IMG_0484.jpeg"
-    },
-    {
-     "sm": "media/objetos/019-img-0485-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/019-img-0485-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2116,
-      0.1412,
-      0.7494,
-      0.916
-     ],
-     "source": "projects/objetos/IMG_0485.jpeg"
-    },
-    {
-     "sm": "media/objetos/020-img-0486-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/020-img-0486-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2866,
-      0.0241,
-      0.8072,
-      0.89
-     ],
-     "source": "projects/objetos/IMG_0486.jpeg"
-    },
-    {
-     "sm": "media/objetos/021-img-0487-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/021-img-0487-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2834,
-      0.222,
-      0.7525,
-      0.8457
-     ],
-     "source": "projects/objetos/IMG_0487.jpeg"
-    },
-    {
-     "sm": "media/objetos/022-img-0488-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/022-img-0488-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2772,
-      0.0735,
-      0.8134,
-      0.7442
-     ],
-     "source": "projects/objetos/IMG_0488.jpeg"
-    },
-    {
-     "sm": "media/objetos/023-img-0489-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/023-img-0489-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2694,
-      0.2064,
-      0.7197,
-      0.8353
-     ],
-     "source": "projects/objetos/IMG_0489.jpeg"
-    },
-    {
-     "sm": "media/objetos/024-img-0490-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/024-img-0490-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2194,
-      0.0788,
-      0.6884,
-      0.8301
-     ],
-     "source": "projects/objetos/IMG_0490.jpeg"
-    },
-    {
-     "sm": "media/objetos/025-img-0491-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/025-img-0491-lg.webp",
-     "lgW": 1600,
-     "w": 1600,
-     "h": 960,
-     "box": [
-      0.2006,
-      0.1308,
-      0.6963,
-      0.8978
-     ],
-     "source": "projects/objetos/IMG_0491.jpeg"
-    },
-    {
-     "sm": "media/objetos/026-foto-avion2-sm.webp",
-     "smW": 640,
-     "lg": "media/objetos/026-foto-avion2-lg.webp",
+     "lg": "media/objetos/006-6-lg.webp",
      "lgW": 1600,
      "w": 1600,
      "h": 1200,
@@ -2397,9 +1896,161 @@ window.PORTFOLIO = {
       1,
       1
      ],
-     "source": "projects/objetos/foto_avion2.jpeg"
+     "source": "projects/objetos/6.jpeg"
+    },
+    {
+     "sm": "media/objetos/007-7-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/007-7-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1143,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/objetos/7.jpeg"
+    },
+    {
+     "sm": "media/objetos/008-8-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/008-8-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1200,
+     "box": [
+      0,
+      0.1392,
+      1,
+      1
+     ],
+     "source": "projects/objetos/8.jpeg"
+    },
+    {
+     "sm": "media/objetos/009-9-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/009-9-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1143,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/objetos/9.jpeg"
+    },
+    {
+     "sm": "media/objetos/010-10-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/010-10-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1143,
+     "box": [
+      0,
+      0.0091,
+      1,
+      1
+     ],
+     "source": "projects/objetos/10.jpeg"
+    },
+    {
+     "sm": "media/objetos/011-11-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/011-11-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/objetos/11.jpeg"
+    },
+    {
+     "sm": "media/objetos/012-12-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/012-12-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1143,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/objetos/12.jpeg"
+    },
+    {
+     "sm": "media/objetos/013-13-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/013-13-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1143,
+     "box": [
+      0,
+      0.0025,
+      1,
+      1
+     ],
+     "source": "projects/objetos/13.jpeg"
+    },
+    {
+     "sm": "media/objetos/014-14-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/014-14-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1200,
+     "box": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "source": "projects/objetos/14.jpeg"
+    },
+    {
+     "sm": "media/objetos/015-15-sm.webp",
+     "smW": 640,
+     "lg": "media/objetos/015-15-lg.webp",
+     "lgW": 1600,
+     "w": 1600,
+     "h": 1199,
+     "box": [
+      0,
+      0.0413,
+      1,
+      1
+     ],
+     "source": "projects/objetos/15.jpeg"
     }
-   ]
+   ],
+   "text": {
+    "es": [
+     "Hay objetos que no necesitamos realmente para vivir en nuestro día a día, porque lo más probable es que exista un sustituto. Sin embargo, por costumbre, por el recuerdo o simplemente por el acto repetitivo de usarlos cada día, si no los tenemos los echamos de menos.",
+     "Este proyecto nace de una pregunta muy sencilla: ¿qué objeto echarías de menos si no lo tuvieras? Se la hice a gente de mi alrededor (yo incluida), y las ilustraciones que siguen forman parte de sus respuestas.",
+     "Están hechas a serigrafía con doble tinta, una rosa o amarilla para el objeto y su sombra de color azul. Además el papel varía entre rosa o blanco."
+    ],
+    "en": [
+     "There are objects we don't really need in our day-to-day lives, because a substitute most likely exists. And yet, out of habit, because of a memory, or simply through the repetitive act of using them every day, we miss them when we don't have them.",
+     "This project grew out of a very simple question: what object would you miss if you didn't have it? I asked people around me (myself included), and the illustrations that follow are part of their answers.",
+     "They are screen-printed with two inks: pink or yellow for the object, and blue for its shadow. The paper also varies between pink and white."
+    ],
+    "ca": [
+     "Hi ha objectes que no necessitem realment per viure el nostre dia a dia, perquè el més probable és que n'hi hagi un substitut. Tanmateix, per costum, pel record o simplement per l'acte repetitiu de fer-los servir cada dia, si no els tenim els trobem a faltar.",
+     "Aquest projecte neix d'una pregunta molt senzilla: quin objecte trobaries a faltar si no el tinguessis? La vaig fer a gent del meu voltant (jo inclosa), i les il·lustracions que segueixen formen part de les seves respostes.",
+     "Estan fetes en serigrafia amb doble tinta, una de rosa o groga per a l'objecte i la seva ombra de color blau. A més, el paper varia entre rosa i blanc."
+    ]
+   }
   },
   {
    "id": "paraules-perdudes",
